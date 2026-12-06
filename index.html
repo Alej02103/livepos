@@ -1734,7 +1734,7 @@ function updateThemeToggleIcon(isDark) {
 initTheme();
 
 function fmt(n){n=Math.round(Number(n)||0);return(n<0?'-$':'$')+Math.abs(n).toLocaleString('es-CO')}
-function ini(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+function ini(n){return String(n||'').split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
 function today(){return new Date().toLocaleDateString('es-CO')}
 
 
@@ -1828,7 +1828,7 @@ function cardDesp(arr, etapa){
     const nom=lvEsc(it.ref||it.cat||it.dsc||'Prenda');
     return '<span class="desp-it">'+(it.cod?'<b>'+lvEsc(it.cod)+'</b> ':'')+nom+((+it.can||1)>1?' x'+it.can:'')+'</span>';
   }).join('');
-  const nums=arr.map(f=>'<span class="desp-num">'+f.num+'</span>').join('');
+  const nums=arr.map(f=>'<span class="desp-num">'+lvEsc(f.num)+'</span>').join('');
   const dir=f0.despachoDir||(cli&&cli.direccion)||'';
   let info='';
   if(etapa!=='bodega'){
@@ -1886,7 +1886,7 @@ function abrirDespacho(ids){
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px">'
       +'<div><div style="font-weight:600;font-size:14px">'+lvEsc(f.clienteNombre)+'</div>'
       +'<div style="font-size:12px;color:var(--text2)">'+lvEsc((cli&&cli.telefono)||'')+(cli&&cli.cedula?' · '+lvEsc(cli.cedula):'')+'</div></div>'
-      +'<div style="text-align:right;font-size:12px;color:var(--purple);font-weight:700">'+arr.map(x=>x.num).join(' · ')+'</div></div>'
+      +'<div style="text-align:right;font-size:12px;color:var(--purple);font-weight:700">'+arr.map(x=>lvEsc(x.num)).join(' · ')+'</div></div>'
     +'<div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px">Revisa que estén todas las prendas</div>'+items;
   document.getElementById('modal-despacho').style.display='flex';
 }
@@ -1994,6 +1994,7 @@ function cerrarReset(){
 }
 
 function ejecutarReset(){
+  if(!usuarioActual || usuarioActual.rol!=='dueno'){ alert('Solo el dueño de la tienda puede reiniciar el sistema.'); return; }
   const val = document.getElementById('reset-confirm-input').value.trim().toUpperCase();
   if(val !== 'RESETEAR'){
     document.getElementById('reset-confirm-input').style.borderColor = 'var(--red)';
@@ -2017,7 +2018,9 @@ function ejecutarReset(){
   CATS = {}; GCOL = {};
   bultos = [];
   gastos = []; gPend = {};
-  save(); saveCats(); saveInvStock(); saveAdmGastos({}); saveGastos(); saveLiveNow(); saveBultos();
+  Nube.borradoMasivoOk=true;
+  try{ save(); saveCats(); saveInvStock(); saveAdmGastos({}); saveGastos(); saveLiveNow(); saveBultos(); }
+  finally{ Nube.borradoMasivoOk=false; }
 
   cerrarReset();
   if(usuarioActual) goInner(usuarioActual.pages[0]||'nueva');
@@ -2126,12 +2129,12 @@ function buscarCliente(){
   }
   res.style.display='block';
   res.innerHTML=matches.map(c=>`
-    <div onclick="seleccionarCliente(${c.id})" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;transition:background 0.1s"
+    <div onclick="seleccionarCliente(${jsv(c.id)})" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;transition:background 0.1s"
       onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
       <div class="av" style="width:30px;height:30px;font-size:10px;flex-shrink:0">${ini(c.nombre)}</div>
       <div>
-        <div style="font-weight:600;font-size:13px">${c.nombre}</div>
-        <div style="font-size:11px;color:var(--text2)">${[c.cedula,c.telefono,c.canal].filter(Boolean).join(' · ')}</div>
+        <div style="font-weight:600;font-size:13px">${lvEsc(c.nombre)}</div>
+        <div style="font-size:11px;color:var(--text2)">${lvEsc([c.cedula,c.telefono,c.canal].filter(Boolean).join(' · '))}</div>
       </div>
     </div>`).join('');
 }
@@ -2191,7 +2194,7 @@ function addItem(){
     <input type="text" placeholder="Descripción" class="irow-desc" style="font-size:12px" id="dsc${id}">
     <input type="number" placeholder="$0" min="0" style="font-size:12px;text-align:right" id="pre${id}" oninput="calcT()">
     <input type="number" placeholder="1" min="1" value="1" style="font-size:12px;text-align:center" id="can${id}" oninput="calcT()">
-    <button class="ab ab-ico ab-del" onclick="rmItem(${id})" title="Quitar artículo" aria-label="Quitar artículo"><i class="ti ti-x"></i></button>`;
+    <button class="ab ab-ico ab-del" onclick="rmItem(${jsv(id)})" title="Quitar artículo" aria-label="Quitar artículo"><i class="ti ti-x"></i></button>`;
   document.getElementById('ic').appendChild(d);
 }
 
@@ -2212,7 +2215,7 @@ function updStockQ(){
       const s=stock[g][cat];
       const color=s===0?'var(--red)':s<=5?'#EF9F27':'var(--green)';
       html+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)">
-        <span><span class="${GCOL[g]}">${g}</span> ${cat}</span>
+        <span><span class="${lvEsc(GCOL[g]||'')}">${lvEsc(g)}</span> ${lvEsc(cat)}</span>
         <span style="font-weight:600;color:${color}">${s} uds</span></div>`;
     }
   }
@@ -2316,10 +2319,10 @@ function rFacturas(){
   if(pie) pie.textContent=(canalF||fxFiltroEstado||q) ? lista.length+' factura'+(lista.length!==1?'s':'')+' · '+fmt(lista.reduce((s,f)=>s+(Number(f.total)||0),0))+(lista.some(f=>f.saldo>0)?' · por cobrar '+fmt(lista.reduce((s,f)=>s+(f.estado==='pendiente'?Number(f.saldo)||0:0),0)):'') : '';
   if(!lista.length){tb.innerHTML='<tr><td colspan="8" class="empty">Ninguna factura coincide.</td></tr>';return;}
   tb.innerHTML=lista.map(f=>`<tr>
-    <td style="font-weight:600;color:var(--purple)">${f.num}</td>
-    <td><div class="crow"><div class="av">${ini(f.clienteNombre)}</div>${f.clienteNombre}</div></td>
-    <td style="font-size:12px;color:var(--text2)">${f.canal}</td>
-    <td style="font-size:12px;color:var(--text2)">${f.vendedor}</td>
+    <td style="font-weight:600;color:var(--purple)">${lvEsc(f.num)}</td>
+    <td><div class="crow"><div class="av">${ini(f.clienteNombre)}</div>${lvEsc(f.clienteNombre)}</div></td>
+    <td style="font-size:12px;color:var(--text2)">${lvEsc(f.canal)}</td>
+    <td style="font-size:12px;color:var(--text2)">${lvEsc(f.vendedor)}</td>
     <td style="font-size:12px;color:var(--text3)">${f.fecha}</td>
     <td>
       <span style="font-weight:600">${fmt(f.total)}</span>
@@ -2329,9 +2332,9 @@ function rFacturas(){
       ?'<span class="badge bg2"><span class="dot dg"></span> Pagada</span>'
       :'<span class="badge bp2"><span class="dot dp"></span> Pendiente</span>'}${chipEtapa(f)?'<div style="margin-top:4px">'+chipEtapa(f)+'</div>':''}</td>
     <td><div class="acc">
-      <button class="ab ab-pri" onclick="verFactura(${f.id})" title="Ver el detalle de la factura"><i class="ti ti-eye"></i> Ver</button>
-      <button class="ab ab-wa" onclick="enviarWhatsApp(${f.id})" title="Enviar la factura por WhatsApp"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
-      <button class="ab ab-ico ab-del" onclick="delF(${f.id})" title="Eliminar factura" aria-label="Eliminar factura"><i class="ti ti-trash"></i></button>
+      <button class="ab ab-pri" onclick="verFactura(${jsv(f.id)})" title="Ver el detalle de la factura"><i class="ti ti-eye"></i> Ver</button>
+      <button class="ab ab-wa" onclick="enviarWhatsApp(${jsv(f.id)})" title="Enviar la factura por WhatsApp"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
+      ${usuarioPuede('borrarFactura')?`<button class="ab ab-ico ab-del" onclick="delF(${jsv(f.id)})" title="Eliminar factura" aria-label="Eliminar factura"><i class="ti ti-trash"></i></button>`:''}
     </div></td></tr>`).join('');
 }
 
@@ -2340,7 +2343,10 @@ function pagada(id){
   if(f && f.saldo>0) abrirAbonar(id, true);
 }
 
-function delF(id){if(confirm('¿Eliminar esta factura?')){facturas=facturas.filter(f=>f.id!==id);save();rFacturas();}}
+function delF(id){
+  if(!usuarioPuede('borrarFactura')){ alert('Solo el dueño o el administrador pueden eliminar facturas.'); return; }
+  if(confirm('¿Eliminar esta factura?')){nubePermitirBorrar('facturas',id);facturas=facturas.filter(f=>String(f.id)!==String(id));save();rFacturas();}
+}
 
 // ── RENDER CARTERA ────────────────────────────────────────────────
 let fxFiltroEstado='';
@@ -2394,20 +2400,20 @@ function rCartera(){
       return '<div class="car-fac"><div style="min-width:0"><b style="color:var(--purple)">'+lvEsc(f.num)+'</b> <span style="color:var(--text3)">· '+lvEsc(f.fecha)+(liveIdDe(f)?(/-bazar$/.test(liveIdDe(f))?' · Bazar':' · Live'):'')+'</span>'
         +'<div style="font-size:11.5px;color:var(--text3)">Total '+fmt(f.total)+(ab?' · abonó '+fmt(ab):'')+((f.items||[]).some(it=>it.alt)?' · <span style="color:var(--amber)">2ª opción: '+lvEsc([...new Set(f.items.filter(it=>it.alt).map(it=>it.alt))].join(', '))+'</span>':'')+'</div></div>'
         +'<b style="color:var(--red);white-space:nowrap">'+fmt(f.saldo)+'</b>'
-        +'<div class="acc"><button class="ab ab-ico" onclick="verFactura('+f.id+')" title="Ver factura"><i class="ti ti-eye"></i></button>'
-        +'<button class="ab" onclick="abrirAbonar('+f.id+')" title="Abono solo a esta factura"><i class="ti ti-coins"></i> Abonar</button></div></div>';
+        +'<div class="acc"><button class="ab ab-ico" onclick="verFactura('+jsv(f.id)+')" title="Ver factura"><i class="ti ti-eye"></i></button>'
+        +'<button class="ab" onclick="abrirAbonar('+jsv(f.id)+')" title="Abono solo a esta factura"><i class="ti ti-coins"></i> Abonar</button></div></div>';
     }).join('');
     return '<div class="car-card'+(abierta?' open':'')+(c.dias>15?' car-vieja':'')+'">'
-      +'<div class="car-top" onclick="carToggle(\''+lvEsc(c.k)+'\')">'
+      +'<div class="car-top" onclick="carToggle('+jss(c.k)+')">'
       +'<div class="av">'+ini(c.nombre)+'</div>'
       +'<div style="min-width:0;flex:1"><div style="font-weight:700">'+lvEsc(c.nombre)+'</div>'
       +'<div style="font-size:12px;color:var(--text3)">'+n+' factura'+(n!==1?'s':'')+(c.abonado?' · ya abonó '+fmt(c.abonado):'')+(c.tel?' · '+lvEsc(c.tel):'')+'</div>'
       +'<div style="margin-top:4px">'+carChipDias(c.dias)+'</div></div>'
       +'<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Debe</div><div class="car-saldo">'+fmt(c.saldo)+'</div></div></div>'
       +'<div class="car-acc acc">'
-      +'<button class="ab ab-pri" onclick="abrirAbonarCliente(\''+lvEsc(c.k)+'\')" title="Registrar lo que pagó; se reparte entre sus facturas, de la más vieja a la más nueva"><i class="ti ti-coins"></i> Registrar pago</button>'
-      +'<button class="ab ab-wa" onclick="cobrarWhatsApp(\''+lvEsc(c.k)+'\')" title="Enviarle el saldo de todas sus facturas"><i class="ti ti-brand-whatsapp"></i> Cobrar</button>'
-      +'<button class="ab" onclick="carToggle(\''+lvEsc(c.k)+'\')"><i class="ti ti-chevron-'+(abierta?'up':'down')+'"></i> '+(abierta?'Ocultar':'Ver facturas')+'</button></div>'
+      +'<button class="ab ab-pri" onclick="abrirAbonarCliente('+jss(c.k)+')" title="Registrar lo que pagó; se reparte entre sus facturas, de la más vieja a la más nueva"><i class="ti ti-coins"></i> Registrar pago</button>'
+      +'<button class="ab ab-wa" onclick="cobrarWhatsApp('+jss(c.k)+')" title="Enviarle el saldo de todas sus facturas"><i class="ti ti-brand-whatsapp"></i> Cobrar</button>'
+      +'<button class="ab" onclick="carToggle('+jss(c.k)+')"><i class="ti ti-chevron-'+(abierta?'up':'down')+'"></i> '+(abierta?'Ocultar':'Ver facturas')+'</button></div>'
       +'<div class="car-det">'+det+'</div></div>';
   }).join('');
 }
@@ -2415,6 +2421,7 @@ function carToggle(k){ carAbierta=carAbierta===k?null:k; rCartera(); }
 function carGrupo(k){ return carGrupos().find(c=>c.k===k); }
 // Un solo pago para todas sus facturas: se abona de la más vieja a la más nueva
 function abrirAbonarCliente(k){
+  if(!usuarioPuede('dinero')) return;
   const c=carGrupo(k); if(!c) return;
   if(c.facs.length===1) return abrirAbonar(c.facs[0].id);
   abrirAbonar(c.facs[0].id);
@@ -2550,7 +2557,7 @@ function rClientes(){
     +kp('Con WhatsApp',filas.length?Math.round(conTel/filas.length*100)+'%':'—','pur',(filas.length-conTel)+' por completar');
   const n=k=>filas.filter(x=>x.f[k]).length;
   document.getElementById('crm-segs').innerHTML=CRM_FILTROS.filter(([k])=>k==='todas'||n(k)).map(([k,l])=>
-    '<button class="desp-tab'+(crmSeg===k?' on':'')+'" onclick="crmFiltrar(\''+k+'\')">'+l+' <span class="desp-n">'+n(k)+'</span></button>').join('');
+    '<button class="desp-tab'+(crmSeg===k?' on':'')+'" onclick="crmFiltrar('+jsv(k)+')">'+l+' <span class="desp-n">'+n(k)+'</span></button>').join('');
   const q=lvSinAcento(document.getElementById('crm-q')?.value||'');
   const orden=document.getElementById('crm-orden')?.value||'ultima';
   if(crmSeg!=='todas' && !filas.some(x=>x.f[crmSeg])) crmSeg='todas';
@@ -2563,7 +2570,7 @@ function rClientes(){
   const el=document.getElementById('crm-lista');
   if(!clientes.length){ el.innerHTML='<div class="fin-vacio">Aún no hay clientas. Se crean solas al facturar un live, o con "Nueva clienta".</div>'; document.getElementById('crm-pie').textContent=''; return; }
   el.innerHTML=lista.length ? lista.map(({c,st})=>
-    '<div class="crm-row" onclick="editarCliente('+c.id+')">'
+    '<div class="crm-row" onclick="editarCliente('+jsv(c.id)+')">'
     +'<div class="av">'+ini(c.nombre||'?')+'</div>'
     +'<div class="crm-main"><div class="crm-nom">'+lvEsc(c.nombre)+(c.tiktok?' <span class="crm-tt">'+lvEsc(c.tiktok)+'</span>':'')+'</div>'
     +'<div class="crm-badges">'+crmBadges(c,st)+'</div>'
@@ -2571,8 +2578,8 @@ function rClientes(){
     +'<div class="crm-num"><b>'+fmt(st.total)+'</b><span>'+st.compras+' compra'+(st.compras!==1?'s':'')+(st.lives?' · '+st.lives+' live'+(st.lives!==1?'s':''):'')+'</span></div>'
     +'<div class="crm-num crm-ult"><b>'+(st.ultima?crmHace(st.dias):'—')+'</b><span>última compra</span></div>'
     +'<div class="acc" onclick="event.stopPropagation()">'
-    +'<button class="ab ab-wa ab-ico" onclick="crmMensaje('+c.id+')" title="Escribirle por WhatsApp"><i class="ti ti-brand-whatsapp"></i></button>'
-    +'<button class="ab ab-ico ab-del" onclick="delC('+c.id+')" title="Eliminar clienta" aria-label="Eliminar"><i class="ti ti-trash"></i></button></div></div>'
+    +'<button class="ab ab-wa ab-ico" onclick="crmMensaje('+jsv(c.id)+')" title="Escribirle por WhatsApp"><i class="ti ti-brand-whatsapp"></i></button>'
+    +'<button class="ab ab-ico ab-del" onclick="delC('+jsv(c.id)+')" title="Eliminar clienta" aria-label="Eliminar"><i class="ti ti-trash"></i></button></div></div>'
   ).join('') : '<div class="fin-vacio">Ninguna clienta en este filtro.</div>';
   const tot=lista.reduce((s,x)=>s+x.st.total,0);
   document.getElementById('crm-pie').textContent=lista.length+' clienta'+(lista.length!==1?'s':'')+' · han comprado '+fmt(tot)+' en total';
@@ -2633,7 +2640,7 @@ function crmExportar(){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
-function delC(id){const n=facturas.filter(f=>f.clienteId==id).length; if(confirm('¿Eliminar esta clienta?'+(n?'\n\nTiene '+n+' factura(s): las facturas no se borran, pero ya no aparecerá en Clientes.':''))){clientes=clientes.filter(c=>c.id!=id);save();rClientes();}}
+function delC(id){const n=facturas.filter(f=>f.clienteId==id).length; if(confirm('¿Eliminar esta clienta?'+(n?'\n\nTiene '+n+' factura(s): las facturas no se borran, pero ya no aparecerá en Clientes.':''))){nubePermitirBorrar('clientes',id);clientes=clientes.filter(c=>c.id!=id);save();rClientes();}}
 
 // ── RENDER INVENTARIO ─────────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════
@@ -2809,21 +2816,21 @@ function renderCatalogo(){
     return `<div style="border:0.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg3)">
         <div style="display:flex;align-items:center;gap:10px">
-          <span class="${tagClass}" style="font-size:13px">${g}</span>
+          <span class="${tagClass}" style="font-size:13px">${lvEsc(g)}</span>
           <span style="font-size:12px;color:var(--text2)">${cats.length} categoría${cats.length!==1?'s':''}</span>
         </div>
         <div style="display:flex;gap:6px">
-          <button class="ab" onclick="abrirEditGrupo('${g}')" title="Cambiar el nombre del grupo"><i class="ti ti-pencil"></i> Renombrar</button>
-          <button class="ab ab-pri" onclick="abrirNuevaCat('${g}')" title="Agregar una categoría a este grupo"><i class="ti ti-plus"></i> Categoría</button>
-          <button class="ab ab-ico ab-del" onclick="eliminarGrupo('${g}')" title="Eliminar grupo" aria-label="Eliminar grupo"><i class="ti ti-trash"></i></button>
+          <button class="ab" onclick="abrirEditGrupo(${jsv(g)})" title="Cambiar el nombre del grupo"><i class="ti ti-pencil"></i> Renombrar</button>
+          <button class="ab ab-pri" onclick="abrirNuevaCat(${jsv(g)})" title="Agregar una categoría a este grupo"><i class="ti ti-plus"></i> Categoría</button>
+          <button class="ab ab-ico ab-del" onclick="eliminarGrupo(${jsv(g)})" title="Eliminar grupo" aria-label="Eliminar grupo"><i class="ti ti-trash"></i></button>
         </div>
       </div>
       <div style="padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px;min-height:44px">
         ${cats.length ? cats.map(cat=>`
           <div style="display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:12px">
-            <span>${cat}</span>
-            <button onclick="abrirEditCat('${g}','${cat}')" style="border:none;background:none;cursor:pointer;color:var(--text3);padding:0;font-size:11px;display:flex;align-items:center" title="Editar"><i class="ti ti-pencil" style="font-size:11px"></i></button>
-            <button onclick="eliminarCat('${g}','${cat}')" style="border:none;background:none;cursor:pointer;color:var(--text3);padding:0;font-size:13px;display:flex;align-items:center" title="Eliminar">×</button>
+            <span>${lvEsc(cat)}</span>
+            <button onclick="abrirEditCat(${jsv(g)},${jsv(cat)})" style="border:none;background:none;cursor:pointer;color:var(--text3);padding:0;font-size:11px;display:flex;align-items:center" title="Editar"><i class="ti ti-pencil" style="font-size:11px"></i></button>
+            <button onclick="eliminarCat(${jsv(g)},${jsv(cat)})" style="border:none;background:none;cursor:pointer;color:var(--text3);padding:0;font-size:13px;display:flex;align-items:center" title="Eliminar">×</button>
           </div>`).join('') 
           : '<span style="color:var(--text3);font-size:12px;padding:4px 0">Sin categorías — agrega la primera</span>'}
       </div>
@@ -3108,6 +3115,7 @@ function gAgregar(){
 function gBorrar(id){
   const g=gastos.find(x=>String(x.id)===String(id)); if(!g) return;
   if(!confirm('¿Borrar este gasto?\n\n'+g.cat+' · '+fmt(g.valor)+' · '+fechaCorta(g.fecha))) return;
+  nubePermitirBorrar('gastos',id);
   gastos=gastos.filter(x=>String(x.id)!==String(id));
   if(gPend[String(id)]){ delete gPend[String(id)]; saveGPend(); }
   saveGastos(); renderAdmin();
@@ -3179,10 +3187,10 @@ function lvhCardHTML(L){
   const det=clis.map(c=>'<div class="lvh-cli"><span style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+lvEsc(c.nombre)+'</span>'
     +'<span class="lvh-cli-n" style="color:var(--text3);font-size:12px">'+c.prendas+' prenda'+(c.prendas!==1?'s':'')+'</span>'
     +'<span style="text-align:right"><b>'+fmt(c.total)+'</b><br>'+(c.saldo>0?'<span style="color:var(--red);font-size:11.5px">Debe '+fmt(c.saldo)+'</span>':'<span style="color:var(--green);font-size:11.5px">Pagada</span>')+'</span>'
-    +'<button class="ab ab-ico" onclick="verFactura('+c.facs[0].id+')" title="Ver factura"><i class="ti ti-eye"></i></button></div>').join('');
+    +'<button class="ab ab-ico" onclick="verFactura('+jsv(c.facs[0].id)+')" title="Ver factura"><i class="ti ti-eye"></i></button></div>').join('');
   const vend=[...L.vend].join(', ');
   return '<div class="lvh-card'+(L.bazar?' lvh-bazar':'')+(finLiveAbierto===L.id?' open':'')+'" data-live="'+lvEsc(L.id)+'">'
-    +'<div class="lvh-top" onclick="lvhToggle(\''+lvEsc(L.id)+'\')">'
+    +'<div class="lvh-top" onclick="lvhToggle('+jsv(L.id)+')">'
     +'<div style="min-width:0"><div class="lvh-fecha">'+(L.bazar?'<i class="ti ti-camera" style="color:#C77700"></i> Bazar · ':'<i class="ti ti-brand-tiktok" style="color:#E94560"></i> ')+fechaLarga(L.fecha,true)+'</div>'
     +'<div class="lvh-meta">'+L.prendas+' prenda'+(L.prendas!==1?'s':'')+' · '+L.clientes.size+' cliente'+(L.clientes.size!==1?'s':'')+(vend?' · '+lvEsc(vend):'')+'</div></div>'
     +'<div class="lvh-tot"><b>'+fmt(L.total)+'</b><div style="font-size:11.5px;color:var(--text3)">Cobrado '+cob+'%</div><div class="lvh-bar"><div style="width:'+cob+'%"></div></div></div></div>'
@@ -3311,7 +3319,7 @@ function renderAdmin(){
     const cc={'TikTok Live':'#E94560','Mayorista':'#0F3460','Bazar Fotográfico':'#D4860A','Tienda Física':'#6D3B8E'};
     document.getElementById('fin-canales').innerHTML=finBarras(d.canales,n=>cc[n]||'#6E9BC5',d.vendido)||'<div class="fin-vacio">Sin ventas en este período.</div>';
     document.getElementById('fin-lives-res').innerHTML=d.lives.length
-      ? d.lives.map(L=>'<div class="lvh-mini" onclick="lvhAbrir(\''+lvEsc(L.id)+'\')"><span>'+(L.bazar?'Bazar · ':'Live · ')+fechaCorta(L.fecha)+' <span style="color:var(--text3)">· '+L.prendas+' prendas · '+L.clientes.size+' clientes</span></span><b>'+fmt(L.total)+'</b></div>').join('')
+      ? d.lives.map(L=>'<div class="lvh-mini" onclick="lvhAbrir('+jsv(L.id)+')"><span>'+(L.bazar?'Bazar · ':'Live · ')+fechaCorta(L.fecha)+' <span style="color:var(--text3)">· '+L.prendas+' prendas · '+L.clientes.size+' clientes</span></span><b>'+fmt(L.total)+'</b></div>').join('')
         +(d.lives.length>1?'<div style="display:flex;justify-content:space-between;font-size:12.5px;padding-top:8px;font-weight:700"><span>'+d.lives.length+' lives</span><span>'+fmt(d.lives.reduce((s,L)=>s+L.total,0))+'</span></div>':'')
       : '<div class="fin-vacio">Sin lives en este período.</div>';
     comPintarTabla(d);
@@ -3321,7 +3329,7 @@ function renderAdmin(){
     dc.style.display=(finPeriodo==='dia'||!dias.length)?'none':'';
     if(finPeriodo!=='dia' && dias.length){
       document.getElementById('fin-dias').innerHTML='<table><thead><tr><th>Día</th><th style="text-align:right">Vendido</th><th style="text-align:right">Gastos</th><th style="text-align:right">Te quedó</th></tr></thead><tbody>'
-        +dias.map(i=>{ const x=d.dias[i], q=x.v-x.g; return '<tr style="cursor:pointer" onclick="finRef=\''+i+'\';finPeriodo=\'dia\';renderAdmin()"><td>'+fechaCorta(i)+'</td><td style="text-align:right">'+fmt(x.v)+'</td><td style="text-align:right">'+fmt(x.g)+'</td><td style="text-align:right;font-weight:600;color:'+(q<0?'var(--red)':'var(--green)')+'">'+fmt(q)+'</td></tr>'; }).join('')
+        +dias.map(i=>{ const x=d.dias[i], q=x.v-x.g; return '<tr style="cursor:pointer" onclick="finRef='+jsv(i)+';finPeriodo=\'dia\';renderAdmin()"><td>'+fechaCorta(i)+'</td><td style="text-align:right">'+fmt(x.v)+'</td><td style="text-align:right">'+fmt(x.g)+'</td><td style="text-align:right;font-weight:600;color:'+(q<0?'var(--red)':'var(--green)')+'">'+fmt(q)+'</td></tr>'; }).join('')
         +'<tr style="font-weight:700"><td>Total</td><td style="text-align:right">'+fmt(d.vendido)+'</td><td style="text-align:right">'+fmt(d.tg)+'</td><td style="text-align:right;color:'+(d.quedo<0?'var(--red)':'var(--green)')+'">'+fmt(d.quedo)+'</td></tr></tbody></table>';
     }
   }
@@ -3342,7 +3350,7 @@ function renderAdmin(){
         +arr.map(g=>'<div class="g-row"><div class="g-row-cat"><span class="fin-dot" style="background:'+colorCat(g.cat)+'"></span><div><div>'+lvEsc(g.cat)+'</div>'
           +((g.nota||g.por)?'<div class="g-row-nota">'+lvEsc(g.nota||'')+(g.nota&&g.por?' · ':'')+(g.por?'por '+lvEsc(g.por):'')+'</div>':'')+'</div></div>'
           +'<span class="g-row-v">'+fmt(g.valor)+'</span>'
-          +'<button class="ab ab-ico ab-del" onclick="gBorrar(\''+g.id+'\')" title="Borrar gasto"><i class="ti ti-trash"></i></button></div>').join('')+'</div>';
+          +'<button class="ab ab-ico ab-del" onclick="gBorrar('+jsv(g.id)+')" title="Borrar gasto"><i class="ti ti-trash"></i></button></div>').join('')+'</div>';
     }).join('') : '<div class="fin-vacio">No hay gastos registrados en este período.</div>';
   }
 
@@ -3504,7 +3512,7 @@ function rDashboard(){
   facturas.forEach(f=>{canales[f.canal]=(canales[f.canal]||0)+f.total;});
   document.getElementById('d-canal').innerHTML=Object.entries(canales).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:13px">${c}</span><span style="font-weight:600;color:var(--purple)">${fmt(v)}</span>
+      <span style="font-size:13px">${lvEsc(c)}</span><span style="font-weight:600;color:var(--purple)">${fmt(v)}</span>
     </div>`).join('')||'<div class="empty">Sin datos</div>';
 
   // Por vendedor
@@ -3512,16 +3520,16 @@ function rDashboard(){
   facturas.forEach(f=>{vends[f.vendedor]=(vends[f.vendedor]||0)+f.total;});
   document.getElementById('d-vend').innerHTML=Object.entries(vends).sort((a,b)=>b[1]-a[1]).map(([v,t])=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
-      <div class="crow"><div class="av" style="width:26px;height:26px;font-size:10px">${ini(v)}</div>${v}</div>
+      <div class="crow"><div class="av" style="width:26px;height:26px;font-size:10px">${ini(v)}</div>${lvEsc(v)}</div>
       <span style="font-weight:600;color:var(--purple)">${fmt(t)}</span>
     </div>`).join('')||'<div class="empty">Sin datos</div>';
 
   // Últimas 10
   const ult=facturas.slice(0,10);
   document.getElementById('d-ult').innerHTML=ult.length?ult.map(f=>`<tr>
-    <td style="font-weight:600;color:var(--purple)">${f.num}</td>
-    <td>${f.clienteNombre}</td>
-    <td style="font-size:12px;color:var(--text2)">${f.canal}</td>
+    <td style="font-weight:600;color:var(--purple)">${lvEsc(f.num)}</td>
+    <td>${lvEsc(f.clienteNombre)}</td>
+    <td style="font-size:12px;color:var(--text2)">${lvEsc(f.canal)}</td>
     <td style="font-weight:600">${fmt(f.total)}</td>
     <td style="font-weight:600;color:${f.saldo>0?'var(--red)':'var(--green)'}">${fmt(f.saldo)}</td>
     <td>${f.estado==='pagada'?'<span class="badge bg2">Pagada</span>':'<span class="badge bp2">Pendiente</span>'}</td>
@@ -3535,7 +3543,7 @@ function itemsDetHTML(f){
   const precioTxt=it=>(it.obsequio||!(+it.pre))?'<span style="color:var(--green);font-weight:600">🎁 Obsequio</span>':fmt(it.pre);
   const altTxt=(it,i)=>String(it.alt||'').trim()
     ? '<div class="alt-row"><i class="ti ti-arrow-forward-up"></i> 2ª opción: <b>'+lvEsc(it.alt)+'</b>'
-      +(f.estado==='pendiente'?' <button class="ab" style="height:26px;font-size:11.5px" onclick="pasarASegunda('+f.id+','+i+')" title="La primera clienta no la pagó: pasar la prenda a la 2ª opción">Pasar a '+lvEsc(String(it.alt).split(' ')[0])+'</button>':'')+'</div>' : '';
+      +(f.estado==='pendiente'&&usuarioPuede('dinero')?' <button class="ab" style="height:26px;font-size:11.5px" onclick="pasarASegunda('+jsv(f.id)+','+i+')" title="La primera clienta no la pagó: pasar la prenda a la 2ª opción">Pasar a '+lvEsc(String(it.alt).split(' ')[0])+'</button>':'')+'</div>' : '';
   const conGrupo=items.some(it=>it.grp||it.cat);
   const td=(v,st)=>'<td style="'+(st||'font-size:12px')+'">'+v+'</td>';
   const cola=it=>td(precioTxt(it),'text-align:right;font-size:12px')+td(it.can,'text-align:center;font-size:12px')+td(fmt(it.sub),'text-align:right;font-weight:600');
@@ -3555,6 +3563,7 @@ function itemsDetHTML(f){
 
 // La primera clienta no pagó: la prenda pasa a la 2ª opción (a su factura de ese mismo live, o a una nueva)
 function pasarASegunda(fid, idx){
+  if(!usuarioPuede('dinero')){ alert('Solo el dueño o el administrador pueden pasar prendas a la 2ª opción.'); return; }
   const f=facturas.find(x=>String(x.id)===String(fid)); if(!f) return;
   const it=(f.items||[])[idx]; if(!it || !String(it.alt||'').trim()) return;
   const alt=String(it.alt).trim().replace(/\s+/g,' ');
@@ -3567,7 +3576,7 @@ function pasarASegunda(fid, idx){
   f.saldo=Math.max(0,f.total-abonado);
   f.cambios=(f.cambios||[]).concat([{fecha:today(), txt:'"'+nombrePrenda(it)+'" pasó a '+alt+' (2ª opción)'}]);
   let borrada=false;
-  if(!f.items.length && !abonado){ facturas=facturas.filter(x=>x!==f); borrada=true; }
+  if(!f.items.length && !abonado){ nubePermitirBorrar('facturas',f.id); facturas=facturas.filter(x=>x!==f); borrada=true; }
   else if(f.saldo===0) f.estado='pagada';
   // clienta de la 2ª opción
   let cli=lvBuscarCliente(alt);
@@ -3622,8 +3631,8 @@ function verFactura(id){
               ${f.abonos.map((ab,i)=>`
                 <tr>
                   <td style="padding:6px 10px">${ab.fecha}</td>
-                  <td style="padding:6px 10px;font-size:11px"><span class="badge bb" style="padding:1px 6px">${ab.metodo}</span></td>
-                  <td style="padding:6px 10px;color:var(--text2);font-size:11px">${ab.nota||'—'}</td>
+                  <td style="padding:6px 10px;font-size:11px"><span class="badge bb" style="padding:1px 6px">${lvEsc(ab.metodo)}</span></td>
+                  <td style="padding:6px 10px;color:var(--text2);font-size:11px">${lvEsc(ab.nota||'—')}</td>
                   <td style="padding:6px 10px;text-align:right;font-weight:600;color:var(--green)">${fmt(ab.valor)}</td>
                   <td style="padding:4px 8px;text-align:center">${celdaComprobante(f,ab,i)}</td>
                 </tr>
@@ -3637,10 +3646,10 @@ function verFactura(id){
 
   document.getElementById('det-body').innerHTML=`
     <div class="det-grid">
-      <div class="det-field"><div class="det-label">Cliente</div><div class="det-value">${f.clienteNombre}</div></div>
-      <div class="det-field"><div class="det-label">Teléfono</div><div class="det-value">${cli?.telefono||'—'}</div></div>
-      <div class="det-field"><div class="det-label">Canal</div><div class="det-value">${f.canal}</div></div>
-      <div class="det-field"><div class="det-label">Vendedor</div><div class="det-value">${f.vendedor}</div></div>
+      <div class="det-field"><div class="det-label">Cliente</div><div class="det-value">${lvEsc(f.clienteNombre)}</div></div>
+      <div class="det-field"><div class="det-label">Teléfono</div><div class="det-value">${lvEsc(cli?.telefono||'—')}</div></div>
+      <div class="det-field"><div class="det-label">Canal</div><div class="det-value">${lvEsc(f.canal)}</div></div>
+      <div class="det-field"><div class="det-label">Vendedor</div><div class="det-value">${lvEsc(f.vendedor)}</div></div>
       <div class="det-field"><div class="det-label">Fecha</div><div class="det-value">${f.fecha}</div></div>
       <div class="det-field"><div class="det-label">Modalidad</div><div class="det-value">${f.modalidad==='contado'?'Contado':'Crédito / Fiado'}</div></div>
     </div>
@@ -3664,16 +3673,16 @@ function verFactura(id){
     </div>
     
     ${abonosHtml}
-    ${f.obs?`<div class="obs-det"><strong>Observaciones:</strong> ${f.obs}</div>`:''}
+    ${f.obs?`<div class="obs-det"><strong>Observaciones:</strong> ${lvEsc(f.obs)}</div>`:''}
     <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
-      ${f.estado==='pendiente'
+      ${f.estado==='pendiente' && usuarioPuede('dinero')
         ?`<div style="display:flex;gap:8px;width:100%">
-            <button class="btn bp" style="flex:1;justify-content:center;padding:9px" onclick="abrirAbonarDesdeDetalle(${f.id})"><i class="ti ti-coins"></i> Registrar Abono</button>
-            <button class="btn bg-btn" style="flex:1;justify-content:center;padding:9px" onclick="liquidarFacturaDesdeDetalle(${f.id})"><i class="ti ti-check"></i> Liquidar Saldo</button>
+            <button class="btn bp" style="flex:1;justify-content:center;padding:9px" onclick="abrirAbonarDesdeDetalle(${jsv(f.id)})"><i class="ti ti-coins"></i> Registrar Abono</button>
+            <button class="btn bg-btn" style="flex:1;justify-content:center;padding:9px" onclick="liquidarFacturaDesdeDetalle(${jsv(f.id)})"><i class="ti ti-check"></i> Liquidar Saldo</button>
           </div>`
         :''
       }
-      <button class="btn" style="width:100%;justify-content:center;padding:9px;background:#25D366;color:#fff;border-color:#25D366" onclick="enviarWhatsApp(${f.id})">
+      <button class="btn" style="width:100%;justify-content:center;padding:9px;background:#25D366;color:#fff;border-color:#25D366" onclick="enviarWhatsApp(${jsv(f.id)})">
         <i class="ti ti-brand-whatsapp"></i> Enviar por WhatsApp
       </button>
     </div>
@@ -3687,16 +3696,20 @@ function cerrarModal(){
 }
 
 function abrirAbonarDesdeDetalle(id) {
+  if(!usuarioPuede('dinero')) return;
   cerrarModal();
   abrirAbonar(id);
 }
 
 function liquidarFacturaDesdeDetalle(id) {
+  if(!usuarioPuede('dinero')) return;
   liquidarFactura(id);
 }
 
 // ── EXPORTAR / IMPORTAR ───────────────────────────────────────────
 function exportarDatos(){
+  // Los datos de clientas son personales (Habeas Data): solo el dueño descarga la copia completa
+  if(!usuarioActual || usuarioActual.rol!=='dueno'){ alert('Solo el dueño de la tienda puede descargar la copia de datos.'); return; }
   const data={
     version:'1.1',
     fecha:new Date().toISOString(),
@@ -3712,6 +3725,7 @@ function exportarDatos(){
 }
 
 function importarDatos(input){
+  if(!usuarioActual || usuarioActual.rol!=='dueno'){ alert('Solo el dueño de la tienda puede importar datos.'); input.value=''; return; }
   const file=input.files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=function(e){
@@ -3738,7 +3752,8 @@ function importarDatos(input){
       if(Array.isArray(data.gastosLista)){ gastos=data.gastosLista; saveGastos(); }
       if(Array.isArray(data.bultos)){ bultos=data.bultos; saveBultos(); }
       if(data.ajustes){ setAjustes(data.ajustes); nubePushCfg('ajustes'); }
-      save();
+      Nube.borradoMasivoOk=true;
+      try{ save(); saveGastos(); } finally{ Nube.borradoMasivoOk=false; }
       go('facturas');
       alert(`✅ Importación exitosa\n${clientes.length} clientes y ${facturas.length} facturas restauradas.`);
     }catch(err){
@@ -3800,7 +3815,12 @@ function saveLiveNow(){
 }
 function lvUid(){ let t=Date.now(); if(t<=lvLastId) t=lvLastId+1; lvLastId=t; return t; }
 function lvKey(n){ return String(n||'').trim().replace(/\s+/g,' ').toLowerCase(); }
-function lvEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function lvEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// Valor seguro como argumento de JavaScript dentro de un atributo onclick="…": números tal cual, texto entre comillas y escapado
+// Acciones que mueven dinero o borran (abonos, liquidar, pasar a 2ª opción, eliminar facturas): solo dueño y administrador
+function usuarioPuede(accion){ const r=usuarioActual&&usuarioActual.rol; return r==='dueno'||r==='admin'; }
+function jss(v){ return lvEsc(JSON.stringify(String(v==null?'':v))); }
+function jsv(v){ return (typeof v==='number' && isFinite(v)) || /^\d{1,16}$/.test(String(v)) ? String(Number(v)) : lvEsc(JSON.stringify(String(v==null?'':v))); }
 function lvParsePrecio(v){
   let n=parseInt(String(v||'').replace(/[^0-9]/g,''),10)||0;
   if(n>0 && n<1000) n=n*1000;   // escribir "35" = $35.000
@@ -3824,7 +3844,7 @@ function lvRowHTML(f, n){
     +'<div><input class="lv-cell lv-pre" data-f="pre" inputmode="numeric" autocomplete="off" value="'+lvFmtNum(d.pre)+'"'+(isNew?ph('$0'):' placeholder="🎁 Obsequio"')+'></div>'
     +'<div class="lv-c-nom"><input class="lv-cell" data-f="nombre" list="lv-nombres" autocomplete="off" value="'+lvEsc(d.nombre)+'"'+ph('Cliente')+'></div>'
     +'<div class="lv-c-alt"><input class="lv-cell" data-f="alt" list="lv-nombres" autocomplete="off" value="'+lvEsc(d.alt||'')+'"'+ph('2ª opción')+'></div>'
-    +'<div>'+(isNew?'':'<button class="lv-del" tabindex="-1" title="Eliminar fila" onclick="rmFilaLive('+d.id+')"><i class="ti ti-trash"></i></button>')+'</div>'
+    +'<div>'+(isNew?'':'<button class="lv-del" tabindex="-1" title="Eliminar fila" onclick="rmFilaLive('+jsv(d.id)+')"><i class="ti ti-trash"></i></button>')+'</div>'
     +'</div>';
 }
 
@@ -3870,7 +3890,7 @@ function lvOnInput(e){
     row.classList.remove('lv-new');
     row.querySelector('.lv-n').textContent=lvFilas().length;
     row.querySelectorAll('input.lv-cell').forEach(x=>x.removeAttribute('placeholder'));
-    row.lastElementChild.innerHTML='<button class="lv-del" tabindex="-1" title="Eliminar fila" onclick="rmFilaLive('+f.id+')"><i class="ti ti-trash"></i></button>';
+    row.lastElementChild.innerHTML='<button class="lv-del" tabindex="-1" title="Eliminar fila" onclick="rmFilaLive('+jsv(f.id)+')"><i class="ti ti-trash"></i></button>';
     row.insertAdjacentHTML('afterend', lvRowHTML(null));
   } else {
     f=filasLive.find(x=>String(x.id)===row.dataset.id);
@@ -4180,7 +4200,7 @@ function lvCardHTML(g){
   const cli=lvBuscarCliente(g.nombre);
   const k=lvEsc(g.key);
   const badge=g.fac
-    ? '<span class="lv-badge" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-check"></i> '+g.fac.num+' · a crédito</span>'
+    ? '<span class="lv-badge" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-check"></i> '+lvEsc(g.fac.num)+' · a crédito</span>'
     : (cli ? '<span class="lv-badge" style="background:var(--bg3);color:var(--text2)">Cliente registrado</span>'
            : '<span class="lv-badge" style="background:var(--amber-bg);color:var(--amber)">Cliente nuevo</span>');
   const filas=g.items.map(it=>'<tr><td>'+lvEsc(it.ref||'-')+'</td><td style="font-weight:600">'+lvEsc(it.cod||'-')+'</td>'
@@ -4443,7 +4463,7 @@ function editarCliente(id){
     +k('Cliente desde',st.primera?new Date(dateDeISO(st.primera)).toLocaleDateString('es-CO',{month:'short',year:'numeric'}).replace('.',''):'—')
     +k('Paga en',st.diasPago===null?'—':st.diasPago<1?'el mismo día':Math.round(st.diasPago)+' días aprox.');
   document.getElementById('ficha-hist').innerHTML=st.facs.length ? st.facs.slice().sort((a,b)=>facISO(b).localeCompare(facISO(a))).map(f=>
-    '<div class="ficha-fac" onclick="cerrarEditCliente();verFactura('+f.id+')"><div style="min-width:0"><b style="color:var(--purple)">'+lvEsc(f.num)+'</b> <span style="color:var(--text3)">· '+lvEsc(f.fecha)+(liveIdDe(f)?' · Live':'')+'</span>'
+    '<div class="ficha-fac" onclick="cerrarEditCliente();verFactura('+jsv(f.id)+')"><div style="min-width:0"><b style="color:var(--purple)">'+lvEsc(f.num)+'</b> <span style="color:var(--text3)">· '+lvEsc(f.fecha)+(liveIdDe(f)?' · Live':'')+'</span>'
     +'<div class="g-row-nota">'+lvEsc((f.items||[]).map(nombrePrenda).join(', '))+'</div></div>'
     +'<div style="text-align:right;white-space:nowrap"><b>'+fmt(f.total)+'</b><div style="font-size:11px;color:'+(f.saldo>0?'var(--red)':'var(--green)')+'">'+(f.saldo>0?'Debe '+fmt(f.saldo):'Pagada')+'</div></div></div>').join('')
     : '<div class="fin-vacio">Aún no tiene compras.</div>';
@@ -4476,6 +4496,7 @@ function guardarEditCliente(){
 
 // ── FUNCIONES DE ABONOS ───────────────────────────────────────────
 function abrirAbonar(id, liquidar) {
+  if(!usuarioPuede('dinero')) return;
   const f = facturas.find(x=>String(x.id)===String(id));
   if(!f) return;
   document.getElementById('abono-fid').value = id;
@@ -4552,6 +4573,7 @@ function guardarAbono() {
 }
 
 function liquidarFactura(id) {
+  if(!usuarioPuede('dinero')) return;
   const f = facturas.find(x=>String(x.id)===String(id));
   if(f && f.saldo>0) abrirAbonar(f.id, true);
 }
@@ -4696,9 +4718,10 @@ const Nube = {
   auth:null, db:null, t:null, ref:null,
   activo:false,                         // datos de la nube cargados y escuchando cambios
   sync:{clientes:{}, facturas:{}, live:{}, gastos:{}}, gastosSinPermiso:false,
-  cfg:{}, unsubs:[], pendientes:0, creadas:new Set(), cargados:new Set(), error:''
+  cfg:{}, unsubs:[], pendientes:0, borrar:{}, borradoMasivoOk:false, creadas:new Set(), cargados:new Set(), error:''
 };
 
+const NUBE_PROTEGIDAS = {clientes:true, facturas:true, gastos:true};
 const NUBE_COLS = {
   clientes:{ get:()=>clientes, set:a=>{ clientes=a.sort((x,y)=>(Number(x.id)||0)-(Number(y.id)||0)); } },
   facturas:{ get:()=>facturas, set:a=>{
@@ -4747,10 +4770,36 @@ function nubePush(col){
       ops.push(['set',id,JSON.parse(j)]); prev[id]=j;
     }
   });
-  Object.keys(prev).forEach(id=>{ if(!vistos.has(id)){ ops.push(['del',id]); delete prev[id]; } });
+  const permitidos=Nube.borrar[col]||new Set(); const recuperar=[];
+  Object.keys(prev).forEach(id=>{
+    if(vistos.has(id)) return;
+    // Clientas, facturas y gastos solo se borran en la nube si alguien los eliminó a propósito
+    if(!NUBE_PROTEGIDAS[col] || Nube.borradoMasivoOk || permitidos.has(id)){ ops.push(['del',id]); delete prev[id]; }
+    else { try{ recuperar.push(JSON.parse(prev[id])); }catch(e){} }
+  });
+  permitidos.clear();
   nubeCommit(Nube.ref.collection(col), ops);
+  if(recuperar.length){
+    // Desaparecieron registros sin que nadie los borrara (equipo sin datos, error): se recuperan de la nube
+    console.warn('LIVEpos: se evitó borrar '+recuperar.length+' registro(s) de '+col);
+    NUBE_COLS[col].set((NUBE_COLS[col].get()||[]).concat(recuperar));
+    try{
+      if(col==='gastos') localStorage.setItem('ov_gastos2',JSON.stringify(gastos));
+      else localStorage.setItem('ov_'+col,JSON.stringify(NUBE_COLS[col].get()));
+    }catch(e){}
+    Nube.error='Se recuperaron '+recuperar.length+' '+(col==='clientes'?'clienta(s)':col==='facturas'?'factura(s)':'gasto(s)')+' que iban a borrarse';
+    nubeEstado(); setTimeout(()=>{ Nube.error=''; nubeEstado(); }, 8000);
+    nubeRefrescar();
+  }
 }
+// Marca un registro para que su borrado sí se suba a la nube
+function nubePermitirBorrar(col,id){ (Nube.borrar[col]=Nube.borrar[col]||new Set()).add(String(id)); }
 function nubeCommit(colRef, ops){
+  // Pocos cambios: uno por uno, para que si alguno no tiene permiso no arrastre a los demás
+  if(ops.length<=25){
+    ops.forEach(o=>{ const d=colRef.doc(o[1]); nubeTarea(o[0]==='set'? d.set(o[2]) : d.delete()); });
+    return;
+  }
   for(let i=0;i<ops.length;i+=400){
     const b=Nube.db.batch();
     ops.slice(i,i+400).forEach(o=>{ const d=colRef.doc(o[1]); if(o[0]==='set') b.set(d,o[2]); else b.delete(d); });
@@ -4989,11 +5038,7 @@ async function nubeEntrar(user){
   try{
     const ps=await Nube.db.collection('usuarios').doc(user.uid).get();
     if(!ps.exists){
-      const ts=await Nube.db.collection('tiendas').doc(TIENDA_ID).get();
-      if(!ts.exists){
-        document.getElementById('crear-nombre').value=(user.email||'').split('@')[0];
-        loginEstado('crear'); return;
-      }
+      // Las tiendas nuevas las crea el administrador de LIVEpos (con el usuario del dueño incluido)
       loginEstado('aviso','La cuenta '+user.email+' todavía no tiene acceso a la tienda. Pídele al dueño que te agregue en la sección Usuarios.');
       return;
     }
@@ -5050,9 +5095,9 @@ function aplicarUsuarioUI(){
   actualizarNavLabels();
   const resetBtn=document.getElementById('btn-reset');
   if(resetBtn) resetBtn.style.display=u.rol==='dueno'?'flex':'none';
-  // Respaldos: exportar dueño y admin; importar (reemplaza todo) solo el dueño
+  // Respaldos (datos personales de clientas): exportar e importar solo el dueño
   const bExp=document.getElementById('btn-export'), bImp=document.getElementById('btn-import');
-  if(bExp) bExp.style.display=(u.rol==='dueno'||u.rol==='admin')?'flex':'none';
+  if(bExp) bExp.style.display=u.rol==='dueno'?'flex':'none';
   if(bImp) bImp.style.display=u.rol==='dueno'?'flex':'none';
   aplicarModoUI();
   goInner(u.pages[0]||'nueva');
@@ -5280,8 +5325,8 @@ function renderBultos(){
     return '<div class="bl-item">'
       +'<div class="bl-item-top"><div style="min-width:0"><div style="font-weight:700;font-size:14px">'+lvEsc(b.nombre||'Lote')+' '+tipo+(sinEtiq?' <span class="bl-chip bl-poco">Por etiquetar</span>':'')+'</div>'
       +'<div style="font-size:12px;color:var(--text3)">'+lvEsc(b.fecha||'')+(b.proveedor?' · '+lvEsc(b.proveedor):'')+(b.notas?' · '+lvEsc(b.notas):'')+'</div></div>'
-      +'<div class="acc"><button class="ab'+(sinEtiq?' ab-pri':'')+'" data-id="'+b.id+'" onclick="abrirBulto(this.dataset.id)" title="Etiquetar o editar"><i class="ti '+(sinEtiq?'ti-tag':'ti-pencil')+'"></i> '+(sinEtiq?'Etiquetar':'Editar')+'</button>'
-      +'<button class="ab ab-ico ab-del" data-id="'+b.id+'" onclick="eliminarBulto(this.dataset.id)" title="Eliminar lote" aria-label="Eliminar lote"><i class="ti ti-trash"></i></button></div></div>'
+      +'<div class="acc"><button class="ab'+(sinEtiq?' ab-pri':'')+'" data-id="'+lvEsc(b.id)+'" onclick="abrirBulto(this.dataset.id)" title="Etiquetar o editar"><i class="ti '+(sinEtiq?'ti-tag':'ti-pencil')+'"></i> '+(sinEtiq?'Etiquetar':'Editar')+'</button>'
+      +'<button class="ab ab-ico ab-del" data-id="'+lvEsc(b.id)+'" onclick="eliminarBulto(this.dataset.id)" title="Eliminar lote" aria-label="Eliminar lote"><i class="ti ti-trash"></i></button></div></div>'
       +'<div class="bl-stats">'
         +'<div><span>Costó</span><b>'+fmt(+b.costo||0)+'</b></div>'
         +'<div><span>Prendas</span><b>'+x.etiq+'</b></div>'
@@ -5535,6 +5580,7 @@ async function verComprobante(cid){
 function cerrarComprobante(){ document.getElementById('modal-comp').classList.add('hidden'); }
 let compPendiente=null;
 function subirComprobanteAbono(fid, idx){
+  if(!usuarioPuede('dinero')) return;
   compPendiente={fid, idx};
   const inp=document.getElementById('comp-file-tardio'); inp.value=''; inp.click();
 }
@@ -5552,9 +5598,10 @@ async function comprobanteTardio(input){
   compPendiente=null;
 }
 function celdaComprobante(f, ab, i){
-  if(ab.comprobanteId) return '<button class="btn bs comp-btn" onclick="verComprobante(\''+ab.comprobanteId+'\')"><i class="ti ti-receipt"></i> Ver</button>';
+  if(ab.comprobanteId) return '<button class="btn bs comp-btn" onclick="verComprobante('+jsv(ab.comprobanteId)+')"><i class="ti ti-receipt"></i> Ver</button>';
   if(esEfectivo(ab.metodo)) return '<span style="color:var(--text3);font-size:11px">Efectivo</span>';
-  return '<button class="btn bs comp-btn comp-falta" onclick="subirComprobanteAbono(\''+f.id+'\','+i+')" title="Subir la captura del pago"><i class="ti ti-upload"></i> Subir</button>';
+  if(!usuarioPuede('dinero')) return '<span style="color:var(--text3);font-size:11px">Sin captura</span>';
+  return '<button class="btn bs comp-btn comp-falta" onclick="subirComprobanteAbono('+jsv(f.id)+','+i+')" title="Subir la captura del pago"><i class="ti ti-upload"></i> Subir</button>';
 }
 
 // ── MARCA DE LA TIENDA (logo y nombre) ──

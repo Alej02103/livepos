@@ -1,0 +1,16 @@
+{
+  "name": "livepos",
+  "private": true,
+  "description": "LIVEpos — punto de venta para tiendas que venden en lives (TikTok) y bazares",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-livepos \"node tests/rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase": "^10.12.2",
+    "firebase-tools": "^13.29.1",
+    "playwright": "^1.56.1",
+    "xlsx": "^0.18.5"
+  }
+}

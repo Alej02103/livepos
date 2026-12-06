@@ -1,0 +1,80 @@
+// Pruebas de las reglas de seguridad de Firestore (corren en GitHub Actions con el emulador)
+const fs = require('fs');
+const path = require('path');
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+
+const SUPER = 'PEGA_AQUI_TU_UID';
+let pasan = 0, fallan = 0;
+async function caso(nombre, fn) {
+  try { await fn(); pasan++; console.log('  ✓ ' + nombre); }
+  catch (e) { fallan++; console.log('  ✗ ' + nombre + ' → ' + (e && e.message)); }
+}
+
+(async () => {
+  const env = await initializeTestEnvironment({
+    projectId: 'demo-livepos',
+    firestore: { rules: fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8') },
+  });
+
+  // Datos de partida (sin reglas)
+  await env.withSecurityRulesDisabled(async c => {
+    const db = c.firestore();
+    const u = (uid, rol, tienda = 'demo', activo = true) => db.doc('usuarios/' + uid).set({ nombre: uid, rol, tienda, activo });
+    await u('dueno', 'dueno'); await u('admin', 'admin'); await u('vende', 'vendedor'); await u('bodega', 'bodega');
+    await u('inactivo', 'vendedor', 'demo', false); await u('otra', 'dueno', 'otra');
+    await db.doc('tiendas/demo').set({ nombre: 'Demo', owner: 'dueno', activa: true });
+    await db.doc('tiendas/otra').set({ nombre: 'Otra', owner: 'otra', activa: true });
+    await db.doc('tiendas/demo/facturas/1').set({ id: 1, num: 'F-0001', total: 50000, saldo: 50000, estado: 'pendiente', abonos: [], items: [{ ref: 'Blusa', pre: 50000 }], clienteId: 7, etapa: 'bodega' });
+    await db.doc('tiendas/demo/config/marca').set({ json: '{}' });
+    await db.doc('tiendas/demo/config/stock').set({ json: '{}' });
+    await db.doc('tiendas/demo/gastos/1').set({ valor: 1000 });
+    await db.doc('tiendas/demo/clientes/7').set({ nombre: 'Ana' });
+  });
+  const db = uid => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+  const fac = uid => db(uid).doc('tiendas/demo/facturas/1');
+
+  console.log('\n■ reglas de Firestore');
+  // A4: el documento de la tienda
+  await caso('el equipo lee su tienda', () => assertSucceeds(db('vende').doc('tiendas/demo').get()));
+  await caso('alguien de otra tienda no lee la tienda', () => assertFails(db('otra').doc('tiendas/demo').get()));
+  await caso('una cuenta sin perfil no lee la tienda', () => assertFails(db('extrano').doc('tiendas/demo').get()));
+  await caso('sin sesión no se lee nada', () => assertFails(db(null).doc('tiendas/demo/facturas/1').get()));
+  await caso('un usuario desactivado no lee facturas', () => assertFails(db('inactivo').doc('tiendas/demo/facturas/1').get()));
+  await caso('el administrador de LIVEpos lista las tiendas', () => assertSucceeds(db(SUPER).collection('tiendas').get()));
+  await caso('un dueño no lista todas las tiendas', () => assertFails(db('dueno').collection('tiendas').get()));
+  await caso('el dueño no puede reactivarse si está suspendido', () => assertFails(db('dueno').doc('tiendas/demo').update({ activa: false })));
+
+  // C2: dinero en facturas
+  await caso('el vendedor crea facturas', () => assertSucceeds(db('vende').doc('tiendas/demo/facturas/2').set({ id: 2, total: 10000, saldo: 10000 })));
+  await caso('el vendedor no cambia el saldo', () => assertFails(fac('vende').update({ saldo: 0 })));
+  await caso('el vendedor no marca una factura como pagada', () => assertFails(fac('vende').update({ estado: 'pagada' })));
+  await caso('el vendedor no agrega abonos', () => assertFails(fac('vende').update({ abonos: [{ valor: 50000 }] })));
+  await caso('el vendedor no cambia las prendas', () => assertFails(fac('vende').update({ items: [] })));
+  await caso('el vendedor no borra facturas', () => assertFails(fac('vende').delete()));
+  await caso('bodega actualiza el despacho', () => assertSucceeds(fac('bodega').update({ etapa: 'despachado', guia: '123' })));
+  await caso('el vendedor puede renumerar una factura duplicada', () => assertSucceeds(fac('vende').update({ num: 'F-0002' })));
+  await caso('el admin registra un abono', () => assertSucceeds(fac('admin').update({ saldo: 20000, abonos: [{ valor: 30000 }] })));
+  await caso('otra tienda no toca estas facturas', () => assertFails(fac('otra').update({ guia: 'x' })));
+
+  // C1: configuración
+  await caso('el vendedor no cambia la marca', () => assertFails(db('vende').doc('tiendas/demo/config/marca').set({ json: '{"nombre":"x"}' })));
+  await caso('el vendedor no cambia los ajustes (comisión)', () => assertFails(db('vende').doc('tiendas/demo/config/ajustes').set({ json: '{}' })));
+  await caso('el vendedor actualiza el stock al vender', () => assertSucceeds(db('vende').doc('tiendas/demo/config/stock').set({ json: '{"a":1}' })));
+  await caso('el admin cambia los ajustes', () => assertSucceeds(db('admin').doc('tiendas/demo/config/ajustes').set({ json: '{}' })));
+  await caso('el dueño cambia la marca', () => assertSucceeds(db('dueno').doc('tiendas/demo/config/marca').set({ json: '{}' })));
+
+  // Gastos y clientes
+  await caso('el vendedor no ve gastos', () => assertFails(db('vende').doc('tiendas/demo/gastos/1').get()));
+  await caso('el admin ve gastos', () => assertSucceeds(db('admin').doc('tiendas/demo/gastos/1').get()));
+  await caso('el vendedor no borra clientas', () => assertFails(db('vende').doc('tiendas/demo/clientes/7').delete()));
+  await caso('el vendedor edita clientas', () => assertSucceeds(db('vende').doc('tiendas/demo/clientes/7').update({ telefono: '300' })));
+
+  // Perfiles
+  await caso('el vendedor no se sube a dueño', () => assertFails(db('vende').doc('usuarios/vende').update({ rol: 'dueno' })));
+  await caso('el dueño agrega usuarios a su tienda', () => assertSucceeds(db('dueno').doc('usuarios/nuevo').set({ tienda: 'demo', rol: 'vendedor', activo: true })));
+  await caso('el dueño no agrega usuarios a otra tienda', () => assertFails(db('dueno').doc('usuarios/nuevo2').set({ tienda: 'otra', rol: 'vendedor', activo: true })));
+
+  await env.cleanup();
+  console.log('\n' + pasan + ' correctas · ' + fallan + ' fallidas');
+  process.exit(fallan ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
