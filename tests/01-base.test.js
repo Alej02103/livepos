@@ -24,7 +24,7 @@ module.exports = async ctx => {
   // tiempo real: lo que anota el vendedor aparece en el equipo de la dueña
   await B.evaluate(() => go('live')); await A.evaluate(() => go('live'));
   await filaLive(B, ['Blusa negra', '7', '35', 'Ana']);
-  await A.waitForTimeout(600);
+  await A.waitForFunction(() => document.querySelectorAll('#lv-tabla .lv-row:not(.lv-new)').length === 1, null, { timeout: 6000 }).catch(() => {});
   ok((await A.$$('#lv-tabla .lv-row:not(.lv-new)')).length === 1, 'la fila del vendedor aparece en el equipo de la dueña');
   ok((await nube(A, 'tiendas/demo/live/')).length === 1, 'la fila quedó guardada en la nube');
   ok(!A._errs.length && !B._errs.length, 'sin errores de JavaScript ' + A._errs.concat(B._errs).join(' | '));
