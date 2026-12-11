@@ -5934,6 +5934,15 @@ function marcaGuardar(){
   nubePushCfg('marca');
   pintarMarcaForm();
   marcaMsg('Guardado. Todo el equipo ya ve el logo y el nombre.', true);
+  // El nombre también queda en la tienda y en el selector de tiendas de tu cuenta
+  if(Nube.activo && nombre){
+    Nube.ref.update({nombre}).catch(()=>{});
+    const m=usuarioActual&&usuarioActual.tiendas;
+    if(m && m[usuarioActual.tienda] && Object.keys(m).length>1){
+      m[usuarioActual.tienda].nombre=nombre;
+      Nube.db.collection('usuarios').doc(usuarioActual.uid).update({tiendas:m}).catch(()=>{});   // lo permite el administrador de LIVEpos
+    }
+  }
 }
 aplicarMarca();
 
