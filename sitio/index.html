@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-CO">
+<html lang="es-CO" class="sin-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +19,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+html,body{overflow-x:clip}
 body{font-family:var(--texto);color:var(--tinta);background:var(--papel);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--lila);outline-offset:3px;border-radius:6px}
@@ -32,6 +33,48 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
 .boton-wa:hover{background:#5A3388}
 .boton-sec{border-color:var(--borde);color:var(--tinta);background:#fff}
 .boton svg{width:20px;height:20px;flex-shrink:0}
+
+/* Movimiento */
+.portada{position:relative;overflow:hidden}
+.mancha{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.mancha-a{width:520px;height:520px;background:#D9C6F5;top:-160px;right:-120px;animation:deriva 18s ease-in-out infinite alternate}
+.mancha-b{width:380px;height:380px;background:#FFC6D3;bottom:-140px;right:28%;animation:deriva 22s ease-in-out infinite alternate-reverse}
+@keyframes deriva{to{transform:translate(-60px,50px) scale(1.12)}}
+.portada .envoltura{position:relative;z-index:1}
+.escena{position:relative}
+.comentarios{position:absolute;left:-48px;bottom:70px;width:280px;height:330px;pointer-events:none;z-index:6;
+  -webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent)}
+.comentario{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;
+  background:rgba(31,24,52,.82);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px);
+  box-shadow:0 8px 20px -8px rgba(31,24,52,.6);animation:sube 5.5s linear forwards}
+.comentario b{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.comentario span{color:#C9BDE6;font-weight:500;margin-right:2px}
+@keyframes sube{0%{transform:translateY(20px);opacity:0}8%{transform:translateY(0);opacity:1}80%{opacity:1}100%{transform:translateY(-300px);opacity:0}}
+.aviso{position:absolute;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#fff;
+  box-shadow:0 18px 40px -16px rgba(31,24,52,.5),0 0 0 1px var(--borde);font-size:13.5px;font-weight:600;pointer-events:none;animation:flota 5s ease-in-out infinite}
+.aviso small{display:block;font-weight:500;color:var(--gris);font-size:12px}
+.aviso i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
+.aviso-pago{top:-22px;right:-26px}
+.aviso-pago i{background:#E3F4E8}
+.aviso-factura{bottom:58px;right:-34px;animation-delay:-2.5s}
+.aviso-factura i{background:var(--lila-claro)}
+@keyframes flota{50%{transform:translateY(-10px) rotate(-1deg)}}
+@media (max-width:1100px){.comentarios{left:-10px}.aviso-pago{right:-6px}.aviso-factura{right:-8px}}
+@media (max-width:560px){.comentarios{display:none}.aviso{transform:scale(.88)}.aviso-pago{top:-30px;right:-4px}.aviso-factura{display:none}}
+
+/* Cinta de comentarios */
+.cinta{background:var(--live);color:#fff;transform:rotate(-2deg);margin:-26px -20px 0;padding:16px 0;overflow:hidden;position:relative;z-index:2;box-shadow:0 18px 40px -20px rgba(254,44,85,.6)}
+.cinta-pista{display:flex;gap:46px;width:max-content;animation:corre 38s linear infinite;font-family:var(--display);font-weight:800;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.01em}
+.cinta-pista span{display:flex;align-items:center;gap:46px;white-space:nowrap}
+.cinta-pista span::after{content:"";width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.7)}
+@keyframes corre{to{transform:translateX(-50%)}}
+.cinta:hover .cinta-pista{animation-play-state:paused}
+
+/* Aparecer al bajar */
+.revela{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.revela.visible{opacity:1;transform:none}
+.sin-js .revela{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.revela{opacity:1;transform:none}.cinta-pista,.mancha,.aviso{animation:none}}
 
 /* Barra superior */
 .barra{position:sticky;top:0;z-index:20;background:rgba(247,244,251,.88);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
@@ -146,7 +189,12 @@ section.bloque{padding:96px 0}
 
 /* Pasos (es una secuencia real: durante, al cerrar, después) */
 .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px;counter-reset:paso}
-.paso{border-top:3px solid var(--lila);padding-top:22px}
+.paso{position:relative;padding-top:22px}
+.paso::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:rgba(155,114,207,.25);border-radius:3px}
+.paso::after{content:"";position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--live),var(--lila));border-radius:3px;transition:width 1.1s cubic-bezier(.3,.8,.2,1)}
+.paso.visible::after{width:100%}
+.paso:nth-child(2){margin-top:48px}.paso:nth-child(3){margin-top:96px}
+@media (max-width:860px){.paso:nth-child(2),.paso:nth-child(3){margin-top:0}}
 .paso h3{font-size:26px;font-weight:700;margin-bottom:10px}
 .paso h3::before{counter-increment:paso;content:counter(paso);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--live);color:#fff;font-size:17px;margin-right:12px;vertical-align:3px}
 .paso p{color:#C9C1DE}
@@ -154,13 +202,17 @@ section.bloque{padding:96px 0}
 
 /* Lo que trae */
 .trae{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;margin-top:48px}
-.trae div{padding:22px 0;border-top:1px solid var(--borde)}
+.trae div{padding:22px 22px;margin:0 -22px;border-top:1px solid var(--borde);border-radius:4px 4px 16px 16px;transition:background .25s,transform .25s}
+.trae div:hover{background:#fff;transform:translateY(-3px)}
+@media (min-width:761px){.trae div:nth-child(even){transform:translateY(44px)}.trae div:nth-child(even):hover{transform:translateY(41px)}.trae{padding-bottom:44px}}
 .trae h3{font-size:21px;font-weight:700;margin-bottom:6px}
 .trae p{color:var(--gris);max-width:46ch}
 @media (max-width:760px){.trae{grid-template-columns:1fr}}
 
 /* Origen */
 .origen{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.origen blockquote{position:relative;padding-top:40px}
+.origen blockquote::before{content:"“";position:absolute;top:-34px;left:-6px;font-size:150px;line-height:1;color:var(--live);opacity:.9;font-family:Georgia,serif}
 .origen blockquote{font-family:var(--display);font-size:clamp(26px,3vw,36px);font-weight:700;line-height:1.2;letter-spacing:-.02em}
 .origen p{color:var(--gris);margin-top:14px}
 @media (max-width:860px){.origen{grid-template-columns:1fr;gap:24px}}
@@ -168,7 +220,10 @@ section.bloque{padding:96px 0}
 /* Precios */
 .planes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;align-items:stretch}
 .plan{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:30px 28px;display:flex;flex-direction:column}
+.plan{transition:transform .25s,box-shadow .25s}
+.plan:hover{transform:translateY(-6px);box-shadow:0 26px 50px -30px rgba(31,24,52,.45)}
 .plan.destacado{border:2px solid var(--morado);box-shadow:0 24px 48px -28px rgba(107,63,160,.55)}
+@media (min-width:901px){.plan.destacado{transform:translateY(-18px)}.plan.destacado:hover{transform:translateY(-24px)}}
 .plan .marca-plan{font-size:13px;font-weight:700;color:var(--morado);margin-bottom:8px;min-height:20px}
 .plan h3{font-size:26px;font-weight:800}
 .plan .para{color:var(--gris);font-size:15px;margin-top:4px;min-height:48px}
@@ -192,7 +247,10 @@ section.bloque{padding:96px 0}
 .preguntas details p{color:var(--gris);padding:0 0 22px;max-width:64ch}
 
 /* Cierre */
-.cierre{text-align:left}
+.cierre{text-align:left;position:relative}
+.bloque-noche{position:relative;overflow:hidden}
+.bloque-noche::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(254,44,85,.35),transparent 65%);right:-160px;top:-200px;animation:deriva 20s ease-in-out infinite alternate;pointer-events:none}
+.bloque-noche .envoltura{position:relative}
 .cierre h2{max-width:18ch;color:#fff}
 .cierre .boton-wa{background:var(--live)}
 .cierre .boton-wa:hover{background:#E0123F}
@@ -217,6 +275,7 @@ footer .logo{font-size:20px;color:#fff}
 
 <main id="inicio">
   <section class="portada">
+    <div class="mancha mancha-a" aria-hidden="true"></div><div class="mancha mancha-b" aria-hidden="true"></div>
     <div class="envoltura">
       <div>
         <div class="en-vivo"><i aria-hidden="true"></i> Para tiendas que venden en vivo</div>
@@ -232,7 +291,10 @@ footer .logo{font-size:20px;color:#fff}
         <p class="nota-precio">Te la dejamos lista con tus clientas. Funciona en el computador y en el celular, sin instalar nada.</p>
       </div>
 
-      <div>
+      <div class="escena">
+        <div class="comentarios" id="comentarios" aria-hidden="true"></div>
+        <div class="aviso aviso-pago" aria-hidden="true"><i>💸</i><div>Pago recibido<small>Ana Martínez · $50.000</small></div></div>
+        <div class="aviso aviso-factura" aria-hidden="true"><i>🧾</i><div>6 facturas enviadas<small>en 1 minuto</small></div></div>
         <div class="comparador" id="comparador">
           <!-- Antes: el Excel del live -->
           <div class="capa capa-antes" aria-hidden="true">
@@ -294,50 +356,55 @@ footer .logo{font-size:20px;color:#fff}
     </div>
   </section>
 
+  <div class="cinta" aria-hidden="true"><div class="cinta-pista">
+    <span>la quiero 🙋‍♀️</span><span>mía la blusa negra</span><span>¿qué talla es?</span><span>separada 💜</span><span>yo de segunda</span><span>¿cuánto el jean?</span><span>me la apartas</span><span>ya pagué por nequi</span>
+    <span>la quiero 🙋‍♀️</span><span>mía la blusa negra</span><span>¿qué talla es?</span><span>separada 💜</span><span>yo de segunda</span><span>¿cuánto el jean?</span><span>me la apartas</span><span>ya pagué por nequi</span>
+  </div></div>
+
   <section class="bloque bloque-blanco" id="excel">
     <div class="envoltura">
-      <h2>Lo que hoy haces a mano después de cada live</h2>
+      <h2 class="revela">Lo que hoy haces a mano después de cada live</h2>
       <p class="intro">El Excel sirve para anotar. El problema empieza cuando hay que facturar, cobrar y despachar a 40 clientas a la vez.</p>
       <div class="duelo" role="table" aria-label="Comparación entre Excel y LIVEpos">
         <div class="duelo-fila duelo-cab" role="row"><div role="columnheader">Tarea</div><div class="c-xl" role="columnheader">Con Excel</div><div class="c-lp" role="columnheader">Con LIVEpos</div></div>
-        <div class="duelo-fila" role="row"><div class="tarea" role="cell">Anotar los pedidos en vivo</div><div class="c-xl" role="cell">La misma clienta escrita de tres formas. Nadie sabe si “ana m” y “Ana M.” son la misma.</div><div class="c-lp" role="cell">Escribes el nombre y LIVEpos reconoce a la clienta. Varias personas anotan a la vez y se ve en todos los equipos.</div></div>
-        <div class="duelo-fila" role="row"><div class="tarea" role="cell">Facturar al cerrar el live</div><div class="c-xl" role="cell">Filtrar, sumar y copiar clienta por clienta. Una hora o más.</div><div class="c-lp" role="cell">Un botón arma la factura de cada clienta con sus prendas y su total.</div></div>
-        <div class="duelo-fila" role="row"><div class="tarea" role="cell">La prenda que dos pidieron</div><div class="c-xl" role="cell">Se marca en rojo y se resuelve de memoria.</div><div class="c-lp" role="cell">Queda la 2ª opción. Si la primera no paga, la prenda pasa a la segunda con un toque.</div></div>
-        <div class="duelo-fila" role="row"><div class="tarea" role="cell">Cobrar</div><div class="c-xl" role="cell">Escribir cada mensaje con el total y las cuentas a mano.</div><div class="c-lp" role="cell">El mensaje de WhatsApp sale listo: prendas, total, abonos y tus cuentas para pagar.</div></div>
-        <div class="duelo-fila" role="row"><div class="tarea" role="cell">Saber quién debe</div><div class="c-xl" role="cell">Una hoja de cobros aparte que nunca cuadra con la del live.</div><div class="c-lp" role="cell">Cartera por clienta. Registras un pago y se reparte entre sus facturas.</div></div>
-        <div class="duelo-fila" role="row"><div class="tarea" role="cell">Si se apaga el computador</div><div class="c-xl" role="cell">Lo que no se guardó se perdió.</div><div class="c-lp" role="cell">Todo queda guardado en la nube mientras escribes.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Anotar los pedidos en vivo</div><div class="c-xl" role="cell">La misma clienta escrita de tres formas. Nadie sabe si “ana m” y “Ana M.” son la misma.</div><div class="c-lp" role="cell">Escribes el nombre y LIVEpos reconoce a la clienta. Varias personas anotan a la vez y se ve en todos los equipos.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Facturar al cerrar el live</div><div class="c-xl" role="cell">Filtrar, sumar y copiar clienta por clienta. Una hora o más.</div><div class="c-lp" role="cell">Un botón arma la factura de cada clienta con sus prendas y su total.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">La prenda que dos pidieron</div><div class="c-xl" role="cell">Se marca en rojo y se resuelve de memoria.</div><div class="c-lp" role="cell">Queda la 2ª opción. Si la primera no paga, la prenda pasa a la segunda con un toque.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Cobrar</div><div class="c-xl" role="cell">Escribir cada mensaje con el total y las cuentas a mano.</div><div class="c-lp" role="cell">El mensaje de WhatsApp sale listo: prendas, total, abonos y tus cuentas para pagar.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Saber quién debe</div><div class="c-xl" role="cell">Una hoja de cobros aparte que nunca cuadra con la del live.</div><div class="c-lp" role="cell">Cartera por clienta. Registras un pago y se reparte entre sus facturas.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Si se apaga el computador</div><div class="c-xl" role="cell">Lo que no se guardó se perdió.</div><div class="c-lp" role="cell">Todo queda guardado en la nube mientras escribes.</div></div>
       </div>
     </div>
   </section>
 
   <section class="bloque bloque-noche" id="como">
     <div class="envoltura">
-      <h2>Un live completo, de principio a fin</h2>
+      <h2 class="revela">Un live completo, de principio a fin</h2>
       <div class="pasos">
-        <div class="paso"><h3>Durante el live</h3><p>Anotas como en el Excel: clienta, prenda y precio, con las flechas del teclado. Lo que va sin precio queda como obsequio. Si alguien más la pide, queda de 2ª opción.</p></div>
-        <div class="paso"><h3>Al cerrar</h3><p>Ves el resumen por clienta y facturas a todas con un botón. Cada una recibe por WhatsApp su compra, su total y cómo pagar.</p></div>
-        <div class="paso"><h3>Después</h3><p>Registras los pagos con su comprobante, despachas lo que ya está pago y ves en Finanzas lo que vendiste, lo que gastaste y lo que quedó.</p></div>
+        <div class="paso revela"><h3>Durante el live</h3><p>Anotas como en el Excel: clienta, prenda y precio, con las flechas del teclado. Lo que va sin precio queda como obsequio. Si alguien más la pide, queda de 2ª opción.</p></div>
+        <div class="paso revela"><h3>Al cerrar</h3><p>Ves el resumen por clienta y facturas a todas con un botón. Cada una recibe por WhatsApp su compra, su total y cómo pagar.</p></div>
+        <div class="paso revela"><h3>Después</h3><p>Registras los pagos con su comprobante, despachas lo que ya está pago y ves en Finanzas lo que vendiste, lo que gastaste y lo que quedó.</p></div>
       </div>
     </div>
   </section>
 
   <section class="bloque">
     <div class="envoltura">
-      <h2>Hecho para cómo vende una tienda de ropa en vivo</h2>
+      <h2 class="revela">Hecho para cómo vende una tienda de ropa en vivo</h2>
       <div class="trae">
-        <div><h3>Bazar por estados de WhatsApp</h3><p>Una hoja aparte para el bazar, con la fecha de cada uno. Las ventas del bazar no se mezclan con las del live.</p></div>
-        <div><h3>Inventario por compras</h3><p>Registras lo que llegó: tantas prendas de $10.000, tantas de $5.000, con el nombre que les des. Lo disponible baja solo con cada venta.</p></div>
-        <div><h3>Clientas que vuelven</h3><p>Historial de cada clienta, lo que más compra y mensajes listos para invitarla al próximo live.</p></div>
-        <div><h3>Tu equipo, cada uno en lo suyo</h3><p>Vendedoras que facturan, bodega que despacha y solo la dueña ve el dinero y los gastos.</p></div>
-        <div><h3>Despachos</h3><p>Lo pendiente por empacar, lo enviado con su guía y el aviso a la clienta cuando sale su pedido.</p></div>
-        <div><h3>Gastos y comisiones</h3><p>Gastos por categoría y fecha, resumen de cada live y la comisión de cada vendedora calculada sola.</p></div>
+        <div class="revela"><h3>Bazar por estados de WhatsApp</h3><p>Una hoja aparte para el bazar, con la fecha de cada uno. Las ventas del bazar no se mezclan con las del live.</p></div>
+        <div class="revela"><h3>Inventario por compras</h3><p>Registras lo que llegó: tantas prendas de $10.000, tantas de $5.000, con el nombre que les des. Lo disponible baja solo con cada venta.</p></div>
+        <div class="revela"><h3>Clientas que vuelven</h3><p>Historial de cada clienta, lo que más compra y mensajes listos para invitarla al próximo live.</p></div>
+        <div class="revela"><h3>Tu equipo, cada uno en lo suyo</h3><p>Vendedoras que facturan, bodega que despacha y solo la dueña ve el dinero y los gastos.</p></div>
+        <div class="revela"><h3>Despachos</h3><p>Lo pendiente por empacar, lo enviado con su guía y el aviso a la clienta cuando sale su pedido.</p></div>
+        <div class="revela"><h3>Gastos y comisiones</h3><p>Gastos por categoría y fecha, resumen de cada live y la comisión de cada vendedora calculada sola.</p></div>
       </div>
     </div>
   </section>
 
   <section class="bloque bloque-blanco">
     <div class="envoltura origen">
-      <blockquote>Nació en una tienda de moda circular que factura sus lives todas las semanas.</blockquote>
+      <blockquote class="revela">Nació en una tienda de moda circular que factura sus lives todas las semanas.</blockquote>
       <div>
         <p>LIVEpos no salió de una oficina. Se construyó cierre a cierre con una tienda real que vende por TikTok Live y hace su bazar por estados de WhatsApp, y que antes llevaba todo en Excel.</p>
         <p>Cada función existe porque hizo falta en un live: la 2ª opción, los obsequios, el bazar aparte, la cartera por clienta.</p>
@@ -347,10 +414,10 @@ footer .logo{font-size:20px;color:#fff}
 
   <section class="bloque" id="precios">
     <div class="envoltura">
-      <h2>Un precio fijo al mes, sin contratos</h2>
+      <h2 class="revela">Un precio fijo al mes, sin contratos</h2>
       <p class="intro">Te la dejamos configurada con tu logo, tus cuentas de pago y tus clientas. Pagas mes a mes y puedes cancelar cuando quieras.</p>
       <div class="planes">
-        <div class="plan">
+        <div class="plan revela">
           <div class="marca-plan"></div>
           <h3>Emprendedora</h3>
           <p class="para">Para la que hace lives desde la casa.</p>
@@ -358,7 +425,7 @@ footer .logo{font-size:20px;color:#fff}
           <ul><li>Modo Live y bazar</li><li>Facturas y cobros por WhatsApp</li><li>Cartera por clienta</li><li>2 usuarios</li></ul>
           <a class="boton boton-sec js-wa" href="#" data-msg="Hola, me interesa el plan Emprendedora de LIVEpos.">Quiero este plan</a>
         </div>
-        <div class="plan destacado">
+        <div class="plan destacado revela">
           <div class="marca-plan">Recomendado</div>
           <h3>Tienda</h3>
           <p class="para">Para la tienda con equipo que vende todos los días.</p>
@@ -366,7 +433,7 @@ footer .logo{font-size:20px;color:#fff}
           <ul><li>Todo lo de Emprendedora</li><li>Despachos e inventario</li><li>Clientas, finanzas y comisiones</li><li>6 usuarios</li></ul>
           <a class="boton boton-wa js-wa" href="#" data-msg="Hola, me interesa el plan Tienda de LIVEpos.">Quiero este plan</a>
         </div>
-        <div class="plan">
+        <div class="plan revela">
           <div class="marca-plan"></div>
           <h3>Pro</h3>
           <p class="para">Para varias líneas, marcas o sedes.</p>
@@ -381,7 +448,7 @@ footer .logo{font-size:20px;color:#fff}
 
   <section class="bloque bloque-blanco">
     <div class="envoltura">
-      <h2>Preguntas frecuentes</h2>
+      <h2 class="revela">Preguntas frecuentes</h2>
       <div class="preguntas">
         <details><summary>¿Tengo que instalar algo?</summary><p>No. LIVEpos se abre en el navegador del computador o del celular. Cada persona de tu equipo entra con su correo y su clave.</p></details>
         <details><summary>¿Qué pasa con lo que tengo en Excel?</summary><p>Te ayudamos a pasar tus clientas para que empieces con todo tu historial de contactos. Los lives nuevos ya los anotas directo en LIVEpos.</p></details>
@@ -395,7 +462,7 @@ footer .logo{font-size:20px;color:#fff}
 
   <section class="bloque bloque-noche">
     <div class="envoltura cierre">
-      <h2>Tu próximo live puede cerrar en minutos</h2>
+      <h2 class="revela">Tu próximo live puede cerrar en minutos</h2>
       <p class="intro">Escríbenos por WhatsApp y te mostramos LIVEpos con un live de ejemplo.</p>
       <div class="acciones">
         <a class="boton boton-wa js-wa" href="#" data-msg="Hola, quiero ver una demostración de LIVEpos para mi tienda.">Pedir demostración por WhatsApp</a>
@@ -430,6 +497,39 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let t0 = null; const ir = ts => { if (!t0) t0 = ts; const p = Math.min(1, (ts - t0) / 1400);
     const v = 50 + Math.sin(p * Math.PI * 2) * 18 * (1 - p); mover(v); corte.value = v; if (p < 1) requestAnimationFrame(ir); };
   setTimeout(() => requestAnimationFrame(ir), 700);
+}
+
+// Aparecer al bajar (una sola vez por elemento)
+document.documentElement.classList.remove('sin-js');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if ('IntersectionObserver' in window && !quieto) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, hermanos = [...el.parentElement.children].filter(x => x.classList.contains('revela'));
+    el.style.transitionDelay = Math.min(hermanos.indexOf(el), 5) * 90 + 'ms';
+    el.classList.add('visible'); io.unobserve(el);
+  }), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.revela').forEach(el => io.observe(el));
+} else document.querySelectorAll('.revela').forEach(el => el.classList.add('visible'));
+
+// Comentarios del live que suben junto a la portada
+const COMENTARIOS = [
+  ['ana_m', 'la quiero 🙋‍♀️', '#DB2777'], ['caro_23', 'mía la blusa negra', '#7C3AED'], ['luisa.v', '¿qué talla es?', '#0891B2'],
+  ['diana.r', 'separada 💜', '#059669'], ['paola', 'yo de segunda', '#D97706'], ['majo', '¿cuánto el jean?', '#4F46E5'],
+  ['ana_m', 'ya pagué por nequi', '#DB2777'], ['vale.c', 'me la apartas 🙏', '#BE123C']
+];
+const caja = document.getElementById('comentarios');
+if (caja && !quieto) {
+  let n = 0;
+  const uno = () => {
+    if (document.hidden) return;
+    const [u, t, c] = COMENTARIOS[n++ % COMENTARIOS.length];
+    const d = document.createElement('div'); d.className = 'comentario';
+    d.innerHTML = '<b style="background:' + c + '">' + u[0].toUpperCase() + '</b><span>' + u + '</span>' + t;
+    d.style.left = (Math.random() * 26) + 'px';
+    caja.appendChild(d); setTimeout(() => d.remove(), 5600);
+  };
+  uno(); setTimeout(uno, 700); setInterval(uno, 1500);
 }
 
 // Borde de la barra al bajar
