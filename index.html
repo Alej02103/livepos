@@ -616,12 +616,21 @@ body.dark .sidebar{--sb-bg:#120E1D;--sb-bg2:#1A1429;--sb-txt:#CFC9E0;--sb-mut:#7
 .sb-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
 .sb-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--sb-mut);font-size:10.5px;cursor:pointer;font-family:inherit;margin:0}
 .sb-tool i{font-size:16px}
-.sb-cambiar{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:12px;font-family:inherit;cursor:pointer;text-align:left}
-.sb-cambiar i{font-size:16px}
-body.nav-min .sb-cambiar span{display:none}
-.ti-op{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);cursor:pointer;font-family:inherit;font-size:14px;text-align:left;color:var(--text)}
-.ti-op:hover{border-color:var(--purple)}
-.ti-op.on{border-color:var(--purple);background:var(--bg3)}
+.ts-chip{display:flex;align-items:center;gap:10px;margin:4px 12px 10px;padding:9px 10px;width:calc(100% - 24px);border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;text-align:left;transition:background .15s,border-color .15s}
+.ts-chip:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.ts-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ts-av{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;background-size:cover;background-position:center}
+.ts-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.ts-nom{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-sub{font-size:11px;color:var(--sb-mut)}
+.ts-ico{font-size:17px;color:var(--sb-mut)}
+body.nav-min .ts-chip{padding:6px;margin:4px 8px 10px;width:calc(100% - 16px);justify-content:center}
+body.nav-min .ts-txt,body.nav-min .ts-ico{display:none}
+.ti-op{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--border2);border-radius:14px;background:var(--bg2);cursor:pointer;font-family:inherit;font-size:14px;text-align:left;color:var(--text);transition:border-color .15s,transform .15s}
+.ti-op:hover{border-color:var(--purple);transform:translateY(-1px)}
+.ti-op:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.ti-op.on{border-color:var(--purple);background:var(--purple-light)}
+.ti-op .ts-av{width:40px;height:40px;border-radius:11px;font-size:15px}
 .sb-tool:hover{background:rgba(255,255,255,.1);color:#fff}
 .sb-tool-del:hover{background:rgba(254,44,85,.18);color:#FF8FA5;border-color:rgba(254,44,85,.35)}
 .sidebar .nube-estado{color:var(--sb-mut)}
@@ -794,6 +803,11 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="brand-logo">LIVE<span>pos</span></div>
     <div class="brand-sub">Sistema POS</div>
   </div>
+  <button id="btn-tiendas" class="ts-chip" onclick="abrirTiendas()" style="display:none" title="Cambiar de tienda" aria-haspopup="dialog">
+    <span class="ts-av" id="ts-av"></span>
+    <span class="ts-txt"><span class="ts-nom" id="ts-nom"></span><span class="ts-sub" id="ts-sub"></span></span>
+    <i class="ti ti-selector ts-ico"></i>
+  </button>
   <div class="nav-section">
     <div class="nav-label">Ventas</div>
     <button class="nav g-ventas active" onclick="go('nueva')" id="nav-nueva"><i class="ti ti-plus"></i><span>Nueva factura</span></button>
@@ -822,7 +836,6 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <button class="sb-tool sb-tool-del" id="btn-reset" onclick="abrirReset()" data-roles="dueno" style="display:none" title="Borrar todo y empezar de cero"><i class="ti ti-refresh-alert"></i><span>Reiniciar</span></button>
     </div>
     <div id="nube-estado" class="nube-estado"></div>
-    <button id="btn-tiendas" class="sb-cambiar" onclick="abrirTiendas()" style="display:none" title="Tienes acceso a varias tiendas"><i class="ti ti-switch-horizontal"></i><span id="btn-tiendas-txt">Cambiar de tienda</span></button>
     <div id="sidebar-user-block" class="sb-user" style="display:none">
       <div id="sidebar-avatar" class="sb-av"></div>
       <div class="sb-user-t"><div id="sidebar-username"></div><div id="sidebar-role"></div></div>
@@ -5061,12 +5074,29 @@ function mapaTiendas(p){
   if(p && p.tienda && !m[p.tienda]) m[p.tienda]={rol:ROLES[p.rol]?p.rol:'vendedor', nombre:p.tienda};
   return m;
 }
+// Color fijo por tienda, para reconocerla de un vistazo
+function tiendaColor(k){ const c=['#7C3AED','#DB2777','#0891B2','#059669','#D97706','#4F46E5','#BE123C','#0D9488'];
+  const ks=usuarioActual&&usuarioActual.tiendas?Object.keys(usuarioActual.tiendas).sort():[]; if(ks.includes(k)) return c[ks.indexOf(k)%c.length];
+  let h=0; String(k).split('').forEach(ch=>h=(h*31+ch.charCodeAt(0))>>>0); return c[h%c.length]; }
+function tiendaIni(n){ return String(n||'?').split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'; }
+function tiendaAvatar(k, nombre, logo){
+  return logo ? '<span class="ts-av" style="background-image:url(\''+lvEsc(logo)+'\')"></span>'
+              : '<span class="ts-av" style="background:'+tiendaColor(k)+'">'+lvEsc(tiendaIni(nombre))+'</span>';
+}
 function pintarBotonTiendas(){
   const b=document.getElementById('btn-tiendas'); if(!b) return;
   const yo=usuarioActual&&usuarioActual.tiendas&&usuarioActual.tiendas[usuarioActual.tienda];
   if(yo && MARCA && MARCA.nombre) yo.nombre=MARCA.nombre;
   const n=usuarioActual?Object.keys(usuarioActual.tiendas||{}).length:0;
   b.style.display=n>1?'flex':'none';
+  if(n>1){
+    const k=usuarioActual.tienda, nom=(yo&&yo.nombre)||k;
+    const av=document.getElementById('ts-av');
+    if(MARCA&&MARCA.logo){ av.style.background=''; av.style.backgroundImage="url('"+MARCA.logo.replace(/'/g,'%27')+"')"; av.textContent=''; }
+    else { av.style.backgroundImage=''; av.style.background=tiendaColor(k); av.textContent=tiendaIni(nom); }
+    document.getElementById('ts-nom').textContent=nom;
+    document.getElementById('ts-sub').textContent=n+' tiendas · cambiar';
+  }
 }
 function abrirTiendas(){
   if(!usuarioActual) return;
@@ -5075,7 +5105,7 @@ function abrirTiendas(){
   document.getElementById('tiendas-lista').innerHTML=Object.keys(m).sort((a,b)=>String(m[a].nombre).localeCompare(String(m[b].nombre))).map(k=>{
     const on=k===usuarioActual.tienda;
     return '<button class="ti-op'+(on?' on':'')+'" data-t="'+lvEsc(k)+'" onclick="cambiarTienda(this.dataset.t)">'
-      +'<i class="ti ti-building-store" style="font-size:20px;color:var(--purple)"></i>'
+      +tiendaAvatar(k, m[k].nombre, on&&MARCA?MARCA.logo:'')
       +'<div style="flex:1;min-width:0"><div style="font-weight:700">'+lvEsc(m[k].nombre||k)+'</div>'
       +'<div style="font-size:12px;color:var(--text3)">'+lvEsc((ROLES[m[k].rol]||{}).nombre||m[k].rol)+(on?' · estás aquí':'')+'</div></div>'
       +(on?'<i class="ti ti-check" style="color:var(--purple)"></i>':'<i class="ti ti-chevron-right" style="color:var(--text3)"></i>')+'</button>';
@@ -5763,6 +5793,7 @@ function aplicarMarca(){
     const card=lm.closest('.login-card'); if(card) card.classList.toggle('con-marca', !!MARCA.logo);
   }
   document.title = MARCA.nombre ? MARCA.nombre+' · LIVEpos' : 'LIVEpos';
+  try{ pintarBotonTiendas(); }catch(e){}
   let fav=document.getElementById('favicon');
   if(MARCA.logo){
     if(!fav){ fav=document.createElement('link'); fav.id='favicon'; fav.rel='icon'; document.head.appendChild(fav); }
