@@ -17,6 +17,14 @@
   const notify=()=>{ listeners.forEach(l=>{ try{ l(); }catch(e){ console.error(e); } }); };
   window.addEventListener('storage', e=>{ if(e.key===FS_KEY) notify(); });
   const write=fn=>{ const db=load(); fn(db); save(db); setTimeout(notify,0); };
+  // FieldValue: arrayUnion, increment y delete, como en Firestore
+  const FV={ arrayUnion:(...items)=>({__fv:'union',items:clone(items)}), increment:n=>({__fv:'inc',n}), delete:()=>({__fv:'del'}) };
+  const aplicar=(doc,data)=>{ Object.keys(data).forEach(k=>{ const v=data[k];
+    if(v && v.__fv==='union'){ const a=Array.isArray(doc[k])?doc[k]:[]; v.items.forEach(x=>{ if(!a.some(y=>JSON.stringify(y)===JSON.stringify(x))) a.push(x); }); doc[k]=a; }
+    else if(v && v.__fv==='inc') doc[k]=(Number(doc[k])||0)+v.n;
+    else if(v && v.__fv==='del') delete doc[k];
+    else doc[k]=clone(v); }); };
+  window.__fakeWrite=(path,fn)=>write(db=>fn(db[path]));   // para simular a otro equipo escribiendo
   const err=code=>Object.assign(new Error(code),{code});
 
   function DocRef(path){
@@ -25,7 +33,7 @@
       collection:name=>ColRef(path+'/'+name),
       get:()=>Promise.resolve(DocSnap(segs(path).pop(), load()[path])),
       set:(data,opts)=>{ write(db=>{ db[path]=(opts&&opts.merge&&db[path])?Object.assign(db[path],clone(data)):clone(data); }); return Promise.resolve(); },
-      update:data=>{ if(load()[path]===undefined) return Promise.reject(err('not-found')); write(db=>{ Object.assign(db[path],clone(data)); }); return Promise.resolve(); },
+      update:data=>{ if(load()[path]===undefined) return Promise.reject(err('not-found')); write(db=>{ aplicar(db[path],data); }); return Promise.resolve(); },
       delete:()=>{ write(db=>{ delete db[path]; }); return Promise.resolve(); },
       onSnapshot:(cb,onErr)=>{ let last={}; const l=()=>{ const j=String(JSON.stringify(load()[path])); if(j===last) return; last=j; cb(DocSnap(segs(path).pop(), load()[path])); }; listeners.add(l); setTimeout(l,0); return ()=>listeners.delete(l); }
     };
@@ -93,6 +101,6 @@
   }
   const firebase={ apps, initializeApp,
     auth:Object.assign(()=>apps[0].auth(), {Auth:{Persistence:{NONE:'none',LOCAL:'local',SESSION:'session'}}}),
-    firestore:Object.assign(()=>apps[0].firestore(), {}) };
+    firestore:Object.assign(()=>apps[0].firestore(), {FieldValue:FV}) };
   window.firebase=firebase;
 })();

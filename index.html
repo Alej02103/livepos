@@ -2469,7 +2469,7 @@ function guardarAbonoCliente(){
   fs.forEach(f=>{
     if(resto<=0) return;
     const v=Math.min(resto,f.saldo); resto-=v;
-    const ab={fecha:fechaPago, valor:v, metodo, nota:notaUser||(v>=f.saldo?'Pago del saldo':'Abono')+' (pago de '+fmt(monto)+')'};
+    const ab={id:nubeUid(), fecha:fechaPago, valor:v, metodo, nota:notaUser||(v>=f.saldo?'Pago del saldo':'Abono')+' (pago de '+fmt(monto)+')'};
     if(compId) ab.comprobanteId=compId;
     f.abonos=f.abonos||[]; f.abonos.push(ab);
     f.saldo=Math.max(0,f.saldo-v); if(f.saldo===0) f.estado='pagada';
@@ -4598,7 +4598,7 @@ function guardarAbono() {
   if (!metodo) { document.getElementById('abono-err').textContent = 'Elige cómo pagó: efectivo o la transferencia.'; return; }
   const nota = document.getElementById('abono-nota').value.trim() || (monto >= f.saldo ? 'Pago del saldo' : 'Abono registrado');
   const fechaPago = document.getElementById('abono-fecha').value;
-  const abono = { fecha: fechaPago, valor: monto, metodo: metodo, nota: nota };
+  const abono = { id: nubeUid(), fecha: fechaPago, valor: monto, metodo: metodo, nota: nota };
   if (abonoComprobante && !esEfectivo(metodo)) {
     abono.comprobanteId = guardarComprobanteNube({img: abonoComprobante, facturaId: f.id, facturaNum: f.num, cliente: f.clienteNombre, valor: monto, metodo: metodo, fecha: fechaPago});
   }
@@ -4773,7 +4773,9 @@ const NUBE_PROTEGIDAS = {clientes:true, facturas:true, gastos:true};
 const NUBE_COLS = {
   clientes:{ get:()=>clientes, set:a=>{ clientes=a.sort((x,y)=>(Number(x.id)||0)-(Number(y.id)||0)); } },
   facturas:{ get:()=>facturas, set:a=>{
-    a.forEach(f=>{ if(f.abonos===undefined) f.abonos=[]; if(f.saldo===undefined) f.saldo=f.estado==='pagada'?0:f.total; });
+    a.forEach(f=>{ if(f.abonos===undefined) f.abonos=[]; if(f.saldo===undefined) f.saldo=f.estado==='pagada'?0:f.total;
+      // si dos pagos llegaron a la vez y completaron la factura, queda pagada
+      if(f.estado==='pendiente' && Number(f.saldo)<=0 && (f.items||[]).length) f.estado='pagada'; });
     facturas=a.sort((x,y)=>(Number(y.id)||0)-(Number(x.id)||0));
   } },
   live:{ get:()=>filasLive, set:null },
@@ -4814,8 +4816,15 @@ function nubePush(col){
     const id=String(it.id); vistos.add(id);
     const j=nubeStable(it);
     if(prev[id]!==j){
-      if(prev[id]===undefined && col==='facturas') Nube.creadas.add(id);
-      ops.push(['set',id,JSON.parse(j)]); prev[id]=j;
+      if(prev[id]===undefined){
+        if(col==='facturas') Nube.creadas.add(id);
+        ops.push(['set',id,JSON.parse(j)]);
+      } else if(NUBE_PROTEGIDAS[col]){
+        // Solo se envían los campos que cambiaron: así un cambio de otro equipo en otro campo no se pisa
+        const cambios=nubeCambios(JSON.parse(prev[id]), JSON.parse(j));
+        if(Object.keys(cambios).length) ops.push(['upd',id,cambios]);
+      } else ops.push(['set',id,JSON.parse(j)]);
+      prev[id]=j;
     }
   });
   const permitidos=Nube.borrar[col]||new Set(); const recuperar=[];
@@ -4840,14 +4849,32 @@ function nubePush(col){
     nubeRefrescar();
   }
 }
+// Diferencia campo por campo entre lo último sincronizado (a) y lo local (b).
+// Abonos nuevos se AGREGAN en la nube (no reemplazan la lista) y el saldo se descuenta, así dos
+// personas que registran pagos al mismo tiempo no se borran el uno al otro.
+function nubeCambios(a, b){
+  const FV=firebase.firestore.FieldValue, out={};
+  const A=Array.isArray(a.abonos)?a.abonos:[], B=Array.isArray(b.abonos)?b.abonos:[];
+  const soloAgrega = B.length>A.length && A.every((x,i)=>nubeStable(x)===nubeStable(B[i]));
+  new Set(Object.keys(a).concat(Object.keys(b))).forEach(k=>{
+    if(nubeStable(a[k])===nubeStable(b[k])) return;
+    if(!(k in b)){ out[k]=FV.delete(); return; }
+    if(k==='abonos' && soloAgrega){ out[k]=FV.arrayUnion.apply(FV, B.slice(A.length)); return; }
+    if(k==='saldo' && soloAgrega && typeof a.saldo==='number' && typeof b.saldo==='number'){ out[k]=FV.increment(b.saldo-a.saldo); return; }
+    out[k]=b[k];
+  });
+  return out;
+}
 // Marca un registro para que su borrado sí se suba a la nube
 function nubePermitirBorrar(col,id){ (Nube.borrar[col]=Nube.borrar[col]||new Set()).add(String(id)); }
 function nubeCommit(colRef, ops){
   // Pocos cambios: uno por uno, para que si alguno no tiene permiso no arrastre a los demás
-  if(ops.length<=25){
-    ops.forEach(o=>{ const d=colRef.doc(o[1]); nubeTarea(o[0]==='set'? d.set(o[2]) : d.delete()); });
-    return;
-  }
+  const una=o=>{ const d=colRef.doc(o[1]);
+    if(o[0]==='upd') return d.update(o[2]).catch(e=>{ if(e && e.code==='not-found') return; throw e; });   // otro equipo lo borró
+    return o[0]==='set' ? d.set(o[2]) : d.delete(); };
+  if(ops.length<=25){ ops.forEach(o=>nubeTarea(una(o))); return; }
+  ops.filter(o=>o[0]==='upd').forEach(o=>nubeTarea(una(o)));
+  ops=ops.filter(o=>o[0]!=='upd');
   for(let i=0;i<ops.length;i+=400){
     const b=Nube.db.batch();
     ops.slice(i,i+400).forEach(o=>{ const d=colRef.doc(o[1]); if(o[0]==='set') b.set(d,o[2]); else b.delete(d); });
