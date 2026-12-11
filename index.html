@@ -626,11 +626,44 @@ body.dark .sidebar{--sb-bg:#120E1D;--sb-bg2:#1A1429;--sb-txt:#CFC9E0;--sb-mut:#7
 .ts-ico{font-size:17px;color:var(--sb-mut)}
 body.nav-min .ts-chip{padding:6px;margin:4px 8px 10px;width:calc(100% - 16px);justify-content:center}
 body.nav-min .ts-txt,body.nav-min .ts-ico{display:none}
-.ti-op{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--border2);border-radius:14px;background:var(--bg2);cursor:pointer;font-family:inherit;font-size:14px;text-align:left;color:var(--text);transition:border-color .15s,transform .15s}
-.ti-op:hover{border-color:var(--purple);transform:translateY(-1px)}
-.ti-op:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
-.ti-op.on{border-color:var(--purple);background:var(--purple-light)}
-.ti-op .ts-av{width:40px;height:40px;border-radius:11px;font-size:15px}
+.ts-ov{position:fixed;inset:0;z-index:1000;background:transparent}
+.ts-pop{position:fixed;width:292px;max-width:calc(100vw - 24px);padding:8px;border-radius:18px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 28px 70px -18px rgba(31,24,52,.55),0 2px 6px rgba(31,24,52,.08),inset 0 0 0 1px rgba(255,255,255,.6);
+  border:1px solid rgba(107,63,160,.14);transform-origin:top left;animation:tsIn .22s cubic-bezier(.2,.9,.3,1.2)}
+body.dark .ts-pop{background:rgba(30,24,48,.88);border-color:rgba(255,255,255,.1);box-shadow:0 28px 70px -18px rgba(0,0,0,.7)}
+@keyframes tsIn{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.ts-pop-h{padding:8px 10px 10px;display:flex;flex-direction:column;gap:1px}
+.ts-pop-h span{font-weight:800;font-size:14.5px;color:var(--text)}
+.ts-pop-h small{font-size:12px;color:var(--text3)}
+.ts-lista{display:flex;flex-direction:column;gap:2px}
+.ti-op{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:none;border-radius:12px;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;text-align:left;color:var(--text);transition:background .15s}
+.ti-op:hover{background:rgba(107,63,160,.08)}
+.ti-op:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+.ti-op.on{background:rgba(107,63,160,.1)}
+.ti-op .ts-av{width:38px;height:38px;border-radius:11px;font-size:14px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.ti-op .ts-on{width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.ti-op .ts-ir{color:var(--text3);opacity:0;transform:translateX(-4px);transition:opacity .15s,transform .15s}
+.ti-op:hover .ts-ir{opacity:1;transform:none}
+.ts-msg{font-size:12px;color:var(--red);padding:0 10px}
+.ts-msg:empty{display:none}
+.ts-cargando{display:none;align-items:center;gap:8px;padding:10px;font-size:13px;color:var(--text2)}
+.ts-cargando span{width:14px;height:14px;border-radius:50%;border:2px solid var(--purple-light);border-top-color:var(--purple);animation:tsGira .7s linear infinite}
+@keyframes tsGira{to{transform:rotate(360deg)}}
+.ts-pop.cargando .ts-lista{opacity:.45;pointer-events:none}
+.ts-pop.cargando .ts-cargando{display:flex}
+.ts-chip .ts-ico{transition:transform .2s}
+.ts-chip[aria-expanded="true"]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.34)}
+@media(max-width:768px){
+  .ts-chip{position:fixed;top:10px;right:10px;z-index:150;width:auto;max-width:60vw;margin:0;padding:5px 12px 5px 5px;border-radius:999px;
+    background:rgba(31,24,52,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 26px -8px rgba(31,24,52,.6)}
+  .ts-chip .ts-av{width:28px;height:28px;border-radius:50%;font-size:11px}
+  .ts-chip .ts-sub{display:none}
+  .ts-chip[aria-expanded="true"],.ts-chip:hover{background:rgba(31,24,52,.95);border-color:rgba(255,255,255,.3)}
+  .ts-ov{background:rgba(31,24,52,.25)}
+  .ts-pop{left:12px!important;right:12px;top:auto!important;bottom:84px;width:auto;max-width:none;transform-origin:bottom center}
+}
+@media (prefers-reduced-motion:reduce){.ts-pop{animation:none}}
 .sb-tool:hover{background:rgba(255,255,255,.1);color:#fff}
 .sb-tool-del:hover{background:rgba(254,44,85,.18);color:#FF8FA5;border-color:rgba(254,44,85,.35)}
 .sidebar .nube-estado{color:var(--sb-mut)}
@@ -803,7 +836,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="brand-logo">LIVE<span>pos</span></div>
     <div class="brand-sub">Sistema POS</div>
   </div>
-  <button id="btn-tiendas" class="ts-chip" onclick="abrirTiendas()" style="display:none" title="Cambiar de tienda" aria-haspopup="dialog">
+  <button id="btn-tiendas" class="ts-chip" onclick="abrirTiendas()" style="display:none" title="Cambiar de tienda" aria-haspopup="dialog" aria-expanded="false">
     <span class="ts-av" id="ts-av"></span>
     <span class="ts-txt"><span class="ts-nom" id="ts-nom"></span><span class="ts-sub" id="ts-sub"></span></span>
     <i class="ti ti-selector ts-ico"></i>
@@ -1630,13 +1663,12 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <input type="file" id="comp-file-tardio" accept="image/*" onchange="comprobanteTardio(this)" style="display:none">
 
 <!-- MODAL RESET SISTEMA -->
-<div id="modal-tiendas" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:310;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)cerrarTiendas()">
-  <div style="background:var(--bg2);border-radius:16px;padding:24px;width:400px;max-width:92vw;box-shadow:0 8px 40px rgba(0,0,0,0.2)">
-    <div style="font-size:17px;font-weight:700;margin-bottom:4px">¿A qué tienda quieres entrar?</div>
-    <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Tu cuenta tiene acceso a estas tiendas. Puedes cambiar cuando quieras.</div>
-    <div id="tiendas-lista"></div>
-    <div id="tiendas-msg" style="font-size:12.5px;color:var(--red);min-height:16px"></div>
-    <button class="btn bs" onclick="cerrarTiendas()" style="width:100%;justify-content:center;margin-top:6px">Cancelar</button>
+<div id="modal-tiendas" class="ts-ov hidden" onclick="if(event.target===this)cerrarTiendas()">
+  <div class="ts-pop" id="ts-pop" role="dialog" aria-modal="true" aria-labelledby="ts-pop-t">
+    <div class="ts-pop-h"><span id="ts-pop-t">Tus tiendas</span><small>Elige a cuál entrar</small></div>
+    <div id="tiendas-lista" class="ts-lista"></div>
+    <div id="tiendas-msg" class="ts-msg"></div>
+    <div class="ts-cargando" id="ts-cargando"><span></span>Entrando…</div>
   </div>
 </div>
 <div id="modal-reset" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center">
@@ -5106,20 +5138,34 @@ function abrirTiendas(){
     const on=k===usuarioActual.tienda;
     return '<button class="ti-op'+(on?' on':'')+'" data-t="'+lvEsc(k)+'" onclick="cambiarTienda(this.dataset.t)">'
       +tiendaAvatar(k, m[k].nombre, on&&MARCA?MARCA.logo:'')
-      +'<div style="flex:1;min-width:0"><div style="font-weight:700">'+lvEsc(m[k].nombre||k)+'</div>'
+      +'<div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+lvEsc(m[k].nombre||k)+'</div>'
       +'<div style="font-size:12px;color:var(--text3)">'+lvEsc((ROLES[m[k].rol]||{}).nombre||m[k].rol)+(on?' · estás aquí':'')+'</div></div>'
-      +(on?'<i class="ti ti-check" style="color:var(--purple)"></i>':'<i class="ti ti-chevron-right" style="color:var(--text3)"></i>')+'</button>';
+      +(on?'<span class="ts-on"><i class="ti ti-check"></i></span>':'<i class="ti ti-arrow-right ts-ir"></i>')+'</button>';
   }).join('');
+  const pop=document.getElementById('ts-pop'), chip=document.getElementById('btn-tiendas');
+  pop.classList.remove('cargando');
   document.getElementById('modal-tiendas').classList.remove('hidden');
+  if(chip && innerWidth>768){
+    const r=chip.getBoundingClientRect();
+    pop.style.left=Math.round(r.left)+'px'; pop.style.top=Math.round(r.bottom+8)+'px';
+  } else { pop.style.left=''; pop.style.top=''; }
+  if(chip) chip.setAttribute('aria-expanded','true');
+  const act=pop.querySelector('.ti-op.on')||pop.querySelector('.ti-op'); if(act) act.focus();
 }
-function cerrarTiendas(){ document.getElementById('modal-tiendas').classList.add('hidden'); }
+function cerrarTiendas(){
+  document.getElementById('modal-tiendas').classList.add('hidden');
+  const chip=document.getElementById('btn-tiendas'); if(chip) chip.setAttribute('aria-expanded','false');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('modal-tiendas').classList.contains('hidden')) cerrarTiendas(); });
 async function cambiarTienda(t){
   if(!usuarioActual || t===usuarioActual.tienda){ cerrarTiendas(); return; }
   const e=(usuarioActual.tiendas||{})[t]; if(!e) return;
   if(Nube.pendientes>0){ document.getElementById('tiendas-msg').textContent='Espera un momento: se están guardando cambios en la nube.'; return; }
+  document.getElementById('ts-pop').classList.add('cargando');
   try{
     await Nube.db.collection('usuarios').doc(usuarioActual.uid).update({tienda:t, rol:e.rol});
   }catch(err){
+    document.getElementById('ts-pop').classList.remove('cargando');
     document.getElementById('tiendas-msg').textContent='No se pudo cambiar de tienda ('+((err&&err.code)||'error')+'). Revisa que las reglas nuevas estén publicadas.';
     return;
   }
