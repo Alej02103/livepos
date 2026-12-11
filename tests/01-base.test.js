@@ -26,6 +26,7 @@ module.exports = async ctx => {
   await filaLive(B, ['Blusa negra', '7', '35', 'Ana']);
   await A.waitForFunction(() => document.querySelectorAll('#lv-tabla .lv-row:not(.lv-new)').length === 1, null, { timeout: 6000 }).catch(() => {});
   ok((await A.$$('#lv-tabla .lv-row:not(.lv-new)')).length === 1, 'la fila del vendedor aparece en el equipo de la dueña');
+  if ((await A.$$('#lv-tabla .lv-row:not(.lv-new)')).length !== 1) console.log('      [diagnóstico] B:', JSON.stringify(await B.evaluate(() => ({ filas: filasLive, nube: Nube.activo, pend: Nube.pendientes, err: Nube.error, pagina: paginaActual(), inputs: [...document.querySelectorAll('#lv-tabla .lv-new input')].map(i => i.dataset.f + '=' + i.value) }))), 'A:', JSON.stringify(await A.evaluate(() => ({ filas: filasLive.length, pagina: paginaActual() }))));
   ok((await nube(A, 'tiendas/demo/live/')).length === 1, 'la fila quedó guardada en la nube');
   ok(!A._errs.length && !B._errs.length, 'sin errores de JavaScript ' + A._errs.concat(B._errs).join(' | '));
 };
