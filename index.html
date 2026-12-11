@@ -658,10 +658,17 @@ body.dark .ts-pop{background:rgba(30,24,48,.88);border-color:rgba(255,255,255,.1
 .ts-cargando{display:none;align-items:center;gap:8px;padding:10px;font-size:13px;color:var(--text2)}
 .ts-cargando span{width:14px;height:14px;border-radius:50%;border:2px solid var(--purple-light);border-top-color:var(--purple);animation:tsGira .7s linear infinite}
 @keyframes tsGira{to{transform:rotate(360deg)}}
+.ts-pop.arriba{transform-origin:bottom left;animation-name:tsInArriba}
+@keyframes tsInArriba{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.ts-pie{border-top:1px solid var(--border);margin-top:6px;padding-top:6px}
+.ts-salir{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;border-radius:12px;background:transparent;color:var(--text2);font-family:inherit;font-size:13.5px;cursor:pointer;text-align:left}
+.ts-salir:hover{background:rgba(254,44,85,.08);color:#D61F45}
+.ts-salir i{font-size:17px}
 .ts-pop.cargando .ts-lista{opacity:.45;pointer-events:none}
 .ts-pop.cargando .ts-cargando{display:flex}
 .ts-chip .ts-ico{transition:transform .2s}
 .ts-chip[aria-expanded="true"]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.34)}
+@media(min-width:769px){.ts-chip{display:none!important}}
 @media(max-width:768px){
   .ts-chip{position:fixed;top:10px;right:10px;z-index:150;width:auto;max-width:60vw;margin:0;padding:5px 12px 5px 5px;border-radius:999px;
     background:rgba(31,24,52,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 26px -8px rgba(31,24,52,.6)}
@@ -679,6 +686,16 @@ body.dark .ts-pop{background:rgba(30,24,48,.88);border-color:rgba(255,255,255,.1
 .sb-user{align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 10px}
 .sb-av{width:34px;height:34px;border-radius:10px;background:#6EDB8F;color:#0F2A1A;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sb-user-t{min-width:0;flex:1}
+.sb-user-btn{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:none;padding:0;margin:0;color:inherit;font-family:inherit;text-align:left;cursor:default;border-radius:10px}
+.sb-user-btn.multi{cursor:pointer}
+.sb-user-btn.multi:hover .sb-user-ico,.sb-user-btn[aria-expanded="true"] .sb-user-ico{color:#fff}
+.sb-user-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sb-user-ico{display:none;color:var(--sb-mut);font-size:16px;margin-right:2px}
+.sb-user-btn.multi .sb-user-ico{display:block}
+.sb-user:has(.sb-user-btn.multi:hover){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+body.nav-min .sb-user-btn{flex-direction:column;gap:6px}
+body.nav-min .sb-user-ico{display:none!important}
+#sidebar-role.con-tienda{text-transform:none;letter-spacing:0;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sidebar-username{color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sidebar-role{color:var(--sb-mut);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
 .sb-salir{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--sb-txt);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
@@ -878,8 +895,11 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     </div>
     <div id="nube-estado" class="nube-estado"></div>
     <div id="sidebar-user-block" class="sb-user" style="display:none">
-      <div id="sidebar-avatar" class="sb-av"></div>
-      <div class="sb-user-t"><div id="sidebar-username"></div><div id="sidebar-role"></div></div>
+      <button id="sb-user-btn" class="sb-user-btn" type="button" onclick="if(this.classList.contains('multi'))abrirTiendas(this)" aria-haspopup="dialog" aria-expanded="false">
+        <div id="sidebar-avatar" class="sb-av"></div>
+        <div class="sb-user-t"><div id="sidebar-username"></div><div id="sidebar-role"></div></div>
+        <i class="ti ti-selector sb-user-ico"></i>
+      </button>
       <button class="sb-salir" onclick="cerrarSesion()" title="Cerrar sesión"><i class="ti ti-logout"></i></button>
     </div>
   </div>
@@ -1681,6 +1701,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div id="tiendas-lista" class="ts-lista"></div>
     <div id="tiendas-msg" class="ts-msg"></div>
     <div class="ts-cargando" id="ts-cargando"><span></span>Entrando…</div>
+    <div class="ts-pie"><button class="ts-salir" onclick="cerrarTiendas();cerrarSesion()"><i class="ti ti-logout"></i><span>Cerrar sesión <small id="ts-correo" style="color:var(--text3)"></small></span></button></div>
   </div>
 </div>
 <div id="modal-reset" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center">
@@ -5170,6 +5191,12 @@ function pintarBotonTiendas(){
   if(yo && MARCA && MARCA.nombre) yo.nombre=MARCA.nombre;
   const n=usuarioActual?Object.keys(usuarioActual.tiendas||{}).length:0;
   b.style.display=n>1?'flex':'none';
+  const ubt=document.getElementById('sb-user-btn'), rl=document.getElementById('sidebar-role');
+  if(ubt){ ubt.classList.toggle('multi', n>1); ubt.title = n>1 ? 'Cambiar de tienda' : ''; }
+  if(rl && usuarioActual){
+    rl.classList.toggle('con-tienda', n>1);
+    rl.textContent = n>1 ? (ROLES[usuarioActual.rol].nombre+' · '+((yo&&yo.nombre)||usuarioActual.tienda)) : ROLES[usuarioActual.rol].nombre;
+  }
   if(n>1){
     const k=usuarioActual.tienda, nom=(yo&&yo.nombre)||k;
     const av=document.getElementById('ts-av');
@@ -5179,10 +5206,13 @@ function pintarBotonTiendas(){
     document.getElementById('ts-sub').textContent=n+' tiendas · cambiar';
   }
 }
-function abrirTiendas(){
+let tsAncla=null;
+function abrirTiendas(ancla){
   if(!usuarioActual) return;
+  tsAncla=ancla||document.getElementById('sb-user-btn');
   const m=usuarioActual.tiendas||{};
   document.getElementById('tiendas-msg').textContent='';
+  const co=document.getElementById('ts-correo'); if(co) co.textContent=usuarioActual.username?'· '+usuarioActual.username:'';
   document.getElementById('tiendas-lista').innerHTML=Object.keys(m).sort((a,b)=>String(m[a].nombre).localeCompare(String(m[b].nombre))).map(k=>{
     const on=k===usuarioActual.tienda;
     return '<button class="ti-op'+(on?' on':'')+'" data-t="'+lvEsc(k)+'" onclick="cambiarTienda(this.dataset.t)">'
@@ -5191,19 +5221,22 @@ function abrirTiendas(){
       +'<div style="font-size:12px;color:var(--text3)">'+lvEsc((ROLES[m[k].rol]||{}).nombre||m[k].rol)+(on?' · estás aquí':'')+'</div></div>'
       +(on?'<span class="ts-on"><i class="ti ti-check"></i></span>':'<i class="ti ti-arrow-right ts-ir"></i>')+'</button>';
   }).join('');
-  const pop=document.getElementById('ts-pop'), chip=document.getElementById('btn-tiendas');
+  const pop=document.getElementById('ts-pop'), chip=tsAncla;
   pop.classList.remove('cargando');
   document.getElementById('modal-tiendas').classList.remove('hidden');
+  pop.style.left=''; pop.style.top=''; pop.style.bottom=''; pop.classList.remove('arriba');
   if(chip && innerWidth>768){
     const r=chip.getBoundingClientRect();
-    pop.style.left=Math.round(r.left)+'px'; pop.style.top=Math.round(r.bottom+8)+'px';
-  } else { pop.style.left=''; pop.style.top=''; }
+    pop.style.left=Math.round(Math.max(8,r.left-10))+'px';
+    // desde abajo (usuario): el panel se abre hacia arriba
+    pop.style.bottom=Math.round(innerHeight-r.top+14)+'px'; pop.classList.add('arriba');
+  }
   if(chip) chip.setAttribute('aria-expanded','true');
   const act=pop.querySelector('.ti-op.on')||pop.querySelector('.ti-op'); if(act) act.focus();
 }
 function cerrarTiendas(){
   document.getElementById('modal-tiendas').classList.add('hidden');
-  const chip=document.getElementById('btn-tiendas'); if(chip) chip.setAttribute('aria-expanded','false');
+  ['btn-tiendas','sb-user-btn'].forEach(i=>{ const c=document.getElementById(i); if(c) c.setAttribute('aria-expanded','false'); });
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('modal-tiendas').classList.contains('hidden')) cerrarTiendas(); });
 async function cambiarTienda(t){

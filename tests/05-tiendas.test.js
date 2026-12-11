@@ -19,7 +19,7 @@ module.exports = async ctx => {
     ok(await L.evaluate(() => window.__resetSent) === 'vende@t.com', 'recuperar la clave envía el correo');
   } else ok(true, 'recuperar la clave envía el correo (sesión ya abierta)');
 
-  ok(!(await p.isVisible('#btn-tiendas')), 'con una sola tienda no aparece "Cambiar de tienda"');
+  ok(!(await p.$('#sb-user-btn.multi')), 'con una sola tienda el usuario no abre el cambio de tienda');
 
   // El administrador entra a otra tienda
   await p.evaluate(() => { go('plataforma'); }); await p.waitForTimeout(300);
@@ -27,12 +27,12 @@ module.exports = async ctx => {
   await p.waitForFunction(() => { try { return Nube.activo && Nube.t === 'miscotas'; } catch (e) { return false; } }, null, { timeout: 5000 });
   ok(true, 'el administrador entra a "Mis Cotas"');
   ok(await p.evaluate(() => facturas.length) === 0, 'no se mezclan las facturas de Otra Vida');
-  ok(await p.isVisible('#btn-tiendas'), 'aparece "Cambiar de tienda"');
+  ok(!!(await p.$('#sb-user-btn.multi')) && (await p.textContent('#sidebar-role')).includes('Mis Cotas'), 'tocando el usuario se cambia de tienda y muestra en cuál está');
   const perfil = await nube(p, 'usuarios/uDueno');
   ok(perfil.tiendas && perfil.tiendas.demo && perfil.tiendas.miscotas, 'la cuenta queda con las dos tiendas');
 
   // Volver a Otra Vida
-  await p.evaluate(() => abrirTiendas()); await p.waitForTimeout(100);
+  await p.click('#sb-user-btn'); await p.waitForTimeout(150);
   await p.click('#tiendas-lista button[data-t="demo"]');
   await p.waitForFunction(() => { try { return Nube.activo && Nube.t === 'demo'; } catch (e) { return false; } }, null, { timeout: 5000 });
   ok(await p.evaluate(() => facturas.length) === 1, 'vuelve a Otra Vida con sus facturas');
