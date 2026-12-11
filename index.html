@@ -376,7 +376,7 @@ body.dark .lv-wa{background:#0f2a1b!important;border-color:#1f5134!important;col
 .bl-stats span{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px}
 .bl-stats b{font-size:14px;font-variant-numeric:tabular-nums}
 .bl-rec{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--text2)}
-.bl-prow{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px}
+.bl-prow{display:grid;grid-template-columns:1fr 110px 90px 36px;gap:6px;margin-bottom:6px}
 .bl-prow-h{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
 .bl-sug{border:1px solid var(--border2);background:var(--bg2);color:var(--text);border-radius:14px;padding:3px 9px;font-size:12px;cursor:pointer}
 .bl-sug:hover{border-color:var(--purple);color:var(--purple)}
@@ -806,7 +806,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="nav-label">Operación</div>
     <button class="nav g-oper" onclick="go('despachos')" id="nav-despachos" data-roles="dueno,admin,bodega"><i class="ti ti-truck-delivery"></i><span>Despachos</span></button>
     <button class="nav g-oper" onclick="go('inventario')" id="nav-inventario" data-roles="dueno,admin"><i class="ti ti-box"></i><span>Inventario</span></button>
-    <button class="nav g-oper" onclick="go('bultos')" id="nav-bultos" data-roles="dueno,admin" style="display:none"><i class="ti ti-packages"></i><span>Lotes</span></button>
+    <button class="nav g-oper" onclick="go('bultos')" id="nav-bultos" data-roles="dueno,admin" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
     <button class="nav g-oper" onclick="go('catalogo')" id="nav-catalogo" style="display:none"><i class="ti ti-settings"></i><span>Catálogo</span></button>
     <button class="nav g-oper" onclick="go('dashboard')" id="nav-dashboard" data-roles="dueno,admin"><i class="ti ti-chart-bar"></i><span>Dashboard</span></button>
     <div class="nav-label">Administración</div>
@@ -1327,14 +1327,14 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 
 <!-- BULTOS -->
 <div class="topbar" id="tb-bultos" style="display:none">
-  <div class="topbar-title"><i class="ti ti-packages" style="color:var(--purple)"></i> Lotes</div>
-  <div class="topbar-actions"><button class="btn bp" onclick="abrirBulto()"><i class="ti ti-plus"></i> Registrar lote</button></div>
+  <div class="topbar-title"><i class="ti ti-packages" style="color:var(--purple)"></i> Inventario</div>
+  <div class="topbar-actions"><button class="btn bp" onclick="abrirBulto()"><i class="ti ti-plus"></i> Registrar compra</button></div>
 </div>
 <div class="page" id="page-bultos" style="padding-top:16px">
   <div class="cgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
     <div class="met"><div class="ml">Prendas disponibles</div><div class="mv pur" id="bm0">0</div></div>
     <div class="met"><div class="ml">Valor disponible</div><div class="mv grn" id="bm1">$0</div></div>
-    <div class="met"><div class="ml">Invertido en lotes</div><div class="mv amb" id="bm2">$0</div></div>
+    <div class="met"><div class="ml">Invertido en compras</div><div class="mv amb" id="bm2">$0</div></div>
     <div class="met"><div class="ml">Vendido</div><div class="mv pur" id="bm3">$0</div></div>
   </div>
   <div id="bultos-cont"></div>
@@ -1382,8 +1382,9 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     </div>
   </div>
   <div class="card" id="modo-card">
-    <div class="ct">¿Cómo maneja el inventario esta tienda?</div>
-    <div class="modo-ops">
+    <div class="ct">Inventario</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:6px">El inventario se lleva por compras: cada vez que llega mercancía se registra cuántas prendas hay de cada precio, y lo disponible baja solo con las ventas.</div>
+    <div class="modo-ops" style="display:none">
       <label class="modo-op"><input type="radio" name="modo-inv" value="ventas" onchange="elegirModo(this.value)">
         <div><b>Solo ventas</b><span>Se factura con código, referencia y precio, como en el Excel. Sin inventario. Ideal para empezar.</span></div></label>
       <label class="modo-op"><input type="radio" name="modo-inv" value="bultos" onchange="elegirModo(this.value)">
@@ -1391,7 +1392,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <label class="modo-op"><input type="radio" name="modo-inv" value="completo" onchange="elegirModo(this.value)">
         <div><b>Inventario completo</b><span>Productos por grupo y categoría con stock de cada uno. Para productos que se repiten.</span></div></label>
     </div>
-    <div id="modo-bultos-extra" style="display:none;margin-top:10px;font-size:13px">
+    <div id="modo-bultos-extra" style="margin-top:10px;font-size:13px">
       Avisar cuando queden <input id="modo-alerta" type="number" min="0" style="width:70px;display:inline-block;padding:5px 8px"> prendas o menos de un precio.
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -1548,8 +1549,8 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <div><label for="pt-dueno">Nombre de la dueña o dueño</label><input id="pt-dueno" placeholder="Ej: Carolina Gómez"></div>
       <div><label for="pt-email">Correo para entrar</label><input id="pt-email" type="email" placeholder="correo@gmail.com" autocomplete="off"></div>
       <div><label for="pt-tel">WhatsApp (opcional)</label><input id="pt-tel" inputmode="tel" placeholder="300 000 0000"></div>
-      <div><label for="pt-modo">Cómo maneja la mercancía</label>
-        <select id="pt-modo"><option value="ventas">Solo ventas (sin inventario)</option><option value="bultos">Por lotes y precios</option><option value="completo">Inventario completo</option></select></div>
+      <div style="display:none"><label for="pt-modo">Cómo maneja la mercancía</label>
+        <select id="pt-modo"><option value="ventas">Solo ventas (sin inventario)</option><option value="bultos" selected>Por compras y precios</option><option value="completo">Inventario completo</option></select></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
       <button class="btn bp" id="pt-crear-btn" onclick="ptCrear()"><i class="ti ti-building-plus"></i> Crear tienda</button>
@@ -1575,35 +1576,30 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <div class="modal-ov hidden" id="modal-bulto" onclick="if(event.target===this)cerrarBulto()">
   <div class="modal-box" style="max-width:560px">
     <div class="modal-head">
-      <div class="modal-head-num" id="bl-titulo" style="font-size:16px">Registrar lote</div>
+      <div class="modal-head-num" id="bl-titulo" style="font-size:16px">Registrar compra</div>
       <button class="btn bs" onclick="cerrarBulto()"><i class="ti ti-x"></i> Cerrar</button>
     </div>
     <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
       <div class="fg">
-        <div><label for="bl-nombre">Nombre o número</label><input id="bl-nombre" placeholder="Ej: Lote 15"></div>
-        <div><label for="bl-tipo">Tipo</label><select id="bl-tipo"><option value="sin">Sin seleccionar</option><option value="seleccionado">Seleccionado</option></select></div>
-      </div>
-      <div class="fg">
-        <div><label for="bl-costo">Costo del lote</label><input id="bl-costo" inputmode="numeric" placeholder="$0" onchange="this.value=lvFmtNum(lvParsePrecio(this.value));totalesBulto()"></div>
+        <div><label for="bl-nombre">Nombre (opcional)</label><input id="bl-nombre" placeholder="Ej: Compra de diciembre"></div>
+        <div><label for="bl-costo">Cuánto costó</label><input id="bl-costo" inputmode="numeric" placeholder="$0" onchange="this.value=lvFmtNum(lvParsePrecio(this.value));totalesBulto()"></div>
         <div><label for="bl-fecha">Fecha de llegada</label><input id="bl-fecha" placeholder="dd/mm/aaaa"></div>
-      </div>
-      <div class="fg">
         <div><label for="bl-prov">Proveedor (opcional)</label><input id="bl-prov" placeholder="¿A quién se le compró?"></div>
-        <div><label for="bl-notas">Notas (opcional)</label><input id="bl-notas" placeholder="Ej: mucha ropa de niño"></div>
       </div>
+      <div class="fg" style="grid-template-columns:1fr"><div><label for="bl-notas">Notas (opcional)</label><input id="bl-notas" placeholder="Ej: mucha ropa de niño"></div></div>
       <div>
-        <label>Prendas etiquetadas por precio</label>
-        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Escribe "25" para $25.000. Si todavía no lo han etiquetado, guárdalo así y lo completas después.</div>
-        <div class="bl-prow bl-prow-h"><span>Precio</span><span>Prendas</span><span></span></div>
+        <label>Qué llegó, por precio de venta</label>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Ponle el nombre que quieras: prendas, camisas, pantalones… Escribe "10" para $10.000. Si todavía no está contado, guárdalo así y lo completas después.</div>
+        <div class="bl-prow bl-prow-h"><span>Nombre</span><span>Precio</span><span>Cantidad</span><span></span></div>
         <div id="bl-precios"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
-          <button class="btn bs" onclick="agregarPrecioBulto()"><i class="ti ti-plus"></i> Otro precio</button>
+          <button class="btn bs" onclick="agregarPrecioBulto()"><i class="ti ti-plus"></i> Otra línea</button>
           <span id="bl-sugeridos" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"></span>
         </div>
       </div>
       <div class="bl-stats" id="bl-totales"></div>
       <div id="bl-msg" style="font-size:12px;color:var(--red);min-height:14px"></div>
-      <button class="btn bp" style="justify-content:center;padding:10px" onclick="guardarBulto()"><i class="ti ti-check"></i> Guardar lote</button>
+      <button class="btn bp" style="justify-content:center;padding:10px" onclick="guardarBulto()"><i class="ti ti-check"></i> Guardar compra</button>
     </div>
   </div>
 </div>
@@ -5325,7 +5321,8 @@ let AJUSTES = {modoInv:'ventas', alertaMin:5, inicioBultos:0};
 let bultos = [];
 let bultoEdit = null;
 
-function modoInv(){ return (AJUSTES && AJUSTES.modoInv) || 'ventas'; }
+// Un solo modelo de inventario: compras con prendas por precio (los modos viejos quedan guardados pero no se usan)
+function modoInv(){ return 'bultos'; }
 function setAjustes(v){
   AJUSTES = Object.assign({modoInv:'ventas', alertaMin:5, inicioBultos:0}, (v && typeof v==='object') ? v : {});
   aplicarModoUI();
@@ -5352,12 +5349,19 @@ function aplicarModoUI(){
 // Fecha de una factura a partir de su id (milisegundos o microsegundos)
 function facTs(f){ const n=Number(f.id)||0; return n>1e14 ? Math.floor(n/1000) : n; }
 function saveBultos(){ nubePushCfg('bultos'); }
+function nombreLinea(p){ return String((p&&p.nombre)||'').trim() || 'Prendas'; }
+// El último nombre usado, para no tener que escribirlo cada vez
+function ultimoNombreLinea(){
+  for(let i=bultos.length-1;i>=0;i--){ const ps=bultos[i].precios||[]; for(let j=ps.length-1;j>=0;j--) if(String(ps[j].nombre||'').trim()) return ps[j].nombre.trim(); }
+  return 'Prendas';
+}
 
 function calcBultos(){
-  const inicio=Number(AJUSTES.inicioBultos)||0;
   const orden=bultos.slice().sort((a,b)=>(a.creado||0)-(b.creado||0));
-  const entradas={};
-  orden.forEach(b=>(b.precios||[]).forEach(p=>{ const pr=Math.round(+p.precio||0); if(pr>0) entradas[pr]=(entradas[pr]||0)+(+p.cantidad||0); }));
+  // Las ventas cuentan desde que se activó el inventario, o desde la primera compra registrada
+  const inicio=Number(AJUSTES.inicioBultos)||(orden.length?Number(orden[0].creado)||0:0);
+  const entradas={}, nombres={};
+  orden.forEach(b=>(b.precios||[]).forEach(p=>{ const pr=Math.round(+p.precio||0); if(pr>0){ entradas[pr]=(entradas[pr]||0)+(+p.cantidad||0); const n=nombreLinea(p); (nombres[pr]=nombres[pr]||new Set()).add(n); } }));
   const vendidas={}; let fuera=0, fueraValor=0, valorVendidoTotal=0;
   facturas.forEach(f=>{
     if(facTs(f)<inicio) return;
@@ -5383,7 +5387,7 @@ function calcBultos(){
   });
   const precios=Object.keys(entradas).map(Number).sort((a,b)=>a-b).map(pr=>{
     const v=vendidas[pr]||0, e=entradas[pr];
-    return {precio:pr, entraron:e, vendidas:v, disponibles:Math.max(0,e-v), demas:Math.max(0,v-e)};
+    return {precio:pr, nombres:[...(nombres[pr]||[])], entraron:e, vendidas:v, disponibles:Math.max(0,e-v), demas:Math.max(0,v-e)};
   });
   const disponibles=precios.reduce((s,p)=>s+p.disponibles,0);
   const valorDisponible=precios.reduce((s,p)=>s+p.disponibles*p.precio,0);
@@ -5407,101 +5411,105 @@ function renderBultos(){
     if(p.disponibles===0) chip='<span class="bl-chip bl-agotado">Agotado</span>';
     else if(p.disponibles<=min) chip='<span class="bl-chip bl-poco">Se está acabando</span>';
     const pct=Math.round(p.disponibles/maxE*100);
-    return '<tr><td style="font-weight:700">'+fmt(p.precio)+'</td>'
+    return '<tr><td><b>'+fmt(p.precio)+'</b><div style="font-size:11.5px;color:var(--text3)">'+lvEsc(p.nombres.join(', '))+'</div></td>'
       +'<td class="num">'+p.entraron+'</td><td class="num">'+p.vendidas+(p.demas?' <span title="Se vendieron más de las registradas a este precio" style="color:var(--red)">(+'+p.demas+')</span>':'')+'</td>'
       +'<td><div class="bl-quedan"><div class="bl-bar"><span style="width:'+pct+'%"></span></div><b>'+p.disponibles+'</b></div></td>'
       +'<td style="text-align:right">'+chip+'</td></tr>';
-  }).join('') : '<tr><td colspan="5" style="color:var(--text3);text-align:center;padding:18px">Registra un lote y anota sus prendas por precio para ver lo disponible.</td></tr>';
+  }).join('') : '<tr><td colspan="5" style="color:var(--text3);text-align:center;padding:18px">Registra una compra y anota cuántas prendas llegaron de cada precio para ver lo disponible.</td></tr>';
 
   const lista=d.porBulto.slice().reverse();
   const filasBulto = lista.length ? lista.map(x=>{
     const b=x.b; const sinEtiq=!(b.precios&&b.precios.length);
-    const tipo = b.tipo==='seleccionado' ? '<span class="bl-chip bl-sel">Seleccionado</span>' : '<span class="bl-chip bl-sin">Sin seleccionar</span>';
+    const tipo = '';
     const rec=Math.round(x.recuperado*100);
     const barra = b.costo ? '<div class="bl-rec" title="Lo vendido frente a lo que costó"><div class="bl-bar"><span style="width:'+Math.min(100,rec)+'%;background:'+(rec>=100?'var(--green)':'var(--purple)')+'"></span></div><span>'+rec+'% recuperado</span></div>' : '';
     return '<div class="bl-item">'
-      +'<div class="bl-item-top"><div style="min-width:0"><div style="font-weight:700;font-size:14px">'+lvEsc(b.nombre||'Lote')+' '+tipo+(sinEtiq?' <span class="bl-chip bl-poco">Por etiquetar</span>':'')+'</div>'
+      +'<div class="bl-item-top"><div style="min-width:0"><div style="font-weight:700;font-size:14px">'+lvEsc(b.nombre||'Compra')+' '+tipo+(sinEtiq?' <span class="bl-chip bl-poco">Falta contar</span>':'')+'</div>'
       +'<div style="font-size:12px;color:var(--text3)">'+lvEsc(b.fecha||'')+(b.proveedor?' · '+lvEsc(b.proveedor):'')+(b.notas?' · '+lvEsc(b.notas):'')+'</div></div>'
-      +'<div class="acc"><button class="ab'+(sinEtiq?' ab-pri':'')+'" data-id="'+lvEsc(b.id)+'" onclick="abrirBulto(this.dataset.id)" title="Etiquetar o editar"><i class="ti '+(sinEtiq?'ti-tag':'ti-pencil')+'"></i> '+(sinEtiq?'Etiquetar':'Editar')+'</button>'
-      +'<button class="ab ab-ico ab-del" data-id="'+lvEsc(b.id)+'" onclick="eliminarBulto(this.dataset.id)" title="Eliminar lote" aria-label="Eliminar lote"><i class="ti ti-trash"></i></button></div></div>'
+      +'<div class="acc"><button class="ab'+(sinEtiq?' ab-pri':'')+'" data-id="'+lvEsc(b.id)+'" onclick="abrirBulto(this.dataset.id)" title="Contar o editar"><i class="ti '+(sinEtiq?'ti-list-numbers':'ti-pencil')+'"></i> '+(sinEtiq?'Contar':'Editar')+'</button>'
+      +'<button class="ab ab-ico ab-del" data-id="'+lvEsc(b.id)+'" onclick="eliminarBulto(this.dataset.id)" title="Eliminar compra" aria-label="Eliminar compra"><i class="ti ti-trash"></i></button></div></div>'
       +'<div class="bl-stats">'
         +'<div><span>Costó</span><b>'+fmt(+b.costo||0)+'</b></div>'
         +'<div><span>Prendas</span><b>'+x.etiq+'</b></div>'
-        +'<div><span>Valor etiquetado</span><b>'+fmt(x.valorEtiq)+'</b></div>'
+        +'<div style="grid-column:1/-1;font-size:12px;color:var(--text2)">'+lvEsc((b.precios||[]).map(p=>(+p.cantidad||0)+' '+nombreLinea(p).toLowerCase()+' de '+fmt(p.precio)).join(' · '))+'</div>'
+        +'<div><span>Valor de venta</span><b>'+fmt(x.valorEtiq)+'</b></div>'
         +'<div><span>Vendidas</span><b>'+x.vend+'</b></div>'
         +'<div><span>Quedan</span><b>'+x.quedan+'</b></div>'
         +'<div><span>Vendido</span><b>'+fmt(x.valorVend)+'</b></div>'
       +'</div>'+barra+'</div>';
-  }).join('') : '<div style="color:var(--text3);font-size:13px;padding:10px 0">Aún no hay lotes. Dale "Registrar lote" cuando llegue mercancía.</div>';
+  }).join('') : '<div style="color:var(--text3);font-size:13px;padding:10px 0">Aún no hay compras. Dale "Registrar compra" cuando llegue mercancía.</div>';
 
   cont.innerHTML=
     '<div class="card"><div class="ct" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Disponible por precio</span><span style="font-weight:400;font-size:12px;color:var(--text3)" id="bultos-desde2">'+(d.inicio?'Ventas desde el '+new Date(d.inicio).toLocaleDateString('es-CO'):'')+'</span></div>'
     +'<div style="overflow-x:auto"><table class="bl-tabla"><thead><tr><th>Precio</th><th class="num">Entraron</th><th class="num">Vendidas</th><th>Quedan</th><th></th></tr></thead><tbody>'+filasPrecio+'</tbody></table></div>'
-    +(d.fuera?'<div class="bl-nota"><i class="ti ti-info-circle"></i> '+d.fuera+' prenda'+(d.fuera!==1?'s':'')+' ('+fmt(d.fueraValor)+') se vendieron a precios que no están en ningún lote, por ejemplo rebajas. No se descuentan de lo disponible.</div>':'')
+    +(d.fuera?'<div class="bl-nota"><i class="ti ti-info-circle"></i> '+d.fuera+' prenda'+(d.fuera!==1?'s':'')+' ('+fmt(d.fueraValor)+') se vendieron a precios que no están en ninguna compra, por ejemplo rebajas. No se descuentan de lo disponible.</div>':'')
     +'</div>'
-    +'<div class="card"><div class="ct">Lotes</div>'+filasBulto
-    +(lista.length?'<div class="bl-nota" style="margin-top:10px"><i class="ti ti-info-circle"></i> Como las etiquetas solo llevan precio, las ventas se asignan primero a los lotes más antiguos. Las cifras por lote son un estimado; lo disponible por precio es exacto.</div>':'')
+    +'<div class="card"><div class="ct">Compras</div>'+filasBulto
+    +(lista.length?'<div class="bl-nota" style="margin-top:10px"><i class="ti ti-info-circle"></i> Las ventas se descuentan por precio, empezando por las compras más antiguas. Las cifras de cada compra son un estimado; lo disponible por precio es exacto.</div>':'')
     +'</div>';
 }
 
 // Resumen corto para el panel de Nueva factura
 function bultosMini(){
   const d=calcBultos(); const min=+AJUSTES.alertaMin||0;
-  if(!d.precios.length) return 'Aún no hay lotes registrados.';
+  if(!d.precios.length) return 'Aún no hay compras registradas.';
   return d.precios.map(p=>{
     const color=p.disponibles===0?'var(--red)':p.disponibles<=min?'#EF9F27':'var(--green)';
-    return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>'+fmt(p.precio)+'</span><span style="font-weight:600;color:'+color+'">'+p.disponibles+' disp.</span></div>';
+    return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>'+fmt(p.precio)+' <span style="color:var(--text3);font-size:11px">'+lvEsc(p.nombres.join(', '))+'</span></span><span style="font-weight:600;color:'+color+'">'+p.disponibles+' disp.</span></div>';
   }).join('');
 }
 
 // ── Registrar / etiquetar lote ──
 function abrirBulto(id){
   const b = id ? bultos.find(x=>String(x.id)===String(id)) : null;
-  bultoEdit = b ? JSON.parse(JSON.stringify(b)) : {id:null, nombre:'Lote '+(bultos.length+1), tipo:'sin', proveedor:'', costo:0, fecha:today(), notas:'', precios:[]};
-  document.getElementById('bl-titulo').textContent = b ? 'Editar '+(b.nombre||'lote') : 'Registrar lote';
+  bultoEdit = b ? JSON.parse(JSON.stringify(b)) : {id:null, nombre:'', proveedor:'', costo:0, fecha:today(), notas:'', precios:[]};
+  document.getElementById('bl-titulo').textContent = b ? 'Editar '+(b.nombre||'compra') : 'Registrar compra';
   document.getElementById('bl-nombre').value=bultoEdit.nombre||'';
-  document.getElementById('bl-tipo').value=bultoEdit.tipo==='seleccionado'?'seleccionado':'sin';
   document.getElementById('bl-prov').value=bultoEdit.proveedor||'';
   document.getElementById('bl-costo').value=lvFmtNum(+bultoEdit.costo||0);
   document.getElementById('bl-fecha').value=bultoEdit.fecha||today();
   document.getElementById('bl-notas').value=bultoEdit.notas||'';
-  if(!bultoEdit.precios.length) bultoEdit.precios=[{precio:0,cantidad:0}];
+  if(!bultoEdit.precios.length) bultoEdit.precios=[{nombre:ultimoNombreLinea(),precio:0,cantidad:0}];
   pintarPreciosBulto();
   document.getElementById('bl-msg').textContent='';
   document.getElementById('modal-bulto').classList.remove('hidden');
-  document.getElementById(b?'bl-costo':'bl-nombre').focus();
+  document.getElementById('bl-costo').focus();
 }
 function cerrarBulto(){ document.getElementById('modal-bulto').classList.add('hidden'); bultoEdit=null; }
 function pintarPreciosBulto(){
   const cont=document.getElementById('bl-precios'); if(!cont||!bultoEdit) return;
   cont.innerHTML=bultoEdit.precios.map((p,i)=>
     '<div class="bl-prow">'
-    +'<input inputmode="numeric" placeholder="Precio, ej: 25" value="'+lvFmtNum(+p.precio||0)+'" data-i="'+i+'" data-k="precio" onchange="editPrecioBulto(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.parentElement.querySelector(\'[data-k=cantidad]\').focus();}">'
+    +'<input placeholder="Prendas" value="'+lvEsc(p.nombre||'')+'" data-i="'+i+'" data-k="nombre" oninput="editPrecioBulto(this)" list="bl-nombres">'
+    +'<input inputmode="numeric" placeholder="Precio, ej: 10" value="'+lvFmtNum(+p.precio||0)+'" data-i="'+i+'" data-k="precio" onchange="editPrecioBulto(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.parentElement.querySelector(\'[data-k=cantidad]\').focus();}">'
     +'<input type="number" min="0" placeholder="Prendas" value="'+(+p.cantidad||'')+'" data-i="'+i+'" data-k="cantidad" oninput="editPrecioBulto(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();agregarPrecioBulto();}">'
     +'<button class="btn bs bd" data-i="'+i+'" onclick="quitarPrecioBulto(+this.dataset.i)" title="Quitar"><i class="ti ti-x"></i></button>'
-    +'</div>').join('');
+    +'</div>').join('')
+    +'<datalist id="bl-nombres">'+[...new Set(bultos.flatMap(b=>(b.precios||[]).map(nombreLinea)))].map(n=>'<option value="'+lvEsc(n)+'">').join('')+'</datalist>';
   // Precios que ya usa la tienda, para agregarlos con un toque
   const usados=[...new Set(bultos.flatMap(b=>(b.precios||[]).map(p=>Math.round(+p.precio||0))).filter(Boolean))].sort((a,b)=>a-b)
     .filter(pr=>!bultoEdit.precios.some(p=>Math.round(+p.precio||0)===pr));
   document.getElementById('bl-sugeridos').innerHTML = usados.length
-    ? '<span style="font-size:11px;color:var(--text3)">Precios de otros lotes:</span> '+usados.map(pr=>'<button class="bl-sug" onclick="agregarPrecioBulto('+pr+')">'+fmt(pr)+'</button>').join('')
+    ? '<span style="font-size:11px;color:var(--text3)">Precios que ya usas:</span> '+usados.map(pr=>'<button class="bl-sug" onclick="agregarPrecioBulto('+pr+')">'+fmt(pr)+'</button>').join('')
     : '';
   totalesBulto();
 }
 function editPrecioBulto(inp){
   const i=+inp.dataset.i, k=inp.dataset.k; if(!bultoEdit||!bultoEdit.precios[i]) return;
+  if(k==='nombre'){ bultoEdit.precios[i].nombre=inp.value; return; }
   if(k==='precio'){ bultoEdit.precios[i].precio=lvParsePrecio(inp.value); inp.value=lvFmtNum(bultoEdit.precios[i].precio); }
   else bultoEdit.precios[i].cantidad=Math.max(0,parseInt(inp.value,10)||0);
   totalesBulto();
 }
 function agregarPrecioBulto(pr){
   if(!bultoEdit) return;
-  bultoEdit.precios.push({precio:pr||0, cantidad:0});
+  const ant=bultoEdit.precios[bultoEdit.precios.length-1];
+  bultoEdit.precios.push({nombre:(ant&&ant.nombre)||ultimoNombreLinea(), precio:pr||0, cantidad:0});
   pintarPreciosBulto();
   const filas=document.querySelectorAll('#bl-precios .bl-prow');
   const ult=filas[filas.length-1]; if(ult) ult.querySelector(pr?'[data-k=cantidad]':'[data-k=precio]').focus();
 }
-function quitarPrecioBulto(i){ if(!bultoEdit) return; bultoEdit.precios.splice(i,1); if(!bultoEdit.precios.length) bultoEdit.precios.push({precio:0,cantidad:0}); pintarPreciosBulto(); }
+function quitarPrecioBulto(i){ if(!bultoEdit) return; bultoEdit.precios.splice(i,1); if(!bultoEdit.precios.length) bultoEdit.precios.push({nombre:ultimoNombreLinea(),precio:0,cantidad:0}); pintarPreciosBulto(); }
 function totalesBulto(){
   if(!bultoEdit) return;
   const costo=lvParsePrecio(document.getElementById('bl-costo').value);
@@ -5510,23 +5518,23 @@ function totalesBulto(){
   const margen=valor-costo;
   document.getElementById('bl-totales').innerHTML=
     '<div><span>Prendas</span><b>'+prendas+'</b></div>'
-    +'<div><span>Valor etiquetado</span><b>'+fmt(valor)+'</b></div>'
+    +'<div><span>Valor de venta</span><b>'+fmt(valor)+'</b></div>'
     +'<div><span>Ganancia posible</span><b style="color:'+(margen>=0?'var(--green)':'var(--red)')+'">'+fmt(margen)+'</b></div>';
 }
 function guardarBulto(){
   if(!bultoEdit) return;
-  const nombre=document.getElementById('bl-nombre').value.trim();
-  if(!nombre){ document.getElementById('bl-msg').textContent='Ponle un nombre o número al lote.'; return; }
-  const precios=bultoEdit.precios.map(p=>({precio:Math.round(+p.precio||0), cantidad:+p.cantidad||0})).filter(p=>p.precio>0 && p.cantidad>0);
-  // Un mismo precio repetido se suma
-  const unidos={}; precios.forEach(p=>{ unidos[p.precio]=(unidos[p.precio]||0)+p.cantidad; });
+  const fechaC=document.getElementById('bl-fecha').value.trim()||today();
+  const nombre=document.getElementById('bl-nombre').value.trim()||('Compra del '+fechaC);
+  const precios=bultoEdit.precios.map(p=>({nombre:nombreLinea(p), precio:Math.round(+p.precio||0), cantidad:+p.cantidad||0})).filter(p=>p.precio>0 && p.cantidad>0);
+  // Mismo nombre y mismo precio repetidos se suman
+  const unidos={}; precios.forEach(p=>{ const k=p.nombre.toLowerCase()+'|'+p.precio; if(unidos[k]) unidos[k].cantidad+=p.cantidad; else unidos[k]=Object.assign({},p); });
   const datos={
-    nombre, tipo:document.getElementById('bl-tipo').value,
+    nombre,
     proveedor:document.getElementById('bl-prov').value.trim(),
     costo:lvParsePrecio(document.getElementById('bl-costo').value),
     fecha:document.getElementById('bl-fecha').value.trim()||today(),
     notas:document.getElementById('bl-notas').value.trim(),
-    precios:Object.keys(unidos).map(Number).sort((a,b)=>a-b).map(pr=>({precio:pr, cantidad:unidos[pr]}))
+    precios:Object.values(unidos).sort((a,b)=>a.precio-b.precio||a.nombre.localeCompare(b.nombre))
   };
   if(bultoEdit.id){
     const b=bultos.find(x=>String(x.id)===String(bultoEdit.id)); if(b) Object.assign(b, datos);
@@ -5539,7 +5547,7 @@ function guardarBulto(){
 }
 function eliminarBulto(id){
   const b=bultos.find(x=>String(x.id)===String(id)); if(!b) return;
-  if(!confirm('¿Eliminar '+(b.nombre||'este lote')+'? Sus prendas dejan de contar en lo disponible.')) return;
+  if(!confirm('¿Eliminar '+(b.nombre||'esta compra')+'? Sus prendas dejan de contar en lo disponible.')) return;
   bultos=bultos.filter(x=>x!==b);
   saveBultos();
   renderBultos();
@@ -5550,14 +5558,13 @@ function pintarModoForm(){
   const m=modoInv();
   document.querySelectorAll('input[name="modo-inv"]').forEach(r=>{ r.checked = r.value===m; r.closest('.modo-op').classList.toggle('on', r.value===m); });
   const al=document.getElementById('modo-alerta'); if(al && document.activeElement!==al) al.value=+AJUSTES.alertaMin||5;
-  const extra=document.getElementById('modo-bultos-extra'); if(extra) extra.style.display = m==='bultos' ? '' : 'none';
 }
 function elegirModo(v){
   document.querySelectorAll('.modo-op').forEach(o=>o.classList.toggle('on', o.querySelector('input').value===v));
   const extra=document.getElementById('modo-bultos-extra'); if(extra) extra.style.display = v==='bultos' ? '' : 'none';
 }
 function guardarModo(){
-  const sel=document.querySelector('input[name="modo-inv"]:checked'); if(!sel) return;
+  const sel={value:'bultos'};
   const nuevo=Object.assign({}, AJUSTES, {modoInv:sel.value, alertaMin:Math.max(0,parseInt(document.getElementById('modo-alerta').value,10)||0)});
   if(sel.value==='bultos' && !nuevo.inicioBultos) nuevo.inicioBultos=Date.now();
   setAjustes(nuevo);
