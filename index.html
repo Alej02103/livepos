@@ -626,6 +626,14 @@ body.dark .sidebar{--sb-bg:#120E1D;--sb-bg2:#1A1429;--sb-txt:#CFC9E0;--sb-mut:#7
 .ts-ico{font-size:17px;color:var(--sb-mut)}
 body.nav-min .ts-chip{padding:6px;margin:4px 8px 10px;width:calc(100% - 16px);justify-content:center}
 body.nav-min .ts-txt,body.nav-min .ts-ico{display:none}
+.desp-buscar{position:relative;margin:0 0 12px}
+.desp-buscar i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:17px}
+.desp-buscar input{width:100%;padding:11px 14px 11px 40px;border:1px solid var(--border2);border-radius:12px;font-size:14px;background:var(--bg2)}
+.desp-buscar input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-light)}
+.desp-res-t{font-size:13px;color:var(--text2);margin:2px 0 10px}
+.desp-etq{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg3);color:var(--text2);margin-bottom:6px}
+.btn-rastreo{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid var(--purple);color:var(--purple);background:transparent;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-rastreo:hover{background:var(--purple-light)}
 .ts-ov{position:fixed;inset:0;z-index:1000;background:transparent}
 .ts-pop{position:fixed;width:292px;max-width:calc(100vw - 24px);padding:8px;border-radius:18px;
   background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
@@ -1272,6 +1280,10 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="met"><div class="ml">En camino</div><div class="mv pur" id="desp-k-camino">0</div></div>
     <div class="met"><div class="ml">Despachados hoy</div><div class="mv grn" id="desp-k-hoy">0</div></div>
   </div>
+  <div class="desp-buscar">
+    <i class="ti ti-search"></i>
+    <input id="desp-q" type="search" placeholder="Buscar por número de guía, clienta, teléfono o factura" oninput="renderDespachos()" autocomplete="off">
+  </div>
   <div class="desp-tabs">
     <button class="desp-tab" id="desp-tab-bodega" onclick="setDespTab('bodega')"><i class="ti ti-building-warehouse"></i> En bodega <span class="desp-n">0</span></button>
     <button class="desp-tab" id="desp-tab-listo" onclick="setDespTab('listo')"><i class="ti ti-package"></i> Listos para recoger <span class="desp-n">0</span></button>
@@ -1857,6 +1869,28 @@ function renderDespachos(){
   });
   const pend=document.getElementById('desp-pend-wrap'); if(pend) pend.style.display = despTab==='bodega' ? '' : 'none';
 
+  // Búsqueda en todas las etapas: guía, clienta, teléfono o número de factura
+  const q=lvSinAcento((document.getElementById('desp-q')||{}).value||'').trim();
+  if(q){
+    const tabs=document.querySelector('#page-despachos .desp-tabs'); if(tabs) tabs.style.opacity='.45';
+    if(pend) pend.style.display='none';
+    const qd=q.replace(/\D/g,'');
+    const res=[];
+    Object.keys(ETAPAS).forEach(e=>{
+      const prev=despIncluirPend; if(e==='bodega') despIncluirPend=true;
+      gruposDesp(e).forEach(a=>{
+        const cli=clientes.find(c=>String(c.id)===String(a[0].clienteId));
+        const txt=lvSinAcento([a[0].clienteNombre, cli&&cli.telefono, ...a.map(f=>f.num), ...a.map(f=>f.guia)].filter(Boolean).join(' '));
+        const dig=[cli&&cli.telefono, ...a.map(f=>f.guia), ...a.map(f=>f.num)].filter(Boolean).join(' ').replace(/[^\d ]/g,'');
+        if(txt.includes(q) || (qd.length>=3 && dig.includes(qd))) res.push([e,a]);
+      });
+      despIncluirPend=prev;
+    });
+    el.innerHTML='<div class="desp-res-t">'+(res.length?res.length+' resultado'+(res.length!==1?'s':''):'No encontramos pedidos con "'+lvEsc(q)+'".')+'</div>'
+      +res.map(([e,a])=>'<div><span class="desp-etq"><i class="ti '+ETAPAS[e].icon+'"></i> '+ETAPAS[e].txt+'</span>'+cardDesp(a,e)+'</div>').join('');
+    return;
+  }
+  { const tabs=document.querySelector('#page-despachos .desp-tabs'); if(tabs) tabs.style.opacity=''; }
   const grupos=gruposDesp(despTab);
   if(!grupos.length){
     const vacio={
@@ -1872,6 +1906,21 @@ function renderDespachos(){
   el.innerHTML=grupos.map(a=>cardDesp(a, despTab)).join('');
 }
 
+// Rastreo: página de cada transportadora (o búsqueda si no la conocemos)
+const RASTREO={
+  interrapidisimo:'https://interrapidisimo.com/sigue-tu-envio/',
+  servientrega:'https://www.servientrega.com/wps/portal/Colombia/transacciones-personas/rastreo-envios'
+};
+function rastreoURL(f){
+  const t=lvSinAcento(f.transportadora||'').replace(/[^a-z0-9]/g,'');
+  for(const k in RASTREO) if(t.includes(k)) return RASTREO[k];
+  return 'https://www.google.com/search?q='+encodeURIComponent('rastreo '+(f.transportadora||'')+' guía '+(f.guia||''));
+}
+function rastrearGuia(id){
+  const f=facturas.find(x=>String(x.id)===String(id)); if(!f||!f.guia) return;
+  try{ navigator.clipboard.writeText(String(f.guia)); }catch(e){}
+  window.open(rastreoURL(f),'_blank','noopener');
+}
 function cardDesp(arr, etapa){
   const f0=arr[0];
   const cli=clientes.find(c=>String(c.id)===String(f0.clienteId));
@@ -1890,7 +1939,7 @@ function cardDesp(arr, etapa){
   let info='';
   if(etapa!=='bodega'){
     info='<div class="desp-envio"><i class="ti '+(f0.tipoEnvio==='local'?'ti-motorbike':'ti-truck')+'"></i> '+lvEsc(envioTxt(f0))
-      +(f0.guia?' · Guía <b>'+lvEsc(f0.guia)+'</b>':'')
+      +(f0.guia?' · Guía <b>'+lvEsc(f0.guia)+'</b>'+(f0.tipoEnvio!=='local'?'<button class="btn-rastreo" data-k="'+lvEsc(String(f0.id))+'" onclick="rastrearGuia(this.dataset.k)" title="Copia la guía y abre la página de rastreo"><i class="ti ti-map-search"></i> Rastrear</button>':''):'')
       +(f0.fechaListo?' · Empacado '+lvEsc(f0.fechaListo):'')
       +(f0.fechaDespacho?' · Salió '+lvEsc(f0.fechaDespacho):'')
       +(f0.fechaEntrega?' · Entregado '+lvEsc(f0.fechaEntrega):'')
@@ -2025,7 +2074,7 @@ function enviarWAEtapa(ids, etapa){
   if(etapa==='listo'){
     msg='Hola '+f.clienteNombre+'! 📦\n\nTu pedido ('+nums+', '+n+' prenda'+(n!==1?'s':'')+') ya está empacado y listo.\nSale con: '+envioTxt(f)+(f.despachoDir?'\n📍 '+f.despachoDir:'')+'\n\nTe avisamos cuando salga.\n_'+nombreTienda()+'_';
   } else if(etapa==='despachado'){
-    msg='Hola '+f.clienteNombre+'! 🚚\n\nTu pedido ('+nums+') ya salió.\n'+(f.tipoEnvio==='local'?'🛵 ':'🚚 ')+envioTxt(f)+(f.guia?'\n🔖 Guía: *'+f.guia+'*':'')+(f.despachoDir?'\n📍 '+f.despachoDir:'')+'\n\n¡Gracias por tu compra! 💜\n_'+nombreTienda()+'_';
+    msg='Hola '+f.clienteNombre+'! 🚚\n\nTu pedido ('+nums+') ya salió.\n'+(f.tipoEnvio==='local'?'🛵 ':'🚚 ')+envioTxt(f)+(f.guia?'\n🔖 Guía: *'+f.guia+'*'+(f.tipoEnvio!=='local'?'\n🔎 Rastréalo aquí: '+rastreoURL(f):''):'')+(f.despachoDir?'\n📍 '+f.despachoDir:'')+'\n\n¡Gracias por tu compra! 💜\n_'+nombreTienda()+'_';
   } else {
     msg='Hola '+f.clienteNombre+'! Te escribimos sobre tu pedido ('+nums+').\n_'+nombreTienda()+'_';
   }
