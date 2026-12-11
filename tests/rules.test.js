@@ -74,6 +74,19 @@ async function caso(nombre, fn) {
   await caso('el dueño agrega usuarios a su tienda', () => assertSucceeds(db('dueno').doc('usuarios/nuevo').set({ tienda: 'demo', rol: 'vendedor', activo: true })));
   await caso('el dueño no agrega usuarios a otra tienda', () => assertFails(db('dueno').doc('usuarios/nuevo2').set({ tienda: 'otra', rol: 'vendedor', activo: true })));
 
+  // Varias tiendas por cuenta
+  await env.withSecurityRulesDisabled(async c => {
+    await c.firestore().doc('usuarios/multi').set({ nombre: 'Multi', rol: 'dueno', tienda: 'demo', activo: true,
+      tiendas: { demo: { rol: 'dueno', nombre: 'Demo' }, otra: { rol: 'admin', nombre: 'Otra' } } });
+  });
+  await caso('una cuenta con dos tiendas se pasa a la otra con su rol de allá', () => assertSucceeds(db('multi').doc('usuarios/multi').update({ tienda: 'otra', rol: 'admin' })));
+  await caso('al pasarse, no puede subirse de rol', () => assertFails(db('multi').doc('usuarios/multi').update({ tienda: 'demo', rol: 'dueno', activo: true, nombre: 'x' })));
+  await caso('no puede pasarse a una tienda que no tiene', () => assertFails(db('vende').doc('usuarios/vende').update({ tienda: 'otra', rol: 'vendedor' })));
+  await caso('no puede agregarse tiendas por su cuenta', () => assertFails(db('multi').doc('usuarios/multi').update({ tiendas: { demo: { rol: 'dueno' }, otra: { rol: 'dueno' }, x: { rol: 'dueno' } } })));
+  await caso('un dueño no le da a su vendedor acceso a otra tienda', () => assertFails(db('dueno').doc('usuarios/vende').update({ tiendas: { demo: { rol: 'vendedor' }, otra: { rol: 'dueno' } } })));
+  await caso('un dueño no crea usuarios con acceso a otras tiendas', () => assertFails(db('dueno').doc('usuarios/nuevo3').set({ tienda: 'demo', rol: 'vendedor', activo: true, tiendas: { otra: { rol: 'dueno' } } })));
+  await caso('el administrador de LIVEpos le agrega una tienda a una cuenta', () => assertSucceeds(db(SUPER).doc('usuarios/vende').update({ tiendas: { demo: { rol: 'vendedor' }, otra: { rol: 'vendedor' } } })));
+
   await env.cleanup();
   console.log('\n' + pasan + ' correctas · ' + fallan + ' fallidas');
   process.exit(fallan ? 1 : 0);

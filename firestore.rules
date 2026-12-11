@@ -22,20 +22,31 @@ service cloud.firestore {
         .hasAny(['total', 'saldo', 'estado', 'abonos', 'items', 'clienteId', 'modalidad']);
     }
 
-    // Perfiles: cada quien lee el suyo; el dueño administra los de su tienda
+    // Perfiles: cada quien lee el suyo; el dueño administra los de su tienda.
+    // 'tiendas' ({codigo: {rol, nombre}}) = tiendas a las que tiene acceso la cuenta; solo lo cambia el administrador de LIVEpos.
     match /usuarios/{uid} {
+      function sinTiendas() { return !('tiendas' in request.resource.data); }
+      function cambiaTiendas() { return request.resource.data.diff(resource.data).affectedKeys().hasAny(['tiendas']); }
+      // Pasarse a otra de sus tiendas, con el rol que tiene allá
+      function cambioDeTienda() {
+        return request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tienda', 'rol'])
+          && resource.data.get('tiendas', {}).get(request.resource.data.tienda, {}).get('rol', '') == request.resource.data.rol;
+      }
       allow get: if logueado() && (request.auth.uid == uid || rolEn(resource.data.tienda, ['dueno']) || superadmin());
       allow list: if logueado() && (rolEn(resource.data.tienda, ['dueno']) || superadmin());
       allow create: if logueado() && request.resource.data.keys().hasAll(['tienda', 'rol']) && (
-        rolEn(request.resource.data.tienda, ['dueno']) || superadmin() ||
+        superadmin() ||
+        (rolEn(request.resource.data.tienda, ['dueno']) && sinTiendas()) ||
         // Recuperación: el dueño registrado en la tienda puede volver a crear su propio perfil
         (request.auth.uid == uid
           && request.resource.data.rol == 'dueno'
           && request.resource.data.activo == true
+          && sinTiendas()
           && get(/databases/$(database)/documents/tiendas/$(request.resource.data.tienda)).data.owner == request.auth.uid)
       );
-      allow update: if (rolEn(resource.data.tienda, ['dueno'])
-        && request.resource.data.tienda == resource.data.tienda) || superadmin();
+      allow update: if superadmin() || cambioDeTienda() || (rolEn(resource.data.tienda, ['dueno'])
+        && request.resource.data.tienda == resource.data.tienda && !cambiaTiendas());
       allow delete: if rolEn(resource.data.tienda, ['dueno']);
     }
 

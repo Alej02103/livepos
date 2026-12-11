@@ -616,6 +616,12 @@ body.dark .sidebar{--sb-bg:#120E1D;--sb-bg2:#1A1429;--sb-txt:#CFC9E0;--sb-mut:#7
 .sb-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
 .sb-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--sb-mut);font-size:10.5px;cursor:pointer;font-family:inherit;margin:0}
 .sb-tool i{font-size:16px}
+.sb-cambiar{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:12px;font-family:inherit;cursor:pointer;text-align:left}
+.sb-cambiar i{font-size:16px}
+body.nav-min .sb-cambiar span{display:none}
+.ti-op{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:8px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);cursor:pointer;font-family:inherit;font-size:14px;text-align:left;color:var(--text)}
+.ti-op:hover{border-color:var(--purple)}
+.ti-op.on{border-color:var(--purple);background:var(--bg3)}
 .sb-tool:hover{background:rgba(255,255,255,.1);color:#fff}
 .sb-tool-del:hover{background:rgba(254,44,85,.18);color:#FF8FA5;border-color:rgba(254,44,85,.35)}
 .sidebar .nube-estado{color:var(--sb-mut)}
@@ -816,6 +822,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <button class="sb-tool sb-tool-del" id="btn-reset" onclick="abrirReset()" data-roles="dueno" style="display:none" title="Borrar todo y empezar de cero"><i class="ti ti-refresh-alert"></i><span>Reiniciar</span></button>
     </div>
     <div id="nube-estado" class="nube-estado"></div>
+    <button id="btn-tiendas" class="sb-cambiar" onclick="abrirTiendas()" style="display:none" title="Tienes acceso a varias tiendas"><i class="ti ti-switch-horizontal"></i><span id="btn-tiendas-txt">Cambiar de tienda</span></button>
     <div id="sidebar-user-block" class="sb-user" style="display:none">
       <div id="sidebar-avatar" class="sb-av"></div>
       <div class="sb-user-t"><div id="sidebar-username"></div><div id="sidebar-role"></div></div>
@@ -1614,6 +1621,15 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <input type="file" id="comp-file-tardio" accept="image/*" onchange="comprobanteTardio(this)" style="display:none">
 
 <!-- MODAL RESET SISTEMA -->
+<div id="modal-tiendas" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:310;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)cerrarTiendas()">
+  <div style="background:var(--bg2);border-radius:16px;padding:24px;width:400px;max-width:92vw;box-shadow:0 8px 40px rgba(0,0,0,0.2)">
+    <div style="font-size:17px;font-weight:700;margin-bottom:4px">¿A qué tienda quieres entrar?</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Tu cuenta tiene acceso a estas tiendas. Puedes cambiar cuando quieras.</div>
+    <div id="tiendas-lista"></div>
+    <div id="tiendas-msg" style="font-size:12.5px;color:var(--red);min-height:16px"></div>
+    <button class="btn bs" onclick="cerrarTiendas()" style="width:100%;justify-content:center;margin-top:6px">Cancelar</button>
+  </div>
+</div>
 <div id="modal-reset" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center">
   <div style="background:var(--bg2);border-radius:16px;padding:28px;width:420px;max-width:92vw;box-shadow:0 8px 40px rgba(0,0,0,0.2)">
     <div style="text-align:center;margin-bottom:20px">
@@ -3416,6 +3432,27 @@ async function ptCrear(){
     const base=codigo; let n=1;
     while((await Nube.db.collection('tiendas').doc(codigo).get()).exists){ n++; codigo=(base.slice(0,27)+n); }
     // Usuario de la dueña, con una conexión aparte para no cerrar tu sesión
+    // ¿El correo ya tiene cuenta? Se le agrega esta tienda en vez de crear otra cuenta
+    const yaQs=await Nube.db.collection('usuarios').where('email','==',email).get();
+    if(!yaQs.empty){
+      const ud=yaQs.docs[0], up=ud.data();
+      if(!confirm(email+' ya tiene cuenta en LIVEpos (tienda: '+(up.tienda||'—')+').\n\n¿Le agrego "'+nombre+'" como dueño? Podrá pasar de una tienda a otra con el botón "Cambiar de tienda".')){ ptMsg('No se creó la tienda.'); return; }
+      const ahora=Date.now(), yo=(usuarioActual&&usuarioActual.nombre)||'';
+      const t={nombre, owner:ud.id, ownerNombre:dueno, ownerEmail:email, tel, modoInicial:modo, activa:true, creada:ahora, creadaPor:yo};
+      const ref=Nube.db.collection('tiendas').doc(codigo);
+      await ref.set(t);
+      await ref.collection('config').doc('marca').set({json:nubeStable({nombre, logo:'', cuentas:''}), actualizado:ahora, por:yo});
+      await ref.collection('config').doc('ajustes').set({json:nubeStable({modoInv:modo, alertaMin:5, inicioBultos:modo==='bultos'?ahora:0}), actualizado:ahora, por:yo});
+      const m=mapaTiendas(up); const actual=ptTiendas.find(x=>x.id===up.tienda); if(actual && m[up.tienda]) m[up.tienda].nombre=actual.nombre||up.tienda;
+      m[codigo]={rol:'dueno', nombre};
+      await Nube.db.collection('usuarios').doc(ud.id).update({tiendas:m});
+      if(ud.id===usuarioActual.uid){ usuarioActual.tiendas=m; pintarBotonTiendas(); }
+      ptTiendas.push(Object.assign({id:codigo},t));
+      ['pt-nombre','pt-codigo','pt-dueno','pt-email','pt-tel'].forEach(i=>{ const el=document.getElementById(i); el.value=''; delete el.dataset.manual; });
+      ptMsg('Listo: '+nombre+' quedó creada y se agregó a la cuenta de '+email+'. Entra con su misma clave y usa "Cambiar de tienda".', true);
+      renderPlataforma(true);
+      return;
+    }
     const clave=ptClaveTemporal();
     const sec=firebase.apps.find(a=>a.name==='crear-usuarios') || firebase.initializeApp(firebaseConfig,'crear-usuarios');
     const secAuth=sec.auth();
@@ -3427,7 +3464,7 @@ async function ptCrear(){
     const t={nombre, owner:uid, ownerNombre:dueno, ownerEmail:email, tel, modoInicial:modo, activa:true, creada:ahora, creadaPor:yo};
     const ref=Nube.db.collection('tiendas').doc(codigo);
     await ref.set(t);
-    await Nube.db.collection('usuarios').doc(uid).set({nombre:dueno, email, rol:'dueno', tienda:codigo, activo:true, creado:ahora, creadoPor:usuarioActual.uid});
+    await Nube.db.collection('usuarios').doc(uid).set({nombre:dueno, email, rol:'dueno', tienda:codigo, tiendas:{[codigo]:{rol:'dueno', nombre}}, activo:true, creado:ahora, creadoPor:usuarioActual.uid});
     await ref.collection('config').doc('marca').set({json:nubeStable({nombre, logo:'', cuentas:''}), actualizado:ahora, por:yo});
     await ref.collection('config').doc('ajustes').set({json:nubeStable({modoInv:modo, alertaMin:5, inicioBultos:modo==='bultos'?ahora:0}), actualizado:ahora, por:yo});
     let correo=true; try{ await Nube.auth.sendPasswordResetEmail(email); }catch(e){ correo=false; }
@@ -3451,6 +3488,20 @@ function ptTelWa(t){ let d=String(t||'').replace(/\D/g,''); if(d.length===10) d=
 async function ptCopiar(txt, btn){
   try{ await navigator.clipboard.writeText(txt); }catch(e){ lvCopiarTextoViejo(txt); }
   if(btn){ const h=btn.innerHTML; btn.innerHTML='<i class="ti ti-check"></i> Copiado'; setTimeout(()=>btn.innerHTML=h,1500); }
+}
+// El administrador de LIVEpos entra a una tienda: queda en su lista de tiendas y puede volver con "Cambiar de tienda"
+async function ptEntrar(id){
+  const t=ptTiendas.find(x=>x.id===id); if(!t || !usuarioActual) return;
+  if(!confirm('¿Entrar a "'+(t.nombre||id)+'" con tu cuenta, como dueño?\n\nVas a ver sus datos. Para volver, usa "Cambiar de tienda".')) return;
+  try{
+    const m=Object.assign({}, usuarioActual.tiendas||{});
+    const actual=ptTiendas.find(x=>x.id===usuarioActual.tienda); if(actual && m[usuarioActual.tienda]) m[usuarioActual.tienda].nombre=actual.nombre||usuarioActual.tienda;
+    m[id]={rol:'dueno', nombre:t.nombre||id};
+    await Nube.db.collection('usuarios').doc(usuarioActual.uid).update({tiendas:m, tienda:id, rol:'dueno'});
+  }catch(e){ alert('No se pudo entrar a la tienda ('+((e&&e.code)||'error')+').'); return; }
+  const user=Nube.auth.currentUser;
+  nubeDesconectar(); usuarioActual=null;
+  nubeEntrar(user);
 }
 async function ptActivar(id, activa){
   const t=ptTiendas.find(x=>x.id===id); if(!t) return;
@@ -3486,6 +3537,7 @@ async function renderPlataforma(sinRecargar){
       +'<div class="acc">'
       +(t.ownerEmail?'<button class="ab" data-id="'+lvEsc(t.id)+'" onclick="ptReenviar(this.dataset.id,this)" title="Le llega un correo para crear una clave nueva"><i class="ti ti-mail"></i> Clave</button>':'')
       +(t.ownerEmail?'<button class="ab" data-id="'+lvEsc(t.id)+'" onclick="ptCopiar(ptTextoAcceso(ptTiendas.find(x=>x.id===this.dataset.id)),this)" title="Copiar mensaje con el link y su correo"><i class="ti ti-copy"></i> Acceso</button>':'')
+      +(mia?'':'<button class="ab" data-id="'+lvEsc(t.id)+'" onclick="ptEntrar(this.dataset.id)" title="Entrar a esta tienda con tu cuenta (como dueño)"><i class="ti ti-login"></i> Entrar</button>')
       +(mia?'':'<button class="ab'+(act?' ab-del':' ab-ok')+'" data-id="'+lvEsc(t.id)+'" onclick="ptActivar(this.dataset.id,'+(!act)+')">'+(act?'<i class="ti ti-player-pause"></i> Suspender':'<i class="ti ti-player-play"></i> Activar')+'</button>')
       +'</div></div>';
   }).join('') : '<div class="fin-vacio">Aún no hay tiendas.</div>';
@@ -4979,6 +5031,50 @@ function nubeEscuchar(){
     tareas.forEach(t=>Nube.unsubs.push(t()));
   });
 }
+// Tiendas a las que tiene acceso la cuenta: {codigo: {rol, nombre}}. Las cuentas viejas tienen solo una.
+function mapaTiendas(p){
+  const m={};
+  if(p && p.tiendas && typeof p.tiendas==='object') Object.keys(p.tiendas).forEach(k=>{ const v=p.tiendas[k]; if(v&&ROLES[v.rol]) m[k]={rol:v.rol, nombre:v.nombre||k}; });
+  if(p && p.tienda && !m[p.tienda]) m[p.tienda]={rol:ROLES[p.rol]?p.rol:'vendedor', nombre:p.tienda};
+  return m;
+}
+function pintarBotonTiendas(){
+  const b=document.getElementById('btn-tiendas'); if(!b) return;
+  const yo=usuarioActual&&usuarioActual.tiendas&&usuarioActual.tiendas[usuarioActual.tienda];
+  if(yo && MARCA && MARCA.nombre) yo.nombre=MARCA.nombre;
+  const n=usuarioActual?Object.keys(usuarioActual.tiendas||{}).length:0;
+  b.style.display=n>1?'flex':'none';
+}
+function abrirTiendas(){
+  if(!usuarioActual) return;
+  const m=usuarioActual.tiendas||{};
+  document.getElementById('tiendas-msg').textContent='';
+  document.getElementById('tiendas-lista').innerHTML=Object.keys(m).sort((a,b)=>String(m[a].nombre).localeCompare(String(m[b].nombre))).map(k=>{
+    const on=k===usuarioActual.tienda;
+    return '<button class="ti-op'+(on?' on':'')+'" data-t="'+lvEsc(k)+'" onclick="cambiarTienda(this.dataset.t)">'
+      +'<i class="ti ti-building-store" style="font-size:20px;color:var(--purple)"></i>'
+      +'<div style="flex:1;min-width:0"><div style="font-weight:700">'+lvEsc(m[k].nombre||k)+'</div>'
+      +'<div style="font-size:12px;color:var(--text3)">'+lvEsc((ROLES[m[k].rol]||{}).nombre||m[k].rol)+(on?' · estás aquí':'')+'</div></div>'
+      +(on?'<i class="ti ti-check" style="color:var(--purple)"></i>':'<i class="ti ti-chevron-right" style="color:var(--text3)"></i>')+'</button>';
+  }).join('');
+  document.getElementById('modal-tiendas').classList.remove('hidden');
+}
+function cerrarTiendas(){ document.getElementById('modal-tiendas').classList.add('hidden'); }
+async function cambiarTienda(t){
+  if(!usuarioActual || t===usuarioActual.tienda){ cerrarTiendas(); return; }
+  const e=(usuarioActual.tiendas||{})[t]; if(!e) return;
+  if(Nube.pendientes>0){ document.getElementById('tiendas-msg').textContent='Espera un momento: se están guardando cambios en la nube.'; return; }
+  try{
+    await Nube.db.collection('usuarios').doc(usuarioActual.uid).update({tienda:t, rol:e.rol});
+  }catch(err){
+    document.getElementById('tiendas-msg').textContent='No se pudo cambiar de tienda ('+((err&&err.code)||'error')+'). Revisa que las reglas nuevas estén publicadas.';
+    return;
+  }
+  cerrarTiendas();
+  const user=Nube.auth.currentUser;
+  nubeDesconectar(); usuarioActual=null;
+  nubeEntrar(user);
+}
 function nubeDesconectar(){
   Nube.unsubs.forEach(u=>{ try{u();}catch(e){} });
   Nube.unsubs=[]; Nube.activo=false; Nube.t=null; Nube.ref=null; esSuperAdmin=false; ptTiendas=[];
@@ -5049,7 +5145,7 @@ async function nubeEntrar(user){
       if(td.exists && td.data().activa===false){ loginEstado('aviso','La tienda está suspendida por el momento. Comunícate con LIVEpos para reactivarla.'); return; }
     }catch(e){}
     const rol=ROLES[p.rol]?p.rol:'vendedor';
-    usuarioActual={nombre:p.nombre||user.email, rol, pages:ROLES[rol].pages.slice(), username:user.email, uid:user.uid, tienda:p.tienda||TIENDA_ID};
+    usuarioActual={nombre:p.nombre||user.email, rol, pages:ROLES[rol].pages.slice(), username:user.email, uid:user.uid, tienda:p.tienda||TIENDA_ID, tiendas:mapaTiendas(p)};
     Nube.t=usuarioActual.tienda;
     Nube.ref=Nube.db.collection('tiendas').doc(Nube.t);
     loginEstado('cargando','Cargando los datos de la tienda…');
@@ -5100,6 +5196,7 @@ function aplicarUsuarioUI(){
   if(bExp) bExp.style.display=u.rol==='dueno'?'flex':'none';
   if(bImp) bImp.style.display=u.rol==='dueno'?'flex':'none';
   aplicarModoUI();
+  pintarBotonTiendas();
   goInner(u.pages[0]||'nueva');
   ptDetectar();
 }
