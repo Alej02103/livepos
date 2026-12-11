@@ -125,6 +125,63 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
 .wa-flotante svg{width:26px;height:26px}
 @media (max-width:560px){.wa-flotante{padding:14px}.wa-flotante span{display:none}}
 
+/* Ya lo usa */
+.ya-lo-usa{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid var(--borde);color:var(--gris);font-size:14px}
+.marca-ov{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--tinta);display:flex;align-items:baseline;gap:6px}
+.marca-ov small{font-family:var(--texto);font-size:12.5px;font-weight:600;color:#1E7A3C}
+.cliente-tag{display:inline-block;font-size:13px;font-weight:700;color:#1E7A3C;background:#E3F4E8;padding:4px 12px;border-radius:999px;margin-bottom:6px}
+
+/* Cobranza y ganancia */
+.valor-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:64px;align-items:center}
+.valor-grid.invertido{grid-template-columns:1.05fr 1fr}
+.puntos{list-style:none;margin-top:28px;display:flex;flex-direction:column;gap:16px}
+.puntos li{position:relative;padding-left:30px;color:var(--gris)}
+.puntos li b{color:var(--tinta)}
+.puntos li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:5px;background:var(--live);transform:rotate(45deg) scale(.75)}
+.ganancia .puntos li::before{background:#10B981}
+.ganancia{background:var(--papel)}
+.maqueta{position:relative}
+.mq-card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 30px 60px -34px rgba(31,24,52,.5),0 0 0 1px var(--borde)}
+.mq-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.mq-k div{background:var(--papel);border-radius:12px;padding:10px 12px}
+.mq-k small{display:block;font-size:12px;color:var(--gris)}
+.mq-k b{font-family:var(--display);font-size:clamp(16px,1.6vw,20px)}
+.rojo{color:#D61F45}.verde{color:#0E9F6E}
+.mq-fila{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--borde);font-size:14px}
+.mq-fila div{flex:1;min-width:0}
+.mq-fila b{display:block}
+.mq-fila small{color:var(--gris);font-size:12.5px}
+.mq-fila em{font-style:normal;font-weight:700}
+.mq-av{width:34px;height:34px;border-radius:11px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mq-dias{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--papel);color:var(--gris)}
+.mq-dias.alto{background:#FFE4EA;color:#C2143A}
+.mq-wa{position:absolute;right:-28px;bottom:-56px;width:min(300px,80%);background:#DCF8C6;border-radius:14px 14px 4px 14px;padding:12px 14px 22px;font-size:13px;line-height:1.5;
+  box-shadow:0 22px 44px -20px rgba(31,24,52,.5);animation:flota 6s ease-in-out infinite}
+.mq-hora{position:absolute;right:10px;bottom:5px;font-size:11px;color:#4A8F5A}
+.mq-fin-t{font-family:var(--display);font-weight:700;font-size:18px;margin-bottom:12px;display:flex;align-items:baseline;gap:8px}
+.mq-fin-t small{font-family:var(--texto);font-size:12px;font-weight:600;color:var(--gris);background:var(--papel);padding:2px 8px;border-radius:999px}
+.torta-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-top:6px}
+@property --giro{syntax:'<angle>';inherits:false;initial-value:360deg}
+.torta{--giro:360deg;width:190px;height:190px;border-radius:50%;position:relative;flex-shrink:0;
+  background:conic-gradient(#10B981 0 226.8deg,#6B3FA0 226.8deg 298.8deg,#FE2C55 298.8deg 320.4deg,#F59E0B 320.4deg 338.4deg,#0EA5E9 338.4deg 360deg);
+  -webkit-mask:conic-gradient(#000 var(--giro),transparent 0);mask:conic-gradient(#000 var(--giro),transparent 0)}
+.revela .torta{--giro:0deg}
+.revela.visible .torta{--giro:360deg;transition:--giro 1.6s cubic-bezier(.3,.7,.2,1) .3s}
+.torta::after{content:"";position:absolute;inset:34px;border-radius:50%;background:#fff}
+.torta-c{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.torta-c small{font-size:12px;color:var(--gris)}
+.torta-c b{font-family:var(--display);font-size:34px;color:#0E9F6E}
+.torta-ley{list-style:none;flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.torta-ley li{display:flex;align-items:center;gap:9px}
+.torta-ley i{width:11px;height:11px;border-radius:4px;flex-shrink:0}
+.torta-ley b{margin-left:auto}
+@media (max-width:900px){
+  .valor-grid,.valor-grid.invertido{grid-template-columns:1fr;gap:40px}
+  .invertido .maqueta{order:2}
+  .mq-wa{position:relative;right:auto;bottom:auto;margin:-24px 0 0 auto;width:85%}
+}
+@media (prefers-reduced-motion:reduce){.revela .torta{--giro:360deg}.mq-wa{animation:none}}
+
 /* Barra superior */
 .barra{position:sticky;top:0;z-index:20;background:rgba(247,244,251,.88);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
 .barra.con-borde{border-bottom-color:var(--borde)}
@@ -339,6 +396,7 @@ footer .logo{font-size:20px;color:#fff}
           <a class="boton boton-sec" href="#excel">Ver la diferencia</a>
         </div>
         <ul class="garantias"><li>Demo gratis, sin compromiso</li><li>Sin instalar nada</li><li>Computador y celular</li></ul>
+        <div class="ya-lo-usa"><span>Ya factura sus lives con LIVEpos</span><b class="marca-ov">Otra Vida <small>Moda Circular</small></b></div>
       </div>
 
       <div class="escena">
@@ -441,6 +499,64 @@ footer .logo{font-size:20px;color:#fff}
     </div>
   </section>
 
+  <section class="bloque bloque-blanco valor" id="cobranza">
+    <div class="envoltura valor-grid">
+      <div class="valor-txt">
+        <h2 class="revela">Cobra todo lo que vendiste</h2>
+        <p class="intro revela">En un live se vende rápido, pero el dinero llega por partes: abonos, transferencias, la que paga en dos semanas. LIVEpos lleva la cuenta por ti.</p>
+        <ul class="puntos">
+          <li class="revela"><b>Cartera por clienta.</b> Cuánto debe cada una, en cuántas facturas y desde hace cuántos días.</li>
+          <li class="revela"><b>Pagos que se reparten solos.</b> Si Ana paga $100.000, se abona a sus facturas de la más vieja a la más nueva.</li>
+          <li class="revela"><b>Comprobante de cada transferencia.</b> La captura queda guardada con el pago, para que nada se discuta.</li>
+          <li class="revela"><b>Recordatorio en un toque.</b> El mensaje de cobro sale con el saldo, lo que ya abonó y tus cuentas.</li>
+        </ul>
+      </div>
+      <div class="maqueta revela" aria-hidden="true">
+        <div class="mq-card">
+          <div class="mq-k"><div><small>Por cobrar</small><b class="rojo">$1.240.000</b></div><div><small>Más de 15 días</small><b class="rojo">$380.000</b></div><div><small>Cobrado hoy</small><b class="verde">$410.000</b></div></div>
+          <div class="mq-fila"><span class="mq-av" style="background:#DB2777">A</span><div><b>Ana Martínez</b><small>3 facturas · abonó $20.000</small></div><em>$180.000</em><span class="mq-dias alto">18 días</span></div>
+          <div class="mq-fila"><span class="mq-av" style="background:#0891B2">L</span><div><b>Luisa Vélez</b><small>1 factura</small></div><em>$40.000</em><span class="mq-dias">4 días</span></div>
+          <div class="mq-fila"><span class="mq-av" style="background:#D97706">P</span><div><b>Paola Ríos</b><small>2 facturas · comprobante ✓</small></div><em>$95.000</em><span class="mq-dias">2 días</span></div>
+        </div>
+        <div class="mq-wa">
+          <b>Tu tienda</b><br>¡Hola, Ana! 💜 Te compartimos tu saldo pendiente:<br>🧾 Compra del 3/10: $100.000 (ya abonaste $20.000)<br>🧾 Compra del 10/10: $80.000<br><b>Total: $180.000</b><br>💳 Nequi 300 000 0000
+          <span class="mq-hora">10:42 ✓✓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque ganancia" id="finanzas">
+    <div class="envoltura valor-grid invertido">
+      <div class="maqueta revela" aria-hidden="true">
+        <div class="mq-card mq-fin">
+          <div class="mq-fin-t">Cierre de noviembre <small>ejemplo</small></div>
+          <div class="mq-k"><div><small>Vendido</small><b>$8.450.000</b></div><div><small>Gastos</small><b class="rojo">$3.120.000</b></div><div><small>Te quedó</small><b class="verde">$5.330.000</b></div></div>
+          <div class="torta-wrap">
+            <div class="torta" id="torta"><div class="torta-c"><small>Te quedó</small><b>63%</b></div></div>
+            <ul class="torta-ley">
+              <li><i style="background:#10B981"></i>Te quedó<b>63%</b></li>
+              <li><i style="background:#6B3FA0"></i>Mercancía<b>20%</b></li>
+              <li><i style="background:#FE2C55"></i>Envíos<b>6%</b></li>
+              <li><i style="background:#F59E0B"></i>Comisiones<b>5%</b></li>
+              <li><i style="background:#0EA5E9"></i>Otros gastos<b>6%</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="valor-txt">
+        <h2 class="revela">No solo cuánto vendiste: cuánto ganaste</h2>
+        <p class="intro revela">Vender $8 millones no sirve de mucho si no sabes cuánto se fue en mercancía, envíos y comisiones. LIVEpos te lo muestra sin que hagas cuentas.</p>
+        <ul class="puntos">
+          <li class="revela"><b>Gastos con fecha y categoría.</b> Mercancía, envíos, empaques, publicidad. Tú decides las categorías.</li>
+          <li class="revela"><b>La torta de fin de mes.</b> A dónde se fue cada peso de lo vendido y cuánto te quedó de verdad.</li>
+          <li class="revela"><b>Resumen de cada live.</b> Cuánto vendió, cuánto ya se cobró y cuánto falta.</li>
+          <li class="revela"><b>Comisiones calculadas solas.</b> El porcentaje de cada vendedora, listo para pagar.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="bloque bloque-noche" id="como">
     <div class="envoltura">
       <h2 class="revela">Un live completo, de principio a fin</h2>
@@ -468,9 +584,10 @@ footer .logo{font-size:20px;color:#fff}
 
   <section class="bloque bloque-blanco">
     <div class="envoltura origen">
-      <blockquote class="revela">Nació en una tienda de moda circular que factura sus lives todas las semanas.</blockquote>
+      <blockquote class="revela">Nació en Otra Vida, una tienda de moda circular que factura sus lives todas las semanas.</blockquote>
       <div>
-        <p>LIVEpos no salió de una oficina. Se construyó cierre a cierre con una tienda real que vende por TikTok Live y hace su bazar por estados de WhatsApp, y que antes llevaba todo en Excel.</p>
+        <span class="cliente-tag revela">Cliente fundadora</span>
+        <p><b>Otra Vida, Moda Circular</b> vende por TikTok Live y hace su bazar por estados de WhatsApp. Antes llevaba todo en Excel. LIVEpos se construyó con ella, cierre a cierre, y hoy factura, cobra y despacha cada live desde aquí.</p>
         <p>Cada función existe porque hizo falta en un live: la 2ª opción, los obsequios, el bazar aparte, la cartera por clienta.</p>
       </div>
     </div>
