@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LIVEpos · Factura tus lives y bazares sin pelear con Excel</title>
+<title>LIVEpos · Factura tus lives sin el cuaderno ni el Excel</title>
 <meta name="description" content="LIVEpos es el sistema para tiendas de ropa que venden por TikTok Live y hacen bazares por estados de WhatsApp: anota los pedidos en vivo, factura a todas tus clientas al cerrar y controla quién te debe.">
-<meta property="og:title" content="LIVEpos · Del Excel del live a facturas listas">
+<meta property="og:title" content="LIVEpos · Del cuaderno del live a facturas listas">
 <meta property="og:description" content="Anota en vivo, factura en un clic y cobra por WhatsApp. Hecho para tiendas que venden por lives y bazares.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231F1834%22/%3E%3Ccircle cx=%2246%22 cy=%2218%22 r=%227%22 fill=%22%23FE2C55%22/%3E%3Ctext x=%2210%22 y=%2246%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2230%22 fill=%22%23fff%22%3EL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --noche:#1F1834; --noche2:#2B2247; --morado:#6B3FA0; --lila:#9B72CF; --lila-claro:#EDE7F6;
-  --papel:#F7F4FB; --live:#FE2C55; --excel:#217346; --tinta:#1F1834; --gris:#5E5873; --borde:#DCD3EC;
+  --papel:#F7F4FB; --live:#FE2C55; --excel:#1D3F8F; --mano:'Caveat','Segoe Print','Comic Sans MS',cursive; --tinta:#1F1834; --gris:#5E5873; --borde:#DCD3EC;
   --display:'Bricolage Grotesque', system-ui, sans-serif; --texto:'Figtree', system-ui, sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -208,11 +208,11 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
 @media (max-width:920px){.portada .envoltura{grid-template-columns:1fr;gap:40px}}
 
 /* Antes / después */
-.comparador{position:relative;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgba(31,24,52,.45),0 0 0 1px var(--borde);aspect-ratio:1/1.02;user-select:none;--corte:50%}
+.comparador{position:relative;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgba(31,24,52,.45),0 0 0 1px var(--borde);aspect-ratio:1/1.02;user-select:none;--corte:60%}
 .capa{position:absolute;inset:0;display:flex;flex-direction:column}
 .capa-despues{clip-path:inset(0 0 0 var(--corte))}
 .rotulo{position:absolute;bottom:46px;z-index:3;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;pointer-events:none}
-.rotulo-antes{left:14px;background:#E8F3EC;color:var(--excel)}
+.rotulo-antes{left:48px;background:#E7EEFB;color:var(--excel)}
 .rotulo-despues{right:14px;background:var(--lila-claro);color:var(--morado)}
 .control{position:absolute;inset:0;z-index:5;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .linea{position:absolute;top:0;bottom:0;left:var(--corte);width:3px;margin-left:-1.5px;background:var(--live);z-index:4;pointer-events:none}
@@ -221,23 +221,26 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
 .control:focus-visible + .linea .manija{outline:3px solid var(--noche);outline-offset:3px}
 .pista{text-align:center;font-size:14px;color:var(--gris);margin-top:12px}
 
-/* Hoja de Excel */
-.xl-barra{background:var(--excel);color:#fff;font-size:12.5px;font-weight:600;padding:9px 14px 9px 120px;display:flex;justify-content:space-between}
-.xl-formula{display:flex;border-bottom:1px solid #D5D5D5;font:12px/1 Calibri,'Segoe UI',sans-serif;color:#333}
-.xl-formula b{padding:7px 10px;border-right:1px solid #D5D5D5;font-weight:400;width:56px}
-.xl-formula span{padding:7px 10px;font-style:italic;color:#666}
-.xl{width:100%;border-collapse:collapse;font:12.5px/1.2 Calibri,'Segoe UI',sans-serif;color:#222;flex:1;table-layout:fixed}
-.xl th{background:#F3F3F3;color:#555;font-weight:400;border:1px solid #D5D5D5;padding:4px 0}
-.xl th:first-child{width:30px}
-.xl td{border:1px solid #E1E1E1;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xl td:first-child{background:#F3F3F3;color:#777;text-align:center;font-size:11px}
-.xl .amarillo{background:#FFF2A8}
-.xl .rojo{color:#C62828}
-.xl .tachado{text-decoration:line-through;color:#999}
-.xl .num{text-align:right}
-.xl-pie{border-top:1px solid #D5D5D5;background:#F3F3F3;font:11.5px Calibri,'Segoe UI',sans-serif;color:#555;padding:6px 10px;display:flex;gap:4px}
-.xl-pie span{background:#fff;border:1px solid #D5D5D5;padding:2px 10px}
-.xl-pie span.on{color:var(--excel);font-weight:700;border-bottom:2px solid var(--excel)}
+/* Cuaderno */
+.cuaderno{background:#FDFBF4;flex-direction:row}
+.cd-anillas{width:34px;flex-shrink:0;background:repeating-linear-gradient(180deg,transparent 0 16px,#B9B2C9 16px 20px,transparent 20px 34px);
+  border-right:1px dashed #D9D2C2;position:relative}
+.cd-anillas::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 17px 18px,#6B6280 0 3px,transparent 3.5px 34px);opacity:.0}
+.cd-hoja{flex:1;position:relative;padding:22px 18px 18px 46px;font-family:var(--mano);color:#1D3F8F;font-size:clamp(17px,1.7vw,22px);line-height:34px;
+  background:linear-gradient(90deg,transparent 30px,#F3A6B4 30px 32px,transparent 32px),repeating-linear-gradient(180deg,transparent 0 33px,#BFD3EE 33px 34px);
+  background-position:0 0,0 22px;overflow:hidden}
+.cd-titulo{font-weight:700;font-size:1.25em;display:flex;justify-content:space-between;align-items:baseline;color:#1F1834}
+.cd-titulo span{font-size:.7em;color:#8A8FA8;font-weight:500}
+.cd-l{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cd-l b{font-weight:700}
+.cd-l em{font-style:normal;color:#D61F45;font-weight:700;margin-left:4px}
+.cd-l s{text-decoration-thickness:2px;text-decoration-color:#D61F45;color:#6B7AA8}
+.cd-circulo{border:2px solid #D61F45;border-radius:50% 45% 55% 40%/60% 50% 45% 55%;padding:0 6px;margin-left:-6px}
+.cd-suma{color:#1F1834;transform:rotate(-1.2deg);transform-origin:left}
+.cd-suma s{text-decoration-color:#1D3F8F}
+.cd-nota{color:#D61F45;transform:rotate(-2deg)}
+.cd-mancha{position:absolute;right:26px;bottom:30px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,transparent 58%,rgba(150,105,60,.18) 60%,rgba(150,105,60,.08) 66%,transparent 70%);transform:rotate(18deg)}
 
 /* LIVEpos en la portada */
 .lp{background:var(--papel);height:100%;display:flex;flex-direction:column;font-size:13px}
@@ -289,7 +292,7 @@ section.bloque{padding:96px 0}
   .duelo-fila .tarea{padding-top:20px}
   .duelo .c-xl,.duelo .c-lp{border-left:none;background:none}
   .duelo .c-lp{padding-bottom:20px}
-  .duelo .c-xl::before{content:"Con Excel: ";font-weight:700;color:var(--excel)}
+  .duelo .c-xl::before{content:"En el cuaderno: ";font-weight:700;color:var(--excel)}
   .duelo .c-lp::before{content:"Con LIVEpos: ";font-weight:700;color:var(--morado)}
 }
 
@@ -371,7 +374,7 @@ footer .logo{font-size:20px;color:#fff}
   <div class="envoltura">
     <a class="logo" href="#inicio" aria-label="LIVEpos, inicio">LIVE<span>pos</span></a>
     <nav aria-label="Principal">
-      <a class="enlace" href="#excel">Excel vs LIVEpos</a>
+      <a class="enlace" href="#cuaderno">Cuaderno vs LIVEpos</a>
       <a class="enlace" href="#como">Cómo funciona</a>
       <a class="enlace" href="#precios">Precios</a>
       <a class="enlace js-app" href="#">Ingresar</a>
@@ -386,14 +389,14 @@ footer .logo{font-size:20px;color:#fff}
     <div class="envoltura">
       <div>
         <div class="en-vivo"><i aria-hidden="true"></i> Para tiendas que venden por TikTok Live y estados de WhatsApp</div>
-        <h1>Tu live vende rápido. Tu Excel no alcanza.</h1>
+        <h1>Tu live vende rápido. Tu cuaderno no alcanza.</h1>
         <p class="intro">Anota cada “la quiero” mientras transmites, factura a todas tus clientas al cerrar el live y cobra por WhatsApp. Pedidos, cobros, despachos e inventario en un solo sistema.</p>
         <div class="acciones">
           <a class="boton boton-wa js-wa" href="#" data-msg="Hola, quiero ver una demo de LIVEpos para mi tienda.">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
             Pedir demo por WhatsApp
           </a>
-          <a class="boton boton-sec" href="#excel">Ver la diferencia</a>
+          <a class="boton boton-sec" href="#cuaderno">Ver la diferencia</a>
         </div>
         <ul class="garantias"><li>Demo gratis, sin compromiso</li><li>Sin instalar nada</li><li>Computador y celular</li></ul>
         <div class="ya-lo-usa"><span>Ya factura sus lives con LIVEpos</span><b class="marca-ov">Otra Vida <small>Moda Circular</small></b></div>
@@ -404,28 +407,23 @@ footer .logo{font-size:20px;color:#fff}
         <div class="aviso aviso-pago" aria-hidden="true"><i>💸</i><div>Pago recibido<small>Ana Martínez · $50.000</small></div></div>
         <div class="aviso aviso-factura" aria-hidden="true"><i>🧾</i><div>6 facturas enviadas<small>en 1 minuto</small></div></div>
         <div class="comparador" id="comparador">
-          <!-- Antes: el Excel del live -->
-          <div class="capa capa-antes" aria-hidden="true">
-            <div class="xl-barra"><span>LIVE_10-10.xlsx</span><span>Excel</span></div>
-            <div class="xl-formula"><b>C9</b><span>=¿35 o 45?</span></div>
-            <table class="xl">
-              <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
-              <tbody>
-                <tr><td>1</td><td><b>cliente</b></td><td><b>prenda</b></td><td><b>precio</b></td><td><b>pagó?</b></td></tr>
-                <tr><td>2</td><td>ana m</td><td>blusa negra</td><td class="num">35</td><td></td></tr>
-                <tr><td>3</td><td>Luisa</td><td>jean mom</td><td class="num">40</td><td class="amarillo">nequi?</td></tr>
-                <tr><td>4</td><td>ANA MARTINEZ</td><td>chaqueta</td><td class="num">45</td><td></td></tr>
-                <tr><td>5</td><td>caro_23</td><td>blusa negra</td><td class="num rojo">35</td><td class="rojo">repetida!!</td></tr>
-                <tr><td>6</td><td>Diana R</td><td>vestido flores</td><td class="num"></td><td></td></tr>
-                <tr><td>7</td><td>luisa</td><td class="tachado">falda</td><td class="num tachado">25</td><td>no pagó</td></tr>
-                <tr><td>8</td><td>Ana M.</td><td>top</td><td class="num">20</td><td class="amarillo">abonó 20</td></tr>
-                <tr><td>9</td><td>Paola</td><td>buso</td><td class="num amarillo"></td><td></td></tr>
-                <tr><td>10</td><td>?? (la del bolso)</td><td>bolso</td><td class="num">30</td><td></td></tr>
-                <tr><td>11</td><td></td><td></td><td></td><td></td></tr>
-                <tr><td>12</td><td>TOTAL</td><td></td><td class="num rojo">#¡REF!</td><td></td></tr>
-              </tbody>
-            </table>
-            <div class="xl-pie"><span>live 3-10</span><span class="on">live 10-10</span><span>cobros</span><span>Hoja2</span></div>
+          <!-- Antes: el cuaderno del live -->
+          <div class="capa capa-antes cuaderno" aria-hidden="true">
+            <div class="cd-anillas"></div>
+            <div class="cd-hoja">
+              <div class="cd-titulo">Live 10 oct ✿ <span>pág. 37</span></div>
+              <div class="cd-l">Ana M — blusa negra <b>35</b></div>
+              <div class="cd-l">Luisa — jean mom <b>40</b> <em>¿nequi?</em></div>
+              <div class="cd-l">ANA (la misma?) — chaqueta <b>45</b></div>
+              <div class="cd-l"><span class="cd-circulo">caro — blusa negra 35</span> <em>¡¡ya era de Ana!!</em></div>
+              <div class="cd-l">Diana — vestido flores <em>¿regalo?</em></div>
+              <div class="cd-l"><s>luisa — falda 25</s> no pagó</div>
+              <div class="cd-l">Ana — top <b>20</b> <em>abonó 20</em></div>
+              <div class="cd-l">la del bolso ?? — <b>30</b></div>
+              <div class="cd-l cd-suma">35+40+45+20+30 = <s>175</s> 170 ??</div>
+              <div class="cd-l cd-nota">→ cobrar mañana a todas 😩</div>
+              <div class="cd-mancha"></div>
+            </div>
           </div>
 
           <!-- Después: LIVEpos -->
@@ -454,9 +452,9 @@ footer .logo{font-size:20px;color:#fff}
             </div>
           </div>
 
-          <span class="rotulo rotulo-antes">Con Excel</span>
+          <span class="rotulo rotulo-antes">En el cuaderno</span>
           <span class="rotulo rotulo-despues">Con LIVEpos</span>
-          <input class="control" id="corte" type="range" min="0" max="100" value="50" aria-label="Comparar el Excel del live con LIVEpos: mueve a la izquierda para ver LIVEpos">
+          <input class="control" id="corte" type="range" min="0" max="100" value="60" aria-label="Comparar el cuaderno del live con LIVEpos: mueve a la izquierda para ver LIVEpos">
           <div class="linea" aria-hidden="true"><span class="manija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
         </div>
         <p class="pista">Desliza para ver el mismo live en LIVEpos</p>
@@ -469,18 +467,18 @@ footer .logo{font-size:20px;color:#fff}
     <span>la quiero 🙋‍♀️</span><span>mía la blusa negra</span><span>¿qué talla es?</span><span>separada 💜</span><span>yo de segunda</span><span>¿cuánto el jean?</span><span>me la apartas</span><span>ya pagué por nequi</span>
   </div></div>
 
-  <section class="bloque bloque-blanco" id="excel">
+  <section class="bloque bloque-blanco" id="cuaderno">
     <div class="envoltura">
       <h2 class="revela">Lo que hoy haces a mano después de cada live</h2>
-      <p class="intro">El Excel sirve para anotar. El problema empieza cuando hay que facturar, cobrar y despachar a 40 clientas a la vez.</p>
-      <div class="duelo" role="table" aria-label="Comparación entre Excel y LIVEpos">
-        <div class="duelo-fila duelo-cab" role="row"><div role="columnheader">Tarea</div><div class="c-xl" role="columnheader">Con Excel</div><div class="c-lp" role="columnheader">Con LIVEpos</div></div>
-        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Anotar los pedidos en vivo</div><div class="c-xl" role="cell">La misma clienta escrita de tres formas. Nadie sabe si “ana m” y “Ana M.” son la misma.</div><div class="c-lp" role="cell">Escribes el nombre y LIVEpos reconoce a la clienta. Varias personas anotan a la vez y se ve en todos los equipos.</div></div>
-        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Facturar al cerrar el live</div><div class="c-xl" role="cell">Filtrar, sumar y copiar clienta por clienta. Una hora o más.</div><div class="c-lp" role="cell">Un botón arma la factura de cada clienta con sus prendas y su total.</div></div>
-        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">La prenda que dos pidieron</div><div class="c-xl" role="cell">Se marca en rojo y se resuelve de memoria.</div><div class="c-lp" role="cell">Queda la 2ª opción. Si la primera no paga, la prenda pasa a la segunda con un toque.</div></div>
+      <p class="intro">El cuaderno (o el Excel) sirve para anotar. El problema empieza cuando hay que facturar, cobrar y despachar a 40 clientas a la vez.</p>
+      <div class="duelo" role="table" aria-label="Comparación entre el cuaderno y LIVEpos">
+        <div class="duelo-fila duelo-cab" role="row"><div role="columnheader">Tarea</div><div class="c-xl" role="columnheader">En el cuaderno</div><div class="c-lp" role="columnheader">Con LIVEpos</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Anotar los pedidos en vivo</div><div class="c-xl" role="cell">La misma clienta escrita de tres formas y con letra que solo entiende quien la anotó.</div><div class="c-lp" role="cell">Escribes el nombre y LIVEpos reconoce a la clienta. Varias personas anotan a la vez y se ve en todos los equipos.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Facturar al cerrar el live</div><div class="c-xl" role="cell">Buscar página por página, sumar con calculadora y pasar a limpio clienta por clienta. Una hora o más.</div><div class="c-lp" role="cell">Un botón arma la factura de cada clienta con sus prendas y su total.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">La prenda que dos pidieron</div><div class="c-xl" role="cell">Una flecha, un tachón y se resuelve de memoria.</div><div class="c-lp" role="cell">Queda la 2ª opción. Si la primera no paga, la prenda pasa a la segunda con un toque.</div></div>
         <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Cobrar</div><div class="c-xl" role="cell">Escribir cada mensaje con el total y las cuentas a mano.</div><div class="c-lp" role="cell">El mensaje de WhatsApp sale listo: prendas, total, abonos y tus cuentas para pagar.</div></div>
-        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Saber quién debe</div><div class="c-xl" role="cell">Una hoja de cobros aparte que nunca cuadra con la del live.</div><div class="c-lp" role="cell">Cartera por clienta. Registras un pago y se reparte entre sus facturas.</div></div>
-        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Si se apaga el computador</div><div class="c-xl" role="cell">Lo que no se guardó se perdió.</div><div class="c-lp" role="cell">Todo queda guardado en la nube mientras escribes.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Saber quién debe</div><div class="c-xl" role="cell">Otra página de “me debe” que nunca cuadra con la del live.</div><div class="c-lp" role="cell">Cartera por clienta. Registras un pago y se reparte entre sus facturas.</div></div>
+        <div class="duelo-fila revela" role="row"><div class="tarea" role="cell">Si se pierde el cuaderno o se apaga el PC</div><div class="c-xl" role="cell">Si se moja o se pierde el cuaderno, se pierde la cartera.</div><div class="c-lp" role="cell">Todo queda guardado en la nube mientras escribes.</div></div>
       </div>
     </div>
   </section>
@@ -561,7 +559,7 @@ footer .logo{font-size:20px;color:#fff}
     <div class="envoltura">
       <h2 class="revela">Un live completo, de principio a fin</h2>
       <div class="pasos">
-        <div class="paso revela"><h3>Durante el live</h3><p>Anotas como en el Excel: clienta, prenda y precio, con las flechas del teclado. Lo que va sin precio queda como obsequio. Si alguien más la pide, queda de 2ª opción.</p></div>
+        <div class="paso revela"><h3>Durante el live</h3><p>Anotas como en el cuaderno: clienta, prenda y precio, con las flechas del teclado. Lo que va sin precio queda como obsequio. Si alguien más la pide, queda de 2ª opción.</p></div>
         <div class="paso revela"><h3>Al cerrar</h3><p>Ves el resumen por clienta y facturas a todas con un botón. Cada una recibe por WhatsApp su compra, su total y cómo pagar.</p></div>
         <div class="paso revela"><h3>Después</h3><p>Registras los pagos con su comprobante, despachas lo que ya está pago y ves en Finanzas lo que vendiste, lo que gastaste y lo que quedó.</p></div>
       </div>
@@ -587,7 +585,7 @@ footer .logo{font-size:20px;color:#fff}
       <blockquote class="revela">Nació en Otra Vida, una tienda de moda circular que factura sus lives todas las semanas.</blockquote>
       <div>
         <span class="cliente-tag revela">Cliente fundadora</span>
-        <p><b>Otra Vida, Moda Circular</b> vende por TikTok Live y hace su bazar por estados de WhatsApp. Antes llevaba todo en Excel. LIVEpos se construyó con ella, cierre a cierre, y hoy factura, cobra y despacha cada live desde aquí.</p>
+        <p><b>Otra Vida, Moda Circular</b> vende por TikTok Live y hace su bazar por estados de WhatsApp. Antes llevaba todo en cuaderno y en Excel. LIVEpos se construyó con ella, cierre a cierre, y hoy factura, cobra y despacha cada live desde aquí.</p>
         <p>Cada función existe porque hizo falta en un live: la 2ª opción, los obsequios, el bazar aparte, la cartera por clienta.</p>
       </div>
     </div>
@@ -600,7 +598,7 @@ footer .logo{font-size:20px;color:#fff}
         <li class="revela">Vendes por TikTok Live, Instagram Live o haces bazar por estados de WhatsApp.</li>
         <li class="revela">Al cerrar cada live pasas horas sumando, facturando y escribiendo mensajes.</li>
         <li class="revela">Tienes clientas que deben y no sabes bien cuánto ni desde cuándo.</li>
-        <li class="revela">Más de una persona anota pedidos y el Excel se descuadra.</li>
+        <li class="revela">Llevas la tienda en un cuaderno y al final del mes no sabes cuánto ganaste.</li>
       </ul>
     </div>
   </section>
@@ -644,7 +642,7 @@ footer .logo{font-size:20px;color:#fff}
       <h2 class="revela">Preguntas frecuentes</h2>
       <div class="preguntas">
         <details><summary>¿Tengo que instalar algo?</summary><p>No. LIVEpos se abre en el navegador del computador o del celular. Cada persona de tu equipo entra con su correo y su clave.</p></details>
-        <details><summary>¿Qué pasa con lo que tengo en Excel?</summary><p>Te ayudamos a pasar tus clientas para que empieces con todo tu historial de contactos. Los lives nuevos ya los anotas directo en LIVEpos.</p></details>
+        <details><summary>¿Qué pasa con lo que tengo en el cuaderno o en Excel?</summary><p>Te ayudamos a pasar tus clientas para que empieces con todo tu historial de contactos. Los lives nuevos ya los anotas directo en LIVEpos.</p></details>
         <details><summary>¿Si se va el internet en pleno live?</summary><p>Lo que anotas se guarda en el equipo y se sube a la nube cuando vuelve la conexión.</p></details>
         <details><summary>¿Mis vendedoras ven cuánto vendo o cuánto gasto?</summary><p>No. Cada persona ve solo lo que necesita: las vendedoras facturan, bodega despacha y el dinero, la cartera y los gastos los ves tú.</p></details>
         <details><summary>¿Es factura electrónica de la DIAN?</summary><p>No. LIVEpos genera el comprobante de venta que le envías a tu clienta. Si necesitas facturación electrónica, la sigues haciendo con tu proveedor autorizado.</p></details>
@@ -697,7 +695,7 @@ corte.addEventListener('input', e => mover(e.target.value));
 // Un solo movimiento al cargar para mostrar que se puede deslizar
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let t0 = null; const ir = ts => { if (!t0) t0 = ts; const p = Math.min(1, (ts - t0) / 1400);
-    const v = 50 + Math.sin(p * Math.PI * 2) * 18 * (1 - p); mover(v); corte.value = v; if (p < 1) requestAnimationFrame(ir); };
+    const v = 60 + Math.sin(p * Math.PI * 2) * 18 * (1 - p); mover(v); corte.value = v; if (p < 1) requestAnimationFrame(ir); };
   setTimeout(() => requestAnimationFrame(ir), 700);
 }
 
