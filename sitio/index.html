@@ -678,7 +678,8 @@ footer .logo{font-size:20px;color:#fff}
 // ── Configuración: número de WhatsApp de ventas (con 57 adelante, sin espacios). Vacío = la persona elige el chat.
 const WHATSAPP = '573164994360';
 // Dirección de la app para las tiendas que ya son clientas
-const APP_URL = 'https://livepos-otravida.netlify.app/';
+// Por ahora la app está en la misma dirección que esta página (una carpeta arriba). Con el dominio propio se cambia aquí.
+const APP_URL = new URL('../', location.href).href;
 document.querySelectorAll('.js-app').forEach(a => a.href = APP_URL);
 
 document.querySelectorAll('.js-wa').forEach(a => {
