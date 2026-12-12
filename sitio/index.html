@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LIVEpos · Factura tus lives sin el cuaderno ni el Excel</title>
-<meta name="description" content="LIVEpos es el sistema para tiendas de ropa que venden por TikTok Live y hacen bazares: anota los pedidos en vivo, factura a todas tus clientas al cerrar y controla quién te debe.">
+<meta name="description" content="LIVEpos es el sistema para tiendas de ropa de segunda, americana o de paca que venden por TikTok Live y hacen bazares: anota los pedidos en vivo, factura a todas tus clientas al cerrar y controla quién te debe.">
 <meta property="og:title" content="LIVEpos · Del cuaderno del live a facturas listas">
 <meta property="og:description" content="Anota en vivo, factura en un clic y cobra por WhatsApp. Hecho para tiendas que venden por lives y bazares.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231F1834%22/%3E%3Ccircle cx=%2246%22 cy=%2218%22 r=%227%22 fill=%22%23FE2C55%22/%3E%3Ctext x=%2210%22 y=%2246%22 font-family=%22Arial%22 font-weight=%22900%22 font-size=%2230%22 fill=%22%23fff%22%3EL%3C/text%3E%3C/svg%3E">
@@ -109,6 +109,18 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
   .eslabon-t{align-items:flex-start}
 }
 
+/* Mercado */
+.mercado{background:linear-gradient(160deg,#E9F8EF 0%,var(--papel) 55%)}
+.mercado h2{max-width:20ch}
+.cifras{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;margin-top:44px;align-items:end}
+.cifra{padding:24px 22px 22px;border-radius:22px;background:#fff;box-shadow:0 22px 44px -30px rgba(31,24,52,.4),0 0 0 1px #D6EEDF}
+.cifra b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(34px,4.4vw,56px);letter-spacing:-.03em;color:#0E7A4C;line-height:1}
+.cifra span{display:block;margin-top:10px;color:var(--gris);font-size:15.5px;max-width:28ch}
+.cifra:first-child{transform:rotate(-1.5deg)}
+.cifra:nth-child(3){transform:translateY(-14px) rotate(1deg)}
+.fuente{margin-top:22px;font-size:13px;color:var(--gris)}
+@media (max-width:860px){.cifras{grid-template-columns:1fr}.cifra:first-child,.cifra:nth-child(3){transform:none}}
+
 /* Es para ti si */
 .para-ti-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}
 .checks{list-style:none;display:flex;flex-direction:column;gap:14px}
@@ -155,6 +167,7 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
 .mq-av{width:34px;height:34px;border-radius:11px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .mq-dias{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--papel);color:var(--gris)}
 .mq-dias.alto{background:#FFE4EA;color:#C2143A}
+.mq-dias.plazo{background:#FFF4D6;color:#A15C00}
 .mq-wa{position:absolute;right:-28px;bottom:-56px;width:min(300px,80%);background:#DCF8C6;border-radius:14px 14px 4px 14px;padding:12px 14px 22px;font-size:13px;line-height:1.5;
   box-shadow:0 22px 44px -20px rgba(31,24,52,.5);animation:flota 6s ease-in-out infinite}
 .mq-hora{position:absolute;right:10px;bottom:5px;font-size:11px;color:#4A8F5A}
@@ -395,7 +408,7 @@ footer .logo{font-size:20px;color:#fff}
       <div>
         <div class="en-vivo"><i aria-hidden="true"></i> Para tiendas que venden por TikTok Live</div>
         <h1>Tu live vende rápido. Tu cuaderno no alcanza.</h1>
-        <p class="intro">Anota cada “la quiero” mientras transmites, factura a todas tus clientas al cerrar el live y cobra por WhatsApp. Pedidos, cobros, despachos e inventario en un solo sistema.</p>
+        <p class="intro">Para tiendas de ropa de segunda, americana o de paca. Anota cada “la quiero” mientras transmites, factura a todas tus clientas al cerrar el live y cobra por WhatsApp. Pedidos, cobros, despachos e inventario en un solo sistema.</p>
         <div class="acciones">
           <a class="boton boton-wa js-wa" href="#" data-msg="Hola, quiero la demo gratis de LIVEpos para mi tienda.">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
@@ -491,7 +504,7 @@ footer .logo{font-size:20px;color:#fff}
   <section class="bloque conectado">
     <div class="envoltura">
       <h2 class="revela">Un solo sistema, del “la quiero” a la plata en tu cuenta</h2>
-      <p class="intro revela">Cada parte alimenta a la siguiente. Lo que anotas en el live ya es la factura, la factura ya es la cartera y el pago ya aparece en tus finanzas. No se copia nada dos veces.</p>
+      <p class="intro revela">Hay herramientas que te ayudan durante el live. LIVEpos también se encarga de lo que viene después: lo que anotas ya es la factura, la factura ya es la cartera y el pago ya aparece en tus finanzas. No se copia nada dos veces.</p>
       <div class="cadena" role="list">
         <div class="eslabon revela" role="listitem"><span class="eslabon-ico">🎥</span><div class="eslabon-t"><b>Live y bazar</b><small>Pedidos con 2ª opción y obsequios</small></div></div>
         <div class="eslabon revela" role="listitem"><span class="eslabon-ico">🧾</span><div class="eslabon-t"><b>Facturas</b><small>Una por clienta, con un clic</small></div></div>
@@ -511,13 +524,15 @@ footer .logo{font-size:20px;color:#fff}
           <li class="revela"><b>Cartera por clienta.</b> Cuánto debe cada una, en cuántas facturas y desde hace cuántos días.</li>
           <li class="revela"><b>Pagos que se reparten solos.</b> Si Ana paga $100.000, se abona a sus facturas de la más vieja a la más nueva.</li>
           <li class="revela"><b>Comprobante de cada transferencia.</b> La captura queda guardada con el pago, para que nada se discuta.</li>
-          <li class="revela"><b>Recordatorio en un toque.</b> El mensaje de cobro sale con el saldo, lo que ya abonó y tus cuentas.</li>
+          <li class="revela"><b>Plazo para pagar lo apartado.</b> Tú eliges cuántas horas tiene cada clienta. Si se le pasa, te avisa y la prenda pasa a la 2ª opción.</li>
+          <li class="revela"><b>Recordatorio en un toque.</b> El mensaje de cobro sale con el saldo, el plazo, tus cuentas y tu link de pago.</li>
         </ul>
       </div>
       <div class="maqueta revela" aria-hidden="true">
         <div class="mq-card">
           <div class="mq-k"><div><small>Por cobrar</small><b class="rojo">$1.240.000</b></div><div><small>Más de 15 días</small><b class="rojo">$380.000</b></div><div><small>Cobrado hoy</small><b class="verde">$410.000</b></div></div>
           <div class="mq-fila"><span class="mq-av" style="background:#DB2777">A</span><div><b>Ana Martínez</b><small>3 facturas · abonó $20.000</small></div><em>$180.000</em><span class="mq-dias alto">18 días</span></div>
+          <div class="mq-fila"><span class="mq-av" style="background:#7C3AED">C</span><div><b>Carolina</b><small>Apartó en el live del sábado</small></div><em>$35.000</em><span class="mq-dias plazo">⏰ vence en 3 h</span></div>
           <div class="mq-fila"><span class="mq-av" style="background:#0891B2">L</span><div><b>Luisa Vélez</b><small>1 factura</small></div><em>$40.000</em><span class="mq-dias">4 días</span></div>
           <div class="mq-fila"><span class="mq-av" style="background:#D97706">P</span><div><b>Paola Ríos</b><small>2 facturas · comprobante ✓</small></div><em>$95.000</em><span class="mq-dias">2 días</span></div>
         </div>
@@ -580,6 +595,7 @@ footer .logo{font-size:20px;color:#fff}
         <div class="revela"><h3>Clientas que vuelven</h3><p>Historial de cada clienta, lo que más compra y mensajes listos para invitarla al próximo live.</p></div>
         <div class="revela"><h3>Tu equipo, cada uno en lo suyo</h3><p>Vendedoras que facturan, bodega que despacha y solo la dueña ve el dinero y los gastos.</p></div>
         <div class="revela"><h3>Despachos y guías</h3><p>Lo pendiente por empacar, lo enviado con su guía y un buscador para encontrar cualquier guía. La clienta recibe por WhatsApp su guía y el enlace para rastrearla.</p></div>
+        <div class="revela"><h3>Tu impacto de moda circular</h3><p>Cuántas prendas encontraron un nuevo hogar cada mes, listo para compartir con tus clientas en tus redes.</p></div>
         <div class="revela"><h3>Gastos y comisiones</h3><p>Gastos por categoría y fecha, resumen de cada live y la comisión de cada vendedora calculada sola.</p></div>
       </div>
     </div>
@@ -595,11 +611,23 @@ footer .logo{font-size:20px;color:#fff}
     </div>
   </section>
 
+  <section class="bloque mercado">
+    <div class="envoltura">
+      <h2 class="revela">La moda circular está creciendo. Tu forma de vender también puede.</h2>
+      <div class="cifras">
+        <div class="cifra revela"><b>US$9 millones</b><span>generaron en 2025 las vendedoras colombianas de ropa de segunda mano en internet</span></div>
+        <div class="cifra revela"><b>300.000</b><span>vendedoras hacen parte de este mercado en Colombia</span></div>
+        <div class="cifra revela"><b>700.000</b><span>prendas encontraron una segunda vida en un solo año</span></div>
+      </div>
+      <p class="fuente revela">Fuente: GoTrendier, informe “De Primera Mano sobre la Segunda Mano 2026”, presentado en Colombiamoda.</p>
+    </div>
+  </section>
+
   <section class="bloque bloque-blanco para-ti">
     <div class="envoltura para-ti-grid">
       <h2 class="revela">LIVEpos es para ti si…</h2>
       <ul class="checks">
-        <li class="revela">Vendes por TikTok Live, Instagram Live o haces bazares.</li>
+        <li class="revela">Vendes ropa de segunda, americana o de paca por TikTok Live, Instagram Live o en bazares.</li>
         <li class="revela">Al cerrar cada live pasas horas sumando, facturando y escribiendo mensajes.</li>
         <li class="revela">Tienes clientas que deben y no sabes bien cuánto ni desde cuándo.</li>
         <li class="revela">Llevas la tienda en un cuaderno y al final del mes no sabes cuánto ganaste.</li>
@@ -649,6 +677,7 @@ footer .logo{font-size:20px;color:#fff}
         <details><summary>¿Qué pasa con lo que tengo en el cuaderno o en Excel?</summary><p>Te ayudamos a pasar tus clientas para que empieces con todo tu historial de contactos. Los lives nuevos ya los anotas directo en LIVEpos.</p></details>
         <details><summary>¿Si se va el internet en pleno live?</summary><p>Lo que anotas se guarda en el equipo y se sube a la nube cuando vuelve la conexión.</p></details>
         <details><summary>¿Mis vendedoras ven cuánto vendo o cuánto gasto?</summary><p>No. Cada persona ve solo lo que necesita: las vendedoras facturan, bodega despacha y el dinero, la cartera y los gastos los ves tú.</p></details>
+        <details><summary>¿Qué pasa si una clienta aparta y no paga?</summary><p>Tú defines el plazo para pagar (por ejemplo 24 o 48 horas). Cuando se vence, LIVEpos te avisa y con un toque le das más tiempo o pasas la prenda a la clienta que quedó de 2ª opción.</p></details>
         <details><summary>¿Es factura electrónica de la DIAN?</summary><p>No. LIVEpos genera el comprobante de venta que le envías a tu clienta. Si necesitas facturación electrónica, la sigues haciendo con tu proveedor autorizado.</p></details>
         <details><summary>¿Mis datos los ve otra tienda?</summary><p>No. Cada tienda tiene su espacio aparte y solo entra tu equipo.</p></details>
       </div>
