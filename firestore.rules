@@ -8,9 +8,10 @@ service cloud.firestore {
     function logueado() { return request.auth != null; }
     function perfilDoc() { return /databases/$(database)/documents/usuarios/$(request.auth.uid); }
     function perfil() { return get(perfilDoc()).data; }
-    // Pertenece a la tienda y está activo
+    // Pertenece a la tienda, está activo y la tienda no está suspendida (por ejemplo, por falta de pago)
+    function tiendaActiva(t) { return get(/databases/$(database)/documents/tiendas/$(t)).data.get('activa', true) != false; }
     function miembro(t) {
-      return logueado() && exists(perfilDoc()) && perfil().tienda == t && perfil().activo == true;
+      return logueado() && exists(perfilDoc()) && perfil().tienda == t && perfil().activo == true && tiendaActiva(t);
     }
     function rolEn(t, roles) { return miembro(t) && perfil().rol in roles; }
     function jefe(t) { return rolEn(t, ['dueno', 'admin']); }
@@ -70,6 +71,15 @@ service cloud.firestore {
       }
       match /live/{id} {
         allow read, write: if miembro(t);
+      }
+      // Historial de cambios: todo el equipo lo escribe (a su nombre); solo dueño y admin lo leen; nadie lo edita ni lo borra
+      match /auditoria/{id} {
+        allow read: if jefe(t) || superadmin();
+        allow create: if miembro(t)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['col', 'facturaId', 'num', 'accion', 'uid', 'quien', 'rol', 'ts'])
+          && request.resource.data.accion is string && request.resource.data.accion.size() < 600;
+        allow update, delete: if false;
       }
       // Capturas de pagos: todo el equipo las sube y las ve; solo dueño y admin las borran
       match /comprobantes/{id} {

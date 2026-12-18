@@ -674,6 +674,10 @@ body.dark .sidebar{--sb-bg:#120E1D;--sb-bg2:#1A1429;--sb-txt:#CFC9E0;--sb-mut:#7
 .ts-ico{font-size:17px;color:var(--sb-mut)}
 body.nav-min .ts-chip{padding:6px;margin:4px 8px 10px;width:calc(100% - 16px);justify-content:center}
 body.nav-min .ts-txt,body.nav-min .ts-ico{display:none}
+.hist{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;background:var(--bg)}
+.hist summary{cursor:pointer;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:6px}
+.hist ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
+.hist li{padding-left:10px;border-left:2px solid var(--purple-light);color:var(--text2);line-height:1.45}
 .pz-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .pz-chip i{font-size:13px}
 .pz-amar{background:#FFF4D6;color:#A15C00}
@@ -1547,7 +1551,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="usr-form">
       <div><label for="usr-nombre">Nombre</label><input id="usr-nombre" placeholder="Ej: Paula"></div>
       <div><label for="usr-email">Correo</label><input id="usr-email" type="email" placeholder="paula@gmail.com" autocomplete="off"></div>
-      <div><label for="usr-clave">Contraseña inicial</label><input id="usr-clave" type="text" placeholder="Mínimo 6 caracteres" autocomplete="off"></div>
+      <div><label for="usr-clave">Contraseña inicial</label><input id="usr-clave" type="text" placeholder="Mínimo 8, con letras y números" autocomplete="off"></div>
       <div><label for="usr-rol">Rol</label>
         <select id="usr-rol"><option value="vendedor">Vendedor</option><option value="admin">Admin</option><option value="bodega">Bodega</option><option value="dueno">Dueño</option></select>
       </div>
@@ -3998,6 +4002,7 @@ function verFactura(id){
     
     ${abonosHtml}
     ${cajaPlazo(f)}
+    <div id="det-historial"></div>
     ${f.obs?`<div class="obs-det"><strong>Observaciones:</strong> ${lvEsc(f.obs)}</div>`:''}
     <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
       ${f.estado==='pendiente' && usuarioPuede('dinero')
@@ -4014,6 +4019,7 @@ function verFactura(id){
   `;
 
   document.getElementById('modal-det').classList.remove('hidden');
+  cargarHistorial(f.id);
 }
 
 function cerrarModal(){
@@ -5090,7 +5096,7 @@ function nubeLimpio(o){ return JSON.parse(nubeStable(o)); }
 // ── Enviar cambios ──
 function nubePush(col){
   if(!Nube.activo) return;
-  const prev=Nube.sync[col]; const ops=[]; const vistos=new Set();
+  const prev=Nube.sync[col]; const ops=[]; const vistos=new Set(); const aud=[];
   (NUBE_COLS[col].get()||[]).forEach(it=>{
     if(!it || typeof it!=='object') return;
     if(it.id===undefined || it.id===null || it.id==='') it.id=nubeUid();
@@ -5098,12 +5104,12 @@ function nubePush(col){
     const j=nubeStable(it);
     if(prev[id]!==j){
       if(prev[id]===undefined){
-        if(col==='facturas') Nube.creadas.add(id);
+        if(col==='facturas'){ Nube.creadas.add(id); aud.push([col,null,JSON.parse(j)]); }
         ops.push(['set',id,JSON.parse(j)]);
       } else if(NUBE_PROTEGIDAS[col]){
         // Solo se envían los campos que cambiaron: así un cambio de otro equipo en otro campo no se pisa
-        const cambios=nubeCambios(JSON.parse(prev[id]), JSON.parse(j));
-        if(Object.keys(cambios).length) ops.push(['upd',id,cambios]);
+        const antes=JSON.parse(prev[id]), cambios=nubeCambios(antes, JSON.parse(j));
+        if(Object.keys(cambios).length){ ops.push(['upd',id,cambios]); if(col==='facturas') aud.push([col,antes,JSON.parse(j)]); }
       } else ops.push(['set',id,JSON.parse(j)]);
       prev[id]=j;
     }
@@ -5112,11 +5118,16 @@ function nubePush(col){
   Object.keys(prev).forEach(id=>{
     if(vistos.has(id)) return;
     // Clientas, facturas y gastos solo se borran en la nube si alguien los eliminó a propósito
-    if(!NUBE_PROTEGIDAS[col] || Nube.borradoMasivoOk || permitidos.has(id)){ ops.push(['del',id]); delete prev[id]; }
+    if(!NUBE_PROTEGIDAS[col] || Nube.borradoMasivoOk || permitidos.has(id)){
+      ops.push(['del',id]);
+      if(NUBE_PROTEGIDAS[col]){ try{ aud.push([col,JSON.parse(prev[id]),null]); }catch(e){} }
+      delete prev[id];
+    }
     else { try{ recuperar.push(JSON.parse(prev[id])); }catch(e){} }
   });
   permitidos.clear();
   nubeCommit(Nube.ref.collection(col), ops);
+  auditar(aud);
   if(recuperar.length){
     // Desaparecieron registros sin que nadie los borrara (equipo sin datos, error): se recuperan de la nube
     console.warn('LIVEpos: se evitó borrar '+recuperar.length+' registro(s) de '+col);
@@ -5129,6 +5140,54 @@ function nubePush(col){
     nubeEstado(); setTimeout(()=>{ Nube.error=''; nubeEstado(); }, 8000);
     nubeRefrescar();
   }
+}
+// ── Historial de cambios: quién hizo qué y cuándo. Solo se agrega; nadie lo puede editar ni borrar (reglas).
+function audTexto(col, a, b){
+  const cli=x=>x&&x.clienteNombre?' de '+x.clienteNombre:'';
+  if(col!=='facturas'){
+    const x=a||{}; const nom=col==='clientes'?'la clienta '+(x.nombre||''):'el gasto '+(x.cat||'')+' de '+fmt(+x.valor||0);
+    return b===null ? 'Eliminó '+nom.trim() : null;
+  }
+  if(!a) return 'Creó la factura'+cli(b)+' por '+fmt(+b.total||0)+' ('+(b.items||[]).length+' prenda'+((b.items||[]).length!==1?'s':'')+')';
+  if(!b) return 'Eliminó la factura'+cli(a)+' por '+fmt(+a.total||0)+(+a.saldo>0?' (debía '+fmt(+a.saldo)+')':'');
+  const t=[], A=a.abonos||[], B=b.abonos||[];
+  if(B.length>A.length) B.slice(A.length).forEach(x=>t.push('Registró un abono de '+fmt(+x.valor||0)+(x.metodo?' por '+x.metodo:'')));
+  else if(B.length<A.length) t.push('Quitó '+(A.length-B.length)+' abono(s)');
+  else if(nubeStable(A)!==nubeStable(B)) t.push('Editó los abonos');
+  if(nubeStable(a.items)!==nubeStable(b.items)) t.push('Cambió las prendas ('+(a.items||[]).length+' → '+(b.items||[]).length+')');
+  if(+a.total!==+b.total) t.push('Total '+fmt(+a.total||0)+' → '+fmt(+b.total||0));
+  if(a.estado!==b.estado) t.push(b.estado==='pagada'?'Quedó pagada':'Volvió a pendiente');
+  if(String(a.clienteId)!==String(b.clienteId)) t.push('Cambió la clienta: '+(a.clienteNombre||'—')+' → '+(b.clienteNombre||'—'));
+  if(a.etapa!==b.etapa) t.push('Despacho: '+((ETAPAS[a.etapa]||{}).txt||a.etapa||'—')+' → '+((ETAPAS[b.etapa]||{}).txt||b.etapa||'—'));
+  if(a.guia!==b.guia && b.guia) t.push('Guía '+b.guia);
+  if(a.plazoHasta!==b.plazoHasta && b.plazoHasta) t.push('Dio más tiempo para pagar');
+  if(a.num!==b.num) t.push('Número '+(a.num||'')+' → '+(b.num||''));
+  const otros=['obs','canal','vendedor','fecha','despachoDir','transportadora','tipoEnvio'].filter(k=>(a[k]||'')!==(b[k]||''));
+  if(otros.length) t.push('Editó: '+otros.join(', '));
+  return t.length ? t.join(' · ') : null;
+}
+function auditar(lista){
+  if(!lista.length || !Nube.activo || !usuarioActual) return;
+  // Cargas masivas (importar, reiniciar): una sola línea en vez de cientos
+  if(Nube.borradoMasivoOk || lista.length>25) lista=[[lista[0][0], null, null, 'Cambio masivo: '+lista.length+' registros ('+lista[0][0]+')']];
+  const ref=Nube.ref.collection('auditoria');
+  lista.forEach(([col,a,b,txt])=>{
+    const accion=txt||audTexto(col,a,b); if(!accion) return;
+    const x=b||a||{};
+    const reg={col, facturaId:col==='facturas'&&(x.id!=null)?String(x.id):'', num:col==='facturas'?(x.num||''):'', accion,
+      uid:usuarioActual.uid, quien:usuarioActual.nombre||'', rol:usuarioActual.rol||'', ts:Date.now()};
+    nubeTarea(ref.doc(nubeUid()+'-'+Math.random().toString(36).slice(2,7)).set(reg));
+  });
+}
+async function cargarHistorial(fid){
+  const el=document.getElementById('det-historial'); if(!el || !Nube.activo || !usuarioPuede('dinero')) return;
+  try{
+    const qs=await Nube.ref.collection('auditoria').where('facturaId','==',String(fid)).get();
+    const regs=qs.docs.map(d=>d.data()).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    if(!regs.length){ el.innerHTML=''; return; }
+    el.innerHTML='<details class="hist"><summary><i class="ti ti-history"></i> Historial de cambios ('+regs.length+')</summary><ul>'
+      +regs.map(r=>'<li><b>'+lvEsc(fechaHoraCorta(r.ts))+'</b> · '+lvEsc(r.quien||'—')+'<br>'+lvEsc(r.accion)+'</li>').join('')+'</ul></details>';
+  }catch(e){ el.innerHTML=''; }
 }
 // Diferencia campo por campo entre lo último sincronizado (a) y lo local (b).
 // Abonos nuevos se AGREGAN en la nube (no reemplazan la lista) y el saldo se descuenta, así dos
@@ -5495,6 +5554,8 @@ async function olvideClave(){
 }
 
 async function nubeEntrar(user){
+  if(sesionVencida()){ try{ localStorage.removeItem('lp_ultimo_uso'); }catch(e){} Nube.auth.signOut(); return; }
+  marcarUso();
   loginEstado('cargando','Cargando tu cuenta…');
   try{
     const ps=await Nube.db.collection('usuarios').doc(user.uid).get();
@@ -5508,7 +5569,10 @@ async function nubeEntrar(user){
     try{
       const td=await Nube.db.collection('tiendas').doc(p.tienda||TIENDA_ID).get();
       if(td.exists && td.data().activa===false){ loginEstado('aviso','La tienda está suspendida por el momento. Comunícate con LIVEpos para reactivarla.'); return; }
-    }catch(e){}
+    }catch(e){
+      // Con la tienda suspendida, la base de datos ya no deja leerla
+      if(e && e.code==='permission-denied'){ loginEstado('aviso','La tienda está suspendida por el momento. Comunícate con LIVEpos para reactivarla.'); return; }
+    }
     const rol=ROLES[p.rol]?p.rol:'vendedor';
     usuarioActual={nombre:p.nombre||user.email, rol, pages:ROLES[rol].pages.slice(), username:user.email, uid:user.uid, tienda:p.tienda||TIENDA_ID, tiendas:mapaTiendas(p)};
     Nube.t=usuarioActual.tienda;
@@ -5593,6 +5657,7 @@ function nubeSalirUI(){
   loginEstado('form');
 }
 function cerrarSesion(){
+  try{ localStorage.removeItem('lp_ultimo_uso'); }catch(e){}
   nubeDesconectar();
   usuarioActual=null;
   if(Nube.auth) Nube.auth.signOut(); else nubeSalirUI();
@@ -5654,7 +5719,7 @@ async function usrCrear(){
   const clave=document.getElementById('usr-clave').value;
   const rol=document.getElementById('usr-rol').value;
   if(!nombre||!email||!clave){ usrMsg('Completa nombre, correo y contraseña.'); return; }
-  if(clave.length<6){ usrMsg('La contraseña debe tener al menos 6 caracteres.'); return; }
+  if(clave.length<8 || !/[a-zA-Z]/.test(clave) || !/\d/.test(clave)){ usrMsg('La contraseña debe tener al menos 8 caracteres, con letras y números.'); return; }
   const btn=document.getElementById('usr-crear-btn'); btn.disabled=true; btn.textContent='Creando…';
   try{
     // Se crea con una conexión aparte para no cerrar la sesión del dueño
@@ -6233,6 +6298,20 @@ function marcaGuardar(){
 aplicarMarca();
 
 // ── Arranque ──
+// Si nadie usa LIVEpos en este equipo por 12 horas, se cierra la sesión (equipos compartidos)
+const INACTIVO_MS=12*3600e3;
+function marcarUso(){ try{ localStorage.setItem('lp_ultimo_uso', String(Date.now())); }catch(e){} }
+function sesionVencida(){ try{ const u=+localStorage.getItem('lp_ultimo_uso')||0; return u>0 && Date.now()-u>INACTIVO_MS; }catch(e){ return false; } }
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if(usuarioActual) marcarUso(); }, {passive:true, capture:true}));
+function revisarInactividad(){
+  if(usuarioActual && sesionVencida()){
+    try{ localStorage.removeItem('lp_ultimo_uso'); }catch(e){}
+    alert('Por seguridad cerramos tu sesión porque no se usó en las últimas 12 horas. Vuelve a ingresar.');
+    cerrarSesion();
+  }
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) revisarInactividad(); });
+setInterval(revisarInactividad, 5*60e3);
 function nubeIniciar(){
   if(typeof firebase==='undefined'){
     loginEstado('aviso','No se pudo cargar LIVEpos porque no hay conexión a internet. Revisa el wifi y recarga la página.');

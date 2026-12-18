@@ -87,6 +87,20 @@ async function caso(nombre, fn) {
   await caso('un dueño no crea usuarios con acceso a otras tiendas', () => assertFails(db('dueno').doc('usuarios/nuevo3').set({ tienda: 'demo', rol: 'vendedor', activo: true, tiendas: { otra: { rol: 'dueno' } } })));
   await caso('el administrador de LIVEpos le agrega una tienda a una cuenta', () => assertSucceeds(db(SUPER).doc('usuarios/vende').update({ tiendas: { demo: { rol: 'vendedor' }, otra: { rol: 'vendedor' } } })));
 
+  // Tienda suspendida y historial de cambios
+  await caso('el vendedor escribe en el historial a su nombre', () => assertSucceeds(db('vende').doc('tiendas/demo/auditoria/a1').set({ col: 'facturas', facturaId: '1', num: 'F-0001', accion: 'Creó la factura', uid: 'vende', quien: 'Paula', rol: 'vendedor', ts: 1 })));
+  await caso('nadie escribe en el historial a nombre de otro', () => assertFails(db('vende').doc('tiendas/demo/auditoria/a2').set({ col: 'facturas', facturaId: '1', num: '', accion: 'x', uid: 'dueno', quien: 'x', rol: 'x', ts: 1 })));
+  await caso('el vendedor no lee el historial', () => assertFails(db('vende').doc('tiendas/demo/auditoria/a1').get()));
+  await caso('el dueño lee el historial', () => assertSucceeds(db('dueno').doc('tiendas/demo/auditoria/a1').get()));
+  await caso('ni el dueño puede borrar el historial', () => assertFails(db('dueno').doc('tiendas/demo/auditoria/a1').delete()));
+  await caso('ni el dueño puede editar el historial', () => assertFails(db('dueno').doc('tiendas/demo/auditoria/a1').update({ accion: 'otra cosa' })));
+  await env.withSecurityRulesDisabled(async c => { await c.firestore().doc('tiendas/demo').update({ activa: false }); });
+  await caso('tienda suspendida: el vendedor ya no lee facturas', () => assertFails(db('vende').doc('tiendas/demo/facturas/1').get()));
+  await caso('tienda suspendida: el dueño tampoco puede facturar', () => assertFails(db('dueno').doc('tiendas/demo/facturas/9').set({ id: 9, total: 1 })));
+  await caso('tienda suspendida: el administrador de LIVEpos sí la ve', () => assertSucceeds(db(SUPER).doc('tiendas/demo').get()));
+  await env.withSecurityRulesDisabled(async c => { await c.firestore().doc('tiendas/demo').update({ activa: true }); });
+  await caso('al reactivarla, el vendedor vuelve a entrar', () => assertSucceeds(db('vende').doc('tiendas/demo/facturas/1').get()));
+
   await env.cleanup();
   console.log('\n' + pasan + ' correctas · ' + fallan + ' fallidas');
   process.exit(fallan ? 1 : 0);
