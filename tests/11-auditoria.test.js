@@ -30,5 +30,18 @@ module.exports = async ctx => {
   await p.reload();
   await p.waitForSelector('#login-form', { state: 'visible', timeout: 5000 }).catch(() => {});
   ok(await p.isVisible('#login-form'), 'después de 12 horas sin uso, la sesión se cierra sola');
+  // Términos: el dueño los acepta una vez; el vendedor no ve nada
+  const T = await nuevaPagina(ctx);
+  await sembrar(T, { docs: { 'tiendas/demo': { nombre: 'Tienda Demo', owner: 'uDueno', activa: true } } });
+  await entrar(T, 'dueno'); await T.waitForTimeout(300);
+  ok(await T.isVisible('#modal-terminos'), 'el dueño ve los términos y la política de datos para aceptar');
+  await T.click('#modal-terminos button'); 
+  ok((await T.textContent('#term-msg')).includes('Marca la casilla'), 'no se puede aceptar sin marcar la casilla');
+  await T.check('#term-ok'); await T.click('#modal-terminos button'); await T.waitForTimeout(300);
+  ok(!(await T.isVisible('#modal-terminos')) && (await nube(T, 'tiendas/demo')).terminos.version === 1, 'la aceptación queda guardada con quién y cuándo');
+  const V = await nuevaPagina(ctx);
+  await sembrar(V, { docs: { 'tiendas/demo': { nombre: 'Tienda Demo', owner: 'uDueno', activa: true } } });
+  await entrar(V, 'vendedor'); await V.waitForTimeout(300);
+  ok(!(await V.isVisible('#modal-terminos')), 'el vendedor no tiene que aceptar nada');
   ok(!p._errs.length, 'sin errores de JavaScript ' + p._errs.join(' | '));
 };

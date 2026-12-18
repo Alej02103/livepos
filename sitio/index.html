@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location;}catch(e){document.documentElement.style.display='none';}}</script>
 <title>LIVEpos · Factura tus lives sin el cuaderno ni el Excel</title>
 <meta name="description" content="LIVEpos es el sistema para tiendas de ropa de segunda, americana o de paca que venden por TikTok Live y hacen bazares: anota los pedidos en vivo, factura a todas tus clientas al cerrar y controla quién te debe.">
 <meta property="og:title" content="LIVEpos · Del cuaderno del live a facturas listas">
@@ -767,6 +770,7 @@ footer .logo{font-size:20px;color:#fff}
     <span class="logo">LIVE<span style="color:var(--lila)">pos</span></span>
     <span>Sistema para tiendas que venden en vivo. Hecho en Colombia.</span>
     <a class="js-app" href="#" style="color:#fff;font-weight:600">Iniciar sesión</a>
+    <span><a href="terminos.html" style="color:#9E95BC">Términos de uso</a> · <a href="privacidad.html" style="color:#9E95BC">Política de datos</a></span>
   </div>
 </footer>
 
@@ -793,8 +797,8 @@ function prepararAuth(){
   if (!authListo) {
     authListo = (async () => {
       if (typeof firebase === 'undefined' || !firebase.auth) {
-        await cargarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-        await cargarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+        await cargarScript(new URL('../vendor/firebase-app-compat.js', location.href).href);
+        await cargarScript(new URL('../vendor/firebase-auth-compat.js', location.href).href);
       }
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
       return firebase.auth();

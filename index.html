@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LIVEpos</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- Seguridad: solo se cargan scripts propios (vendor/) y solo se conecta a Firebase -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location;}catch(e){document.documentElement.style.display='none';}}</script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1811,6 +1815,19 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <input type="file" id="comp-file-tardio" accept="image/*" onchange="comprobanteTardio(this)" style="display:none">
 
 <!-- MODAL RESET SISTEMA -->
+<div id="modal-terminos" class="hidden" style="position:fixed;inset:0;background:rgba(31,24,52,.6);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--bg2);border-radius:20px;padding:28px 26px;width:460px;max-width:100%;box-shadow:0 30px 70px -30px rgba(0,0,0,.5)" role="dialog" aria-modal="true" aria-labelledby="term-t">
+    <div id="term-t" style="font-size:19px;font-weight:800;margin-bottom:6px">Antes de seguir</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.55;margin-bottom:16px">Para usar LIVEpos en tu tienda necesitamos que aceptes los términos de uso y la política de tratamiento de datos. Ahí explicamos cómo cuidamos los datos de tus clientas y qué pasa con tu información.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+      <a class="btn bs" href="sitio/terminos.html" target="_blank" rel="noopener"><i class="ti ti-file-text"></i> Términos de uso</a>
+      <a class="btn bs" href="sitio/privacidad.html" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i> Política de datos</a>
+    </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer"><input type="checkbox" id="term-ok" style="width:18px;height:18px;margin-top:2px;flex-shrink:0"> Leí y acepto los términos de uso y la política de tratamiento de datos de LIVEpos, a nombre de mi tienda.</label>
+    <div id="term-msg" style="font-size:12.5px;color:var(--red);min-height:16px;margin:8px 0"></div>
+    <button class="btn bp" style="width:100%;justify-content:center;padding:11px" onclick="aceptarTerminos()"><i class="ti ti-check"></i> Aceptar y continuar</button>
+  </div>
+</div>
 <div id="modal-tiendas" class="ts-ov hidden" onclick="if(event.target===this)cerrarTiendas()">
   <div class="ts-pop" id="ts-pop" role="dialog" aria-modal="true" aria-labelledby="ts-pop-t">
     <div class="ts-pop-h"><span id="ts-pop-t">Tus tiendas</span><small>Elige a cuál entrar</small></div>
@@ -4386,7 +4403,7 @@ function lvImportarFilas(filas, origen){
 let lvXlsxP=null;
 function lvCargarXLSX(){
   if(window.XLSX) return Promise.resolve();
-  if(!lvXlsxP) lvXlsxP=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=()=>{ lvXlsxP=null; no(new Error('xlsx')); }; document.head.appendChild(s); });
+  if(!lvXlsxP) lvXlsxP=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='vendor/xlsx.full.min.js'; s.onload=ok; s.onerror=()=>{ lvXlsxP=null; no(new Error('xlsx')); }; document.head.appendChild(s); });
   return lvXlsxP;
 }
 async function lvImportarArchivo(input){
@@ -5566,13 +5583,16 @@ async function nubeEntrar(user){
     }
     const p=ps.data();
     if(p.activo===false){ loginEstado('aviso','Tu usuario ('+user.email+') está desactivado. Habla con el dueño de la tienda.'); return; }
+    let tiendaDoc=null;
     try{
       const td=await Nube.db.collection('tiendas').doc(p.tienda||TIENDA_ID).get();
+      tiendaDoc=td.exists?td.data():null;
       if(td.exists && td.data().activa===false){ loginEstado('aviso','La tienda está suspendida por el momento. Comunícate con LIVEpos para reactivarla.'); return; }
     }catch(e){
       // Con la tienda suspendida, la base de datos ya no deja leerla
       if(e && e.code==='permission-denied'){ loginEstado('aviso','La tienda está suspendida por el momento. Comunícate con LIVEpos para reactivarla.'); return; }
     }
+    Nube.tiendaDoc=tiendaDoc;
     const rol=ROLES[p.rol]?p.rol:'vendedor';
     usuarioActual={nombre:p.nombre||user.email, rol, pages:ROLES[rol].pages.slice(), username:user.email, uid:user.uid, tienda:p.tienda||TIENDA_ID, tiendas:mapaTiendas(p)};
     Nube.t=usuarioActual.tienda;
@@ -5628,6 +5648,7 @@ function aplicarUsuarioUI(){
   pintarBotonTiendas();
   goInner(u.pages[0]||'nueva');
   ptDetectar();
+  revisarTerminos();
 }
 
 function actualizarNavLabels(){
@@ -6312,6 +6333,22 @@ function revisarInactividad(){
 }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) revisarInactividad(); });
 setInterval(revisarInactividad, 5*60e3);
+// ── Términos de uso y política de datos: el dueño de la tienda los acepta una vez (y de nuevo si cambian) ──
+const TERMINOS_VERSION=1;
+function revisarTerminos(){
+  const t=Nube.tiendaDoc, u=usuarioActual;
+  if(!t || !u || t.owner!==u.uid) return;                       // solo el dueño registrado de la tienda acepta
+  if(t.terminos && +t.terminos.version>=TERMINOS_VERSION) return;
+  document.getElementById('modal-terminos').classList.remove('hidden');
+}
+async function aceptarTerminos(){
+  const ch=document.getElementById('term-ok'), msg=document.getElementById('term-msg');
+  if(!ch.checked){ msg.textContent='Marca la casilla para continuar.'; return; }
+  const reg={version:TERMINOS_VERSION, uid:usuarioActual.uid, nombre:usuarioActual.nombre||'', correo:usuarioActual.username||'', fecha:Date.now()};
+  try{ await Nube.ref.update({terminos:reg}); }catch(e){ msg.textContent='No se pudo guardar. Revisa tu conexión e intenta de nuevo.'; return; }
+  Nube.tiendaDoc=Object.assign({}, Nube.tiendaDoc, {terminos:reg});
+  document.getElementById('modal-terminos').classList.add('hidden');
+}
 function nubeIniciar(){
   if(typeof firebase==='undefined'){
     loginEstado('aviso','No se pudo cargar LIVEpos porque no hay conexión a internet. Revisa el wifi y recarga la página.');

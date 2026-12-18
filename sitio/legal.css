@@ -1,0 +1,17 @@
+:root{--noche:#1F1834;--morado:#6B3FA0;--lila:#9B72CF;--papel:#F7F4FB;--gris:#5E5873;--borde:#DCD3EC}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Figtree',system-ui,sans-serif;color:var(--noche);background:var(--papel);line-height:1.65;font-size:16.5px}
+header{background:#fff;border-bottom:1px solid var(--borde)}
+header div{max-width:820px;margin:0 auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+header a{font-weight:800;font-size:22px;letter-spacing:-.04em;text-decoration:none;color:var(--noche)}
+header a span{color:var(--lila)}
+header nav a{font-size:14px;font-weight:600;color:var(--morado);letter-spacing:0;margin-left:16px}
+main{max-width:820px;margin:0 auto;padding:36px 24px 64px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:21px;margin:34px 0 8px}
+.fecha{color:var(--gris);font-size:14px;margin:0 0 22px}
+.borrador{background:#FFF4D6;border:1px solid #F3D58A;color:#7A4600;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:26px}
+p,li{color:#3A3350}
+ul{padding-left:22px}
+.pendiente{background:#FFE9EE;color:#B0123A;padding:0 5px;border-radius:5px;font-weight:600}
+footer{text-align:center;color:var(--gris);font-size:13.5px;padding:0 24px 40px}

@@ -40,6 +40,7 @@ async function nuevaPagina(ctx, url = 'http://localhost:8765/index.html') {
     const r = p._respuestas.length ? p._respuestas.shift() : undefined;
     if (r === false) d.dismiss(); else d.accept(typeof r === 'string' ? r : undefined);
   });
+  await p.route(/\/vendor\/firebase-(app|auth|firestore)-compat\.js/, r => r.fulfill({ status: 200, contentType: 'application/javascript', body: r.request().url().includes('app-compat') ? FAKE : '' }));
   await p.route('https://www.gstatic.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: r.request().url().includes('app-compat') ? FAKE : '' }));
   await p.route(/jsdelivr|fonts\.googleapis|fonts\.gstatic/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await p.route(/cdnjs.*xlsx/, r => XLSX_LIB ? r.fulfill({ status: 200, contentType: 'application/javascript', body: XLSX_LIB }) : r.abort());
@@ -62,7 +63,7 @@ async function sembrar(p, { tienda = 'demo', superadmin = false, docs = {} } = {
       users[u.email] = { uid: u.uid, email: u.email, pass: u.pass };
       fs['usuarios/' + u.uid] = { nombre: u.nombre, email: u.email, rol: u.rol, tienda, activo: true };
     });
-    fs['tiendas/' + tienda] = { nombre: 'Tienda Demo', owner: U.dueno.uid, activa: true, creada: Date.now() };
+    fs['tiendas/' + tienda] = { nombre: 'Tienda Demo', owner: U.dueno.uid, activa: true, creada: Date.now(), terminos: { version: 1, uid: U.dueno.uid, fecha: 1 } };
     Object.assign(fs, docs);
     localStorage.setItem('__users', JSON.stringify(users));
     localStorage.setItem('__fs', JSON.stringify(fs));
