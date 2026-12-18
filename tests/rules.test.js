@@ -101,6 +101,10 @@ async function caso(nombre, fn) {
   await env.withSecurityRulesDisabled(async c => { await c.firestore().doc('tiendas/demo').update({ activa: true }); });
   await caso('al reactivarla, el vendedor vuelve a entrar', () => assertSucceeds(db('vende').doc('tiendas/demo/facturas/1').get()));
 
+  await caso('un usuario reporta un error a su nombre', () => assertSucceeds(db('vende').doc('errores/e1').set({ msg: 'falló', donde: 'x', tienda: 'demo', quien: 'Paula', uid: 'vende', pagina: 'live', equipo: 'cel', version: '1', ts: 1 })));
+  await caso('los errores solo los lee el administrador de LIVEpos', () => assertFails(db('dueno').doc('errores/e1').get()));
+  await caso('el administrador de LIVEpos lee los errores', () => assertSucceeds(db(SUPER).doc('errores/e1').get()));
+
   await env.cleanup();
   console.log('\n' + pasan + ' correctas · ' + fallan + ' fallidas');
   process.exit(fallan ? 1 : 0);

@@ -1761,6 +1761,14 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="ct">Tiendas</div>
     <div id="pt-lista"><div class="fin-vacio">Cargando…</div></div>
   </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="ct" style="margin:0">Errores recientes en las tiendas</div>
+      <button class="btn bs" onclick="ptErrores()"><i class="ti ti-refresh"></i> Actualizar</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--text3);margin:4px 0 10px">Fallas que les salieron a los usuarios en su celular o computador, para corregirlas sin que tengan que avisar.</div>
+    <div id="pt-errores"><div class="fin-vacio">Sin revisar todavía.</div></div>
+  </div>
 </div>
 
 
@@ -3789,7 +3797,18 @@ async function ptReenviar(id, btn){
   try{ await Nube.auth.sendPasswordResetEmail(t.ownerEmail); btn.innerHTML='<i class="ti ti-check"></i> Enviado'; }
   catch(e){ alert(nubeMsgAuth(e)); }
 }
+async function ptErrores(){
+  const el=document.getElementById('pt-errores'); if(!el) return;
+  try{
+    const qs=await Nube.db.collection('errores').get();
+    const l=qs.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40);
+    el.innerHTML=l.length ? l.map(x=>'<div style="padding:8px 0;border-top:1px solid var(--border);font-size:12.5px"><b>'+lvEsc(fechaHoraCorta(x.ts))+'</b> · '+lvEsc(x.tienda||'—')+' · '+lvEsc(x.quien||'—')+' · '+lvEsc(x.pagina||'')
+      +'<div style="color:var(--red);margin-top:2px">'+lvEsc(x.msg||'')+'</div><div style="color:var(--text3)">'+lvEsc(x.donde||'')+' · '+lvEsc(x.equipo||'')+' · v'+lvEsc(x.version||'')+'</div></div>').join('')
+      : '<div class="fin-vacio">No hay errores registrados. 🎉</div>';
+  }catch(e){ el.innerHTML='<div class="fin-vacio">No se pudieron leer ('+lvEsc(e.code||'error')+'). Publica las reglas nuevas.</div>'; }
+}
 async function renderPlataforma(sinRecargar){
+  ptErrores();
   const cont=document.getElementById('pt-lista'); if(!cont) return;
   if(!sinRecargar){
     try{ const qs=await Nube.db.collection('tiendas').get(); ptTiendas=[]; qs.forEach(d=>ptTiendas.push(Object.assign({id:d.id},d.data()))); }
@@ -6319,6 +6338,22 @@ function marcaGuardar(){
 aplicarMarca();
 
 // ── Arranque ──
+// ── Registro de errores: lo que falla en el equipo de un usuario llega al panel del administrador ──
+const LP_VERSION='2026.12.18';
+const errVistos=new Set(); let errEnviados=0;
+function registrarError(msg, donde){
+  try{
+    msg=String(msg||'').slice(0,500); if(!msg || /ResizeObserver|Script error\.?$/.test(msg)) return;
+    const k=msg+'|'+donde; if(errVistos.has(k) || errEnviados>=15) return; errVistos.add(k); errEnviados++;
+    if(!Nube.db || !Nube.auth || !Nube.auth.currentUser) return;
+    const reg={msg, donde:String(donde||'').slice(0,300), tienda:(usuarioActual&&usuarioActual.tienda)||'', quien:(usuarioActual&&usuarioActual.nombre)||'',
+      uid:Nube.auth.currentUser.uid, pagina:(typeof paginaActual==='function'?paginaActual():'')||'', equipo:navigator.userAgent.slice(0,160), version:LP_VERSION, ts:Date.now()};
+    Nube.db.collection('errores').doc(nubeUid()+'-'+Math.random().toString(36).slice(2,7)).set(reg).catch(()=>{});
+  }catch(e){}
+}
+window.addEventListener('error', e=>registrarError(e.message, (e.filename||'').split('/').pop()+':'+(e.lineno||'')));
+window.addEventListener('unhandledrejection', e=>{ const r=e.reason; registrarError((r&&(r.message||r.code))||String(r), 'promesa'); });
+
 // Si nadie usa LIVEpos en este equipo por 12 horas, se cierra la sesión (equipos compartidos)
 const INACTIVO_MS=12*3600e3;
 function marcarUso(){ try{ localStorage.setItem('lp_ultimo_uso', String(Date.now())); }catch(e){} }

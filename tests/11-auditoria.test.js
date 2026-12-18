@@ -17,6 +17,11 @@ module.exports = async ctx => {
   await p.evaluate(() => verFactura(1)); await p.waitForTimeout(300);
   ok((await p.textContent('#det-historial')).includes('Historial de cambios'), 'el detalle de la factura muestra el historial');
   await p.evaluate(() => cerrarModal());
+  // Registro de errores
+  await p.evaluate(() => registrarError('Prueba de error', 'prueba:1'));
+  await p.waitForTimeout(200);
+  ok((await nube(p, 'errores/')).some(e => e.msg === 'Prueba de error' && e.tienda === 'demo' && e.uid === 'uDueno'), 'los errores de un equipo llegan al registro con tienda y usuario');
+
 
   await p.evaluate(() => { nubePermitirBorrar('facturas', 1); facturas = facturas.filter(f => f.id !== 1); save(); });
   await p.waitForTimeout(300);

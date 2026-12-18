@@ -51,6 +51,16 @@ service cloud.firestore {
       allow delete: if rolEn(resource.data.tienda, ['dueno']);
     }
 
+    // Errores que les salen a los usuarios: cualquiera con sesión los reporta; solo el administrador de LIVEpos los ve
+    match /errores/{id} {
+      allow create: if logueado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['msg', 'donde', 'tienda', 'quien', 'uid', 'pagina', 'equipo', 'version', 'ts'])
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 500;
+      allow read, delete: if superadmin();
+      allow update: if false;
+    }
+
     match /tiendas/{t} {
       // Solo su equipo (y el administrador de LIVEpos) ve los datos de la tienda
       allow get: if miembro(t) || superadmin();
