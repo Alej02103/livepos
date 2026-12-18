@@ -14,7 +14,7 @@ function startServer(port = 8765) {
   const types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' };
   const srv = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
-    if (p === '/') p = '/index.html';
+    if (p.endsWith('/')) p += 'index.html';
     const f = path.join(ROOT, p);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end('no'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });

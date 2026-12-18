@@ -290,6 +290,18 @@ body.dark .login-input{background:var(--bg);border-color:var(--border2)}
   .login-screen > .login-card{margin:auto;padding:36px 26px}
 }
 @media (prefers-reduced-motion:reduce){.ll-mancha,.ll-vivo i,.login-card{animation:none}}
+/* Pantalla de carga con la marca (mientras se revisa la sesión): nunca un recuadro suelto */
+.login-splash{display:none}
+.login-screen.cargando{align-items:center;justify-content:center;background:radial-gradient(circle at 80% 0%,rgba(155,114,207,.45),transparent 50%),radial-gradient(circle at 0% 100%,rgba(254,44,85,.25),transparent 45%),#1F1834}
+.login-screen.cargando .login-lado,.login-screen.cargando .login-card{display:none}
+.login-screen.cargando .login-splash{display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;animation:llEntra .4s ease-out}
+.ls-logo{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:44px;letter-spacing:-.04em}
+.ls-logo span{color:#B79BE0}
+.ls-txt{font-size:15px;color:#C9C1DE}
+.ls-barra{width:180px;height:5px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
+.ls-barra i{display:block;height:100%;width:35%;border-radius:5px;background:linear-gradient(90deg,#9B72CF,#FE2C55);animation:lsCarga 1.1s ease-in-out infinite}
+@keyframes lsCarga{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){.ls-barra i{animation:none}}
 .login-error{background:#FCEBEB;color:#A32D2D;border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:12px;display:none}
 .role-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
 .role-dueno{background:#EEEDFE;color:#534AB7}
@@ -869,7 +881,12 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <body>
 
 <!-- LOGIN SCREEN -->
-<div class="login-screen" id="login-screen" style="display:flex">
+<div class="login-screen cargando" id="login-screen" style="display:flex">
+  <div class="login-splash" aria-live="polite">
+    <div class="ls-logo">LIVE<span>pos</span></div>
+    <div class="ls-txt" id="ls-txt">Entrando a tu tienda…</div>
+    <div class="ls-barra"><i></i></div>
+  </div>
   <aside class="login-lado" aria-hidden="true">
     <div class="ll-mancha ll-a"></div><div class="ll-mancha ll-b"></div>
     <a class="ll-logo" href="sitio/">LIVE<span>pos</span></a>
@@ -5433,7 +5450,10 @@ function nubeDesconectar(){
 function loginEstado(modo, texto){
   const ids=['login-form','login-cargando','login-crear','login-aviso'];
   ids.forEach(i=>{ const el=document.getElementById(i); if(el) el.style.display='none'; });
-  document.getElementById('login-screen').style.display='flex';
+  const scr=document.getElementById('login-screen');
+  scr.style.display='flex';
+  scr.classList.toggle('cargando', modo==='cargando');
+  if(modo==='cargando'){ const t=document.getElementById('ls-txt'); if(t) t.textContent=(texto&&!/^Conectando/.test(texto))?texto:'Entrando a tu tienda…'; }
   if(modo==='form'){ document.getElementById('login-form').style.display='block'; }
   else if(modo==='cargando'){ document.getElementById('login-cargando').style.display='block'; document.getElementById('login-cargando-txt').textContent=texto||'Conectando…'; }
   else if(modo==='crear'){ document.getElementById('login-crear').style.display='block'; }
@@ -5557,7 +5577,15 @@ function actualizarNavLabels(){
   });
 }
 
+// El ingreso se hace en la landing (sitio/), en su ventana de inicio de sesión
+function irAlIngreso(){
+  let vieneDeAhi=false; try{ vieneDeAhi=sessionStorage.getItem('lp_desde_landing')==='1'; sessionStorage.removeItem('lp_desde_landing'); }catch(e){}
+  if(vieneDeAhi || window.__fakeWrite || /[?&]login=app\b/.test(location.search)) return false;   // respaldo: el ingreso de aquí
+  location.replace(new URL('sitio/#ingresar', location.href).href);
+  return true;
+}
 function nubeSalirUI(){
+  if(irAlIngreso()) return;
   usuarioActual=null;
   const ub=document.getElementById('sidebar-user-block'); if(ub) ub.style.display='none';
   document.getElementById('login-pass').value='';
@@ -6215,7 +6243,7 @@ function nubeIniciar(){
   Nube.db=firebase.firestore();
   try{ Nube.db.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
   loginEstado('cargando','Conectando…');
-  Nube.auth.onAuthStateChanged(u=>{ if(u) nubeEntrar(u); else nubeSalirUI(); });
+  Nube.auth.onAuthStateChanged(u=>{ if(u){ try{ sessionStorage.removeItem('lp_desde_landing'); }catch(e){} nubeEntrar(u); } else nubeSalirUI(); });
 }
 nubeIniciar();
 

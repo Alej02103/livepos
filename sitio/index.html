@@ -195,6 +195,40 @@ h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;max-width:16ch}
 }
 @media (prefers-reduced-motion:reduce){.revela .torta{--giro:360deg}.mq-wa{animation:none}}
 
+/* Ventana de ingreso */
+.ing-ov{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(31,24,52,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+.ing-ov.abierta{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s}
+.ing{position:relative;width:420px;max-width:100%;background:#fff;border-radius:26px;padding:38px 34px 30px;
+  box-shadow:0 40px 90px -30px rgba(31,24,52,.6);transform:translateY(18px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.3,1.15)}
+.ing-ov.abierta .ing{transform:none}
+.ing-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:none;background:var(--papel);cursor:pointer;font-size:20px;color:var(--gris)}
+.ing-x:hover{background:var(--lila-claro);color:var(--morado)}
+.ing h3{font-size:28px;font-weight:800;margin:14px 0 4px}
+.ing .ing-sub{color:var(--gris);font-size:15px;margin-bottom:22px}
+.ing label{display:block;font-size:13.5px;font-weight:600;color:var(--gris);margin-bottom:6px}
+.ing input{width:100%;padding:14px 15px;border:1.5px solid var(--borde);border-radius:14px;background:#FBF9FE;font-size:16px;font-family:var(--texto);color:var(--tinta);margin-bottom:16px;transition:border-color .15s,box-shadow .15s,background .15s}
+.ing input:focus{outline:none;border-color:var(--morado);background:#fff;box-shadow:0 0 0 4px rgba(107,63,160,.14)}
+.ing-clave{position:relative}
+.ing-ver{position:absolute;right:10px;top:9px;border:none;background:none;color:var(--morado);font-weight:700;font-size:13px;cursor:pointer;padding:6px}
+.ing .boton{width:100%;justify-content:center;margin-top:4px}
+.ing .boton[disabled]{opacity:.7;cursor:wait}
+.ing-msg{font-size:14px;border-radius:12px;padding:10px 12px;margin:-4px 0 14px;display:none}
+.ing-msg.err{display:block;background:#FFF1F4;color:#B0123A}
+.ing-msg.ok{display:block;background:#E9F8EF;color:#0E7A4C}
+.ing-olvide{display:block;margin:14px auto 0;border:none;background:none;color:var(--morado);font-weight:600;font-size:14px;cursor:pointer;font-family:var(--texto)}
+.ing-pie{margin-top:20px;padding-top:16px;border-top:1px solid #EEE8F6;text-align:center;font-size:14px;color:var(--gris)}
+.ing-pie a{color:var(--morado);font-weight:700;text-decoration:none}
+.ing-hecho{text-align:center;padding:16px 0 6px}
+.ing-hecho .ing-av{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,var(--morado),var(--live));display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;animation:ingLatido 1.2s ease-in-out infinite}
+@keyframes ingLatido{50%{transform:scale(1.07)}}
+.ing-barra{height:5px;border-radius:5px;background:var(--lila-claro);overflow:hidden;margin-top:18px}
+.ing-barra i{display:block;height:100%;width:30%;border-radius:5px;background:linear-gradient(90deg,var(--morado),var(--live));animation:ingCarga 1.1s ease-in-out infinite}
+@keyframes ingCarga{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+body.saliendo main,body.saliendo .barra,body.saliendo footer,body.saliendo .wa-flotante{transition:opacity .35s;opacity:0}
+@media (max-width:560px){.ing-ov{align-items:flex-end;padding:0}.ing{border-radius:26px 26px 0 0;padding:32px 22px 26px;transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.ing,.ing-ov{transition:none}.ing-hecho .ing-av,.ing-barra i{animation:none}}
+
 /* Barra superior */
 .barra{position:sticky;top:0;z-index:20;background:rgba(247,244,251,.88);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
 .barra.con-borde{border-bottom-color:var(--borde)}
@@ -695,6 +729,34 @@ footer .logo{font-size:20px;color:#fff}
   </section>
 </main>
 
+<div class="ing-ov" id="ingreso" aria-hidden="true" onclick="if(event.target===this)cerrarIngreso()">
+  <div class="ing" role="dialog" aria-modal="true" aria-labelledby="ing-t">
+    <button class="ing-x" type="button" onclick="cerrarIngreso()" aria-label="Cerrar">×</button>
+    <a class="logo" href="#inicio" tabindex="-1">LIVE<span>pos</span></a>
+    <div id="ing-form">
+      <h3 id="ing-t">Ingresa a tu tienda</h3>
+      <p class="ing-sub">Con el correo y la contraseña de tu usuario.</p>
+      <form onsubmit="event.preventDefault();ingresar()" novalidate>
+        <label for="ing-correo">Correo</label>
+        <input id="ing-correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required>
+        <label for="ing-clave">Contraseña</label>
+        <div class="ing-clave"><input id="ing-clave" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+          <button type="button" class="ing-ver" onclick="const i=document.getElementById('ing-clave');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Ver':'Ocultar'">Ver</button></div>
+        <div class="ing-msg" id="ing-msg" role="alert"></div>
+        <button class="boton boton-wa" id="ing-btn" type="submit">Entrar</button>
+      </form>
+      <button class="ing-olvide" type="button" onclick="olvideIngreso()">Olvidé mi contraseña</button>
+      <div class="ing-pie">¿Aún no tienes LIVEpos? <a class="js-wa" href="#" data-msg="Hola, quiero la demo gratis de LIVEpos para mi tienda.">Pide tu demo gratis</a></div>
+    </div>
+    <div id="ing-hecho" class="ing-hecho" style="display:none">
+      <div class="ing-av">✓</div>
+      <h3 id="ing-hola">¡Hola!</h3>
+      <p class="ing-sub" style="margin-bottom:0">Entrando a tu tienda…</p>
+      <div class="ing-barra"><i></i></div>
+    </div>
+  </div>
+</div>
+
 <a class="wa-flotante js-wa" href="#" data-msg="Hola, tengo una pregunta sobre LIVEpos." aria-label="Escríbenos por WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
   <span>¿Dudas? Escríbenos</span>
@@ -711,10 +773,97 @@ footer .logo{font-size:20px;color:#fff}
 <script>
 // ── Configuración: número de WhatsApp de ventas (con 57 adelante, sin espacios). Vacío = la persona elige el chat.
 const WHATSAPP = '573164994360';
-// Dirección de la app para las tiendas que ya son clientas
-// Por ahora la app está en la misma dirección que esta página (una carpeta arriba). Con el dominio propio se cambia aquí.
+// Dirección de la app para las tiendas que ya son clientas (por ahora, una carpeta arriba de esta página)
 const APP_URL = new URL('../', location.href).href;
-document.querySelectorAll('.js-app').forEach(a => a.href = APP_URL);
+document.querySelectorAll('.js-app').forEach(a => { a.href = APP_URL; a.addEventListener('click', e => { e.preventDefault(); abrirIngreso(); }); });
+
+// ── Ingreso desde la misma página ──
+// Usa la misma cuenta de Firebase que la app (mismo sitio): al entrar, la app abre con la sesión ya iniciada.
+const FIREBASE = {
+  apiKey: "AIzaSyC52ABSApVnfgKAEerGUWcSEukY76ltI24",
+  authDomain: "livepos-otravida.firebaseapp.com",
+  projectId: "livepos-otravida",
+  storageBucket: "livepos-otravida.firebasestorage.app",
+  messagingSenderId: "864885101490",
+  appId: "1:864885101490:web:dc49900968a3fa3dc64aab"
+};
+let authListo = null;
+function cargarScript(src){ return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('load')); document.head.appendChild(s); }); }
+function prepararAuth(){
+  if (!authListo) {
+    authListo = (async () => {
+      if (typeof firebase === 'undefined' || !firebase.auth) {
+        await cargarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+        await cargarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+      }
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
+      return firebase.auth();
+    })();
+    authListo.catch(() => { authListo = null; });
+  }
+  return authListo;
+}
+function msgIngreso(t, ok){ const m = document.getElementById('ing-msg'); m.textContent = t || ''; m.className = 'ing-msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+function textoError(e){
+  const c = (e && e.code) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Correo o contraseña incorrectos.';
+  if (/too-many-requests/.test(c)) return 'Demasiados intentos. Espera unos minutos o usa "Olvidé mi contraseña".';
+  if (/network-request-failed/.test(c) || (e && e.message === 'load')) return 'No pudimos conectar. Revisa tu internet e intenta de nuevo.';
+  if (/invalid-email/.test(c)) return 'Ese correo no es válido.';
+  if (/user-disabled/.test(c)) return 'Esta cuenta está bloqueada. Habla con el dueño de tu tienda.';
+  return 'No pudimos entrar. Intenta de nuevo.';
+}
+let ingresoFoco = null;
+async function abrirIngreso(){
+  ingresoFoco = document.activeElement;
+  const ov = document.getElementById('ingreso');
+  document.getElementById('ing-form').style.display = ''; document.getElementById('ing-hecho').style.display = 'none';
+  msgIngreso('');
+  ov.classList.add('abierta'); ov.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('ing-correo').focus(), 60);
+  try {
+    const auth = await prepararAuth();
+    await new Promise(r => { const off = auth.onAuthStateChanged(() => { off(); r(); }); });
+    if (auth.currentUser && document.getElementById('ingreso').classList.contains('abierta')) entrarApp(auth.currentUser);   // ya tenía la sesión abierta
+  } catch (e) {}
+}
+function cerrarIngreso(){
+  const ov = document.getElementById('ingreso');
+  ov.classList.remove('abierta'); ov.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (ingresoFoco && ingresoFoco.focus) ingresoFoco.focus();
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ingreso').classList.contains('abierta')) cerrarIngreso(); });
+async function ingresar(){
+  const correo = document.getElementById('ing-correo').value.trim(), clave = document.getElementById('ing-clave').value;
+  if (!correo || !clave) { msgIngreso('Escribe tu correo y tu contraseña.'); return; }
+  const btn = document.getElementById('ing-btn'); btn.disabled = true; btn.textContent = 'Entrando…'; msgIngreso('');
+  try {
+    const auth = await prepararAuth();
+    try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+    const r = await auth.signInWithEmailAndPassword(correo, clave);
+    entrarApp(r.user);
+  } catch (e) {
+    msgIngreso(textoError(e)); btn.disabled = false; btn.textContent = 'Entrar';
+  }
+}
+async function olvideIngreso(){
+  const correo = document.getElementById('ing-correo').value.trim();
+  if (!correo) { msgIngreso('Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".'); document.getElementById('ing-correo').focus(); return; }
+  try { const auth = await prepararAuth(); await auth.sendPasswordResetEmail(correo); msgIngreso('Te enviamos un correo a ' + correo + ' para crear una contraseña nueva. Revisa también spam.', true); }
+  catch (e) { msgIngreso(textoError(e)); }
+}
+function entrarApp(user){
+  const n = ((user && (user.displayName || user.email)) || '').split('@')[0];
+  document.getElementById('ing-form').style.display = 'none'; document.getElementById('ing-hecho').style.display = '';
+  document.getElementById('ing-hola').textContent = n ? '¡Hola, ' + n + '!' : '¡Hola!';
+  document.body.classList.add('saliendo');
+  try { sessionStorage.setItem('lp_desde_landing', '1'); } catch (e) {}
+  setTimeout(() => { location.href = APP_URL; }, 900);
+}
+// Con #ingresar en la dirección (por ejemplo, al cerrar sesión en la app) la ventana se abre sola
+if (location.hash === '#ingresar') setTimeout(abrirIngreso, 300);
 
 document.querySelectorAll('.js-wa').forEach(a => {
   const msg = encodeURIComponent(a.dataset.msg || 'Hola, quiero saber más de LIVEpos.');
