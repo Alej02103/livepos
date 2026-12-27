@@ -15,7 +15,7 @@ module.exports = async ctx => {
 
   const B = await nuevaPagina(ctx); await entrar(B, 'vendedor');
   const nv = await visibles(B);
-  ok(JSON.stringify(nv.sort()) === JSON.stringify(['bazar', 'facturas', 'live', 'nueva']), 'vendedor solo ve Nueva factura, Live, Bazar y Facturas: ' + nv.join(','));
+  ok(JSON.stringify(nv.sort()) === JSON.stringify(['bazar', 'caja', 'facturas', 'live', 'nueva']), 'vendedor solo ve Nueva factura, Live, Bazar, Facturas y Cierre de caja: ' + nv.join(','));
 
   const C = await nuevaPagina(ctx); await entrar(C, 'bodega');
   ok(JSON.stringify(await visibles(C)) === JSON.stringify(['despachos']), 'bodega solo ve Despachos');

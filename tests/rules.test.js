@@ -105,6 +105,27 @@ async function caso(nombre, fn) {
   await caso('los errores solo los lee el administrador de LIVEpos', () => assertFails(db('dueno').doc('errores/e1').get()));
   await caso('el administrador de LIVEpos lee los errores', () => assertSucceeds(db(SUPER).doc('errores/e1').get()));
 
+  // Cierre de caja
+  const cierre = (uid, extra) => Object.assign({ fecha: '2026-12-20', estado: 'cerrado', cerradoPor: { uid, nombre: uid, rol: 'x' }, base: 100000, historial: [] }, extra);
+  const cz = (uid, d = '2026-12-20') => db(uid).doc('tiendas/demo/cierres/' + d);
+  await caso('la vendedora cierra la caja a su nombre', () => assertSucceeds(cz('vende').set(cierre('vende'))));
+  await caso('nadie cierra la caja a nombre de otro', () => assertFails(cz('vende', '2026-12-21').set(cierre('dueno', { fecha: '2026-12-21' }))));
+  await caso('el cierre debe ser del mismo día del documento', () => assertFails(cz('vende', '2026-12-22').set(cierre('vende'))));
+  await caso('la vendedora no aprueba el cierre', () => assertFails(cz('vende').update({ estado: 'aprobado', aprobadoPor: { uid: 'vende' }, aprobadoTs: 1 })));
+  await caso('la vendedora no puede cambiar un cierre ya hecho', () => assertFails(cz('vende').update({ base: 0 })));
+  await caso('al aprobar no se pueden cambiar los números', () => assertFails(cz('admin').update({ estado: 'aprobado', aprobadoPor: { uid: 'admin' }, aprobadoTs: 1, base: 0 })));
+  await caso('el admin aprueba el cierre de la vendedora', () => assertSucceeds(cz('admin').update({ estado: 'aprobado', aprobadoPor: { uid: 'admin' }, aprobadoTs: 1, historial: [{ accion: 'aprobó' }] })));
+  await caso('el admin no aprueba su propio cierre', async () => {
+    await assertSucceeds(cz('admin', '2026-12-23').set(cierre('admin', { fecha: '2026-12-23' })));
+    await assertFails(cz('admin', '2026-12-23').update({ estado: 'aprobado', aprobadoPor: { uid: 'admin' }, aprobadoTs: 1 }));
+  });
+  await caso('el admin no reabre la caja', () => assertFails(cz('admin').update({ estado: 'reabierto', reabiertoPor: { uid: 'admin' }, reabiertoTs: 1, motivoReapertura: 'x' })));
+  await caso('el dueño reabre la caja con motivo', () => assertSucceeds(cz('dueno').update({ estado: 'reabierto', reabiertoPor: { uid: 'dueno' }, reabiertoTs: 1, motivoReapertura: 'faltó un pago' })));
+  await caso('después de reabierta, la vendedora la vuelve a cerrar', () => assertSucceeds(cz('vende').set(cierre('vende', { version: 2 }))));
+  await caso('nadie borra un cierre, ni el dueño', () => assertFails(cz('dueno').delete()));
+  await caso('otra tienda no ve los cierres', () => assertFails(cz('otra').get()));
+  await caso('bodega lee pero no cierra con nombre ajeno', () => assertFails(cz('bodega', '2026-12-24').set(cierre('vende', { fecha: '2026-12-24' }))));
+
   await env.cleanup();
   console.log('\n' + pasan + ' correctas · ' + fallan + ' fallidas');
   process.exit(fallan ? 1 : 0);

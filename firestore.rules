@@ -91,6 +91,28 @@ service cloud.firestore {
           && request.resource.data.accion is string && request.resource.data.accion.size() < 600;
         allow update, delete: if false;
       }
+      // Cierre de caja (uno por día): cualquiera del equipo cuenta y cierra a su nombre.
+      // Dueño o admin aprueban (el admin no aprueba el suyo); solo el dueño reabre. Nadie lo borra.
+      match /cierres/{dia} {
+        function nuevo() { return request.resource.data; }
+        function cambia() { return nuevo().diff(resource.data).affectedKeys(); }
+        function cierraYo() { return nuevo().estado == 'cerrado' && nuevo().cerradoPor.uid == request.auth.uid && nuevo().fecha == dia; }
+        allow read: if miembro(t) || superadmin();
+        allow create: if miembro(t) && cierraYo();
+        allow update: if
+          // aprobar
+          (jefe(t) && resource.data.estado == 'cerrado' && nuevo().estado == 'aprobado'
+            && (rolEn(t, ['dueno']) || resource.data.cerradoPor.uid != request.auth.uid)
+            && nuevo().aprobadoPor.uid == request.auth.uid
+            && cambia().hasOnly(['estado', 'aprobadoPor', 'aprobadoTs', 'historial']))
+          // reabrir
+          || (rolEn(t, ['dueno']) && resource.data.estado in ['cerrado', 'aprobado'] && nuevo().estado == 'reabierto'
+            && nuevo().reabiertoPor.uid == request.auth.uid
+            && cambia().hasOnly(['estado', 'reabiertoPor', 'reabiertoTs', 'motivoReapertura', 'historial']))
+          // volver a cerrar una caja reabierta
+          || (miembro(t) && resource.data.estado == 'reabierto' && cierraYo());
+        allow delete: if false;
+      }
       // Capturas de pagos: todo el equipo las sube y las ve; solo dueño y admin las borran
       match /comprobantes/{id} {
         allow read, create: if miembro(t);
