@@ -32,6 +32,7 @@ module.exports = async ctx => {
   ok(k[0] === '$92.000' && k[2] === '$20.000' && k[3] === '$72.000', 'resumen del día: vendido, gastos y lo que quedó (' + k.join(' | ') + ')');
 
   // Comisiones
+  await p.click('#mod-tabs [data-t="admin-comisiones"]');
   await p.click('#fin-com-card button:has-text("Configurar %")');
   await p.fill('#com-pcts input[data-canal="Mayorista"]', '5'); await p.press('#com-pcts input[data-canal="Mayorista"]', 'Tab'); await p.waitForTimeout(150);
   ok((await p.textContent('#com-tabla')).includes('$4.600'), 'comisión 5% de Camilo sobre $92.000 = $4.600');

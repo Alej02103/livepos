@@ -25,6 +25,7 @@ LIVEpos es un punto de venta para tiendas de ropa (sobre todo de segunda mano) q
 - La landing comercial está en `sitio/index.html`. El botón de demo va al WhatsApp de ventas 316 499 4360.
 - Datos en Firestore: `tiendas/{tienda}/{clientes, facturas, live, gastos, comprobantes, config/*}` y `usuarios/{uid}` (una cuenta puede tener varias tiendas en `tiendas`).
 - Roles: dueño, admin, vendedor, bodega (`ROLES` en `index.html`). Cada rol trae permisos de base (`PERM_ROL`) y el dueño los ajusta por persona en la pantalla Usuarios; quedan en `usuarios/{uid}.permisos[tienda] = {rol, lista}`. Para revisar un permiso usa `usuarioPuede('cobrar')`, nunca el nombre del rol. `PERM_ROL` y `base()` de `firestore.rules` deben ser iguales.
+- Menú: 8 módulos con pestañas (`MODULOS` en `index.html`). Una pestaña es una pantalla (`p`) o una parte de ella (`s`); cada persona ve solo las que sus permisos le dejan.
 - Diseño: el bloque `DISEÑO GENERAL` del CSS manda en todas las pantallas. Cada sección tiene su color (`--gc`), cada medio de pago el suyo (`metodoClase()`) y cada canal el suyo (`canalPunto()`). Títulos de tarjeta: `<div class="ct"><i class="ti … nf-azul"></i> Título</div>`. Sin MAYÚSCULAS sostenidas. Revisa siempre a 360 px y en modo oscuro.
 - La lista de vendedores sale de los usuarios activos (`AJUSTES.equipo`) y de quienes vendieron en los últimos 60 días.
 

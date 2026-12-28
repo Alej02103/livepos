@@ -22,7 +22,7 @@ module.exports = async ctx => {
   ok(Object.keys(app).every(r => { const m = reglas.match(new RegExp("'" + r + "': \\[([^\\]]*)\\]")); return m && m[1].replace(/[' ]/g, '') === app[r].join(','); }), 'los permisos de cada rol coinciden con las reglas de Firebase');
 
   // Crear una persona con un permiso de más
-  await p.click('#nav-equipo');
+  await p.click('#nav-tienda'); await p.click('#mod-tabs [data-t="equipo"]');
   await p.click('#usr-nuevo');
   ok(await p.isChecked(chk('facturar')) && await p.isChecked(chk('caja')) && !(await p.isChecked(chk('cobrar'))), 'una persona nueva empieza como vendedor');
   await p.fill('#usr-nombre', 'Laura'); await p.fill('#usr-email', 'laura@t.com'); await p.fill('#usr-clave', 'laura2026');
@@ -51,7 +51,7 @@ module.exports = async ctx => {
 
   // El admin sin Finanzas ni eliminar
   const A = await nuevaPagina(ctx); await entrar(A, 'admin');
-  ok(!(await visibles(A)).split(',').includes('admin') && !(await visibles(A)).includes('equipo'), 'el admin sin Finanzas no la ve, ni ve Usuarios');
+  ok(await visibles(A) === 'caja,clientes,despachos,facturas,finanzas,inventario,ventas' && await A.evaluate(() => { irModulo('finanzas'); return paginaActual() === 'dashboard' && !document.getElementById('mod-tabs').offsetParent && document.getElementById('d-impacto').offsetParent !== null; }), 'el admin sin Finanzas solo ve el resumen de ventas, y no ve Mi tienda');
   await A.evaluate(() => go('facturas'));
   ok(!(await A.$('#tf .ab-del')) && await A.evaluate(() => usuarioPuede('cobrar')), 'no ve el botón de eliminar, pero sí puede cobrar');
   await A.close();
@@ -69,7 +69,7 @@ module.exports = async ctx => {
   await V.click('#perm-aviso button');
   await V.waitForFunction(() => { try { return Nube.activo && usuarioPuede('cobrar'); } catch (e) { return false; } });
   await V.waitForTimeout(200);
-  ok(await visibles(V) === 'caja,facturas,nueva' && !(await V.isVisible('#perm-aviso')), 'al actualizar ve solo lo que le dejaron: ' + await visibles(V));
+  ok(await visibles(V) === 'caja,facturas,ventas' && !(await V.isVisible('#perm-aviso')), 'al actualizar ve solo lo que le dejaron: ' + await visibles(V));
   await V.evaluate(() => { go('facturas'); verFactura(101); });
   ok(await V.isVisible('#det-body button:has-text("Registrar Abono")'), 'y ya puede registrar abonos');
   await V.evaluate(() => cerrarModal());

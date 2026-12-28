@@ -11,11 +11,11 @@ module.exports = async ctx => {
   ok(/incorrect/i.test(await A.textContent('#login-screen')), 'clave incorrecta avisa');
   await entrar(A, 'dueno');
   const nd = await visibles(A);
-  ok(nd.includes('admin') && nd.includes('usuarios') && nd.includes('bazar') && !nd.includes('plataforma'), 'dueña ve su menú (sin Tiendas si no es administradora de LIVEpos): ' + nd.join(','));
+  ok(nd.join() === 'ventas,facturas,caja,clientes,despachos,inventario,finanzas,tienda', 'dueña ve su menú (sin Tiendas si no es administradora de LIVEpos): ' + nd.join(','));
 
   const B = await nuevaPagina(ctx); await entrar(B, 'vendedor');
   const nv = await visibles(B);
-  ok(JSON.stringify(nv.sort()) === JSON.stringify(['bazar', 'caja', 'facturas', 'live', 'nueva']), 'vendedor solo ve Nueva factura, Live, Bazar, Facturas y Cierre de caja: ' + nv.join(','));
+  ok(JSON.stringify(nv.sort()) === JSON.stringify(['caja', 'facturas', 'ventas']), 'vendedor solo ve Ventas, Facturas y Caja: ' + nv.join(','));
 
   const C = await nuevaPagina(ctx); await entrar(C, 'bodega');
   ok(JSON.stringify(await visibles(C)) === JSON.stringify(['despachos']), 'bodega solo ve Despachos');

@@ -5,7 +5,7 @@ module.exports = async ctx => {
   const p = await nuevaPagina(ctx);
   await sembrar(p, { docs: { 'tiendas/demo/config/ajustes': { json: JSON.stringify({ modoInv: 'completo', alertaMin: 5 }) } } });
   await entrar(p, 'dueno');
-  ok(await p.isVisible('#nav-bultos') && (await p.textContent('#nav-bultos')).includes('Inventario') && !(await p.isVisible('#nav-inventario')),
+  ok(await p.isVisible('#nav-inventario'),
     'un solo inventario en el menú, aunque la tienda tuviera otro modo');
 
   await p.evaluate(() => go('bultos'));
@@ -36,6 +36,6 @@ module.exports = async ctx => {
   ok((await p.textContent('#bultos-cont')).includes('500 camisas de $10.000'), 'la compra muestra lo que llegó con sus nombres');
 
   const V = await nuevaPagina(ctx); await entrar(V, 'vendedor');
-  ok(!(await V.isVisible('#nav-bultos')), 'el vendedor no ve el inventario');
+  ok(!(await V.isVisible('#nav-inventario')), 'el vendedor no ve el inventario');
   ok(!p._errs.length && !V._errs.length, 'sin errores de JavaScript ' + p._errs.concat(V._errs).join(' | '));
 };

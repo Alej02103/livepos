@@ -65,7 +65,6 @@ body, .sidebar, .topbar, .card, .met, .btn, input, select, textarea, .modal-box,
 .brand-logo{font-size:20px;font-weight:700;color:var(--purple);letter-spacing:-0.5px}
 .brand-sub{font-size:11px;color:var(--text3);margin-top:2px}
 .nav-section{padding:8px 0;flex:1}
-.nav-label{font-size:12.5px;font-weight:600;color:var(--text3);padding:10px 16px 4px}
 .nav{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:13px;color:var(--text2);border-radius:0;transition:all 0.15s}
 .nav:hover{background:var(--bg3);color:var(--text)}
 .nav.active{background:var(--purple-light);color:var(--purple);font-weight:500}
@@ -132,6 +131,10 @@ body, .sidebar, .topbar, .card, .met, .btn, input, select, textarea, .modal-box,
 .caja-abrir input#caja-abrir-base{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:28px;font-weight:800;max-width:260px}
 .caja-abierta-b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--green);line-height:1.15}
 .caja-hfila small{display:block;font-size:12px;color:var(--text2);font-weight:400;margin-top:1px}
+.mod-tabs{width:max-content;max-width:100%;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}.mod-tabs::-webkit-scrollbar{display:none}
+.mod-tabs button{min-height:40px;padding:0 16px;flex:0 0 auto}
+.mod-tabs button.on i{color:var(--gc)!important}
+@media(max-width:768px){.mod-tabs{width:100%}.mod-tabs button{flex:1 0 auto;padding:0 11px}.sidebar .nav{min-width:64px!important}.mod-tabs:has(button:nth-child(4)) i{display:none}.sidebar .nav-badge{position:absolute;top:3px;right:8px;margin:0;padding:1px 5px}}
 /* NUEVA FACTURA */
 .nf{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 .nf-sec{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px 20px;margin-bottom:14px}
@@ -704,7 +707,6 @@ body.dark .et-desp.et-chip{background:#0f2a44;color:#7db7ef}
 
 /* ── Celular: hoja del live completa en vertical ── */
 @media(max-width:768px){
-  .nav-label{display:none!important}
   .sidebar-footer{display:none!important}
   #tb-live{flex-wrap:wrap;gap:6px;height:auto;padding-top:8px;padding-bottom:8px}
   #tb-live .topbar-actions{flex-wrap:wrap;gap:6px}
@@ -799,7 +801,6 @@ body.dark .sidebar{--sb-bg:#120E1D;--sb-bg2:#1A1429;--sb-txt:#CFC9E0;--sb-mut:#7
 .sidebar .brand-sub b{color:#B79AF0}
 .sidebar .nav-section{padding:6px 0 10px 14px;overflow-y:auto;overflow-x:visible;scrollbar-width:none}
 .sidebar .nav-section::-webkit-scrollbar{display:none}
-.sidebar .nav-label{color:var(--sb-mut);font-size:10px;font-weight:700;letter-spacing:1.4px;padding:14px 10px 6px}
 .sidebar .nav{position:relative;margin:3px 14px 3px 0;width:calc(100% - 14px);padding:10px 12px;border-radius:12px;color:var(--sb-txt);font-size:13.5px;font-weight:500;background:rgba(255,255,255,.045)}
 .sidebar .nav[class*="g-"]{background:linear-gradient(90deg,color-mix(in srgb,var(--gcd) 16%,transparent),color-mix(in srgb,var(--gcd) 4%,transparent))}
 .sidebar .nav i{font-size:18px;color:var(--gcd,var(--sb-txt))}
@@ -926,7 +927,6 @@ body.nav-min .sidebar .brand{padding:22px 8px 12px}
 body.nav-min .sidebar .brand-txt,body.nav-min .sidebar .brand-sub{display:none}
 body.nav-min .sidebar .brand-logo{font-size:13px}
 body.nav-min .sidebar .brand-img{width:44px;height:44px;border-radius:12px}
-body.nav-min .sidebar .nav-label{font-size:0;padding:8px 0 4px;margin-right:14px;border-top:1px solid rgba(255,255,255,.07)}
 body.nav-min .sidebar .nav{justify-content:center;padding:11px 0}
 body.nav-min .sidebar .nav span,body.nav-min .sidebar .nav .nav-badge{display:none!important}
 body.nav-min .sb-tools{grid-template-columns:1fr}
@@ -1099,7 +1099,6 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 /* Menú: cada sección con su ícono de color */
 @media(min-width:769px){
   .sidebar .nav[class*="g-"]{background:none;font-weight:600;padding-top:5px;padding-bottom:5px}
-  .nav-label{letter-spacing:0!important}
   .sidebar .nav i.ti{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;font-size:17px;background:color-mix(in srgb,var(--gcd,#fff) 20%,transparent)}
   .sidebar .nav.active i.ti{background:var(--gc);color:var(--gct,#fff)}
 }
@@ -1211,26 +1210,15 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
     <i class="ti ti-selector ts-ico"></i>
   </button>
   <div class="nav-section">
-    <div class="nav-label">Ventas</div>
-    <button class="nav g-ventas active" onclick="go('nueva')" id="nav-nueva"><i class="ti ti-plus"></i><span>Nueva factura</span></button>
-    <button class="nav g-live" onclick="go('live')" id="nav-live"><i class="ti ti-brand-tiktok"></i><span>Modo Live</span></button>
-    <button class="nav g-bazar" onclick="go('bazar')" id="nav-bazar"><i class="ti ti-camera"></i><span>Bazar</span></button>
-    <button class="nav g-ventas" onclick="go('facturas')" id="nav-facturas"><i class="ti ti-file-invoice"></i><span>Facturas</span></button>
-    <button class="nav g-ventas" onclick="go('cartera')" id="nav-cartera"><i class="ti ti-report-money"></i><span>Cartera</span></button>
-    <button class="nav g-ventas" onclick="go('caja')" id="nav-caja"><i class="ti ti-cash-register"></i><span>Caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
-    <div class="nav-label">Clientes</div>
-    <button class="nav g-clientes" onclick="go('clientes')" id="nav-clientes"><i class="ti ti-users"></i><span>Clientes</span></button>
-    <div class="nav-label">Operación</div>
-    <button class="nav g-oper" onclick="go('despachos')" id="nav-despachos"><i class="ti ti-truck-delivery"></i><span>Despachos</span></button>
-    <button class="nav g-oper" onclick="go('inventario')" id="nav-inventario"><i class="ti ti-box"></i><span>Inventario</span></button>
-    <button class="nav g-oper" onclick="go('bultos')" id="nav-bultos" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
-    <button class="nav g-oper" onclick="go('catalogo')" id="nav-catalogo" style="display:none"><i class="ti ti-settings"></i><span>Catálogo</span></button>
-    <button class="nav g-oper" onclick="go('dashboard')" id="nav-dashboard"><i class="ti ti-chart-bar"></i><span>Dashboard</span></button>
-    <div class="nav-label">Administración</div>
-    <button class="nav g-admin" onclick="go('admin')" id="nav-admin"><i class="ti ti-report-analytics"></i><span>Finanzas</span></button>
-    <button class="nav g-admin" onclick="go('usuarios')" id="nav-usuarios"><i class="ti ti-building-store"></i><span>Mi tienda</span></button>
-    <button class="nav g-admin" onclick="go('equipo')" id="nav-equipo"><i class="ti ti-users-group"></i><span>Usuarios</span></button>
-    <button class="nav g-admin" onclick="go('plataforma')" id="nav-plataforma" style="display:none"><i class="ti ti-building-community"></i><span>Tiendas</span></button>
+    <button class="nav g-ventas" onclick="irModulo('ventas')" id="nav-ventas" style="display:none"><i class="ti ti-shopping-bag"></i><span>Ventas</span></button>
+    <button class="nav g-ventas" onclick="irModulo('facturas')" id="nav-facturas" style="display:none"><i class="ti ti-file-invoice"></i><span>Facturas</span></button>
+    <button class="nav g-ventas" onclick="irModulo('caja')" id="nav-caja" style="display:none"><i class="ti ti-cash-register"></i><span>Caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
+    <button class="nav g-clientes" onclick="irModulo('clientes')" id="nav-clientes" style="display:none"><i class="ti ti-users"></i><span>Clientes</span></button>
+    <button class="nav g-oper" onclick="irModulo('despachos')" id="nav-despachos" style="display:none"><i class="ti ti-truck-delivery"></i><span>Despachos</span></button>
+    <button class="nav g-oper" onclick="irModulo('inventario')" id="nav-inventario" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
+    <button class="nav g-admin" onclick="irModulo('finanzas')" id="nav-finanzas" style="display:none"><i class="ti ti-report-analytics"></i><span>Finanzas</span></button>
+    <button class="nav g-admin" onclick="irModulo('tienda')" id="nav-tienda" style="display:none"><i class="ti ti-building-store"></i><span>Mi tienda</span></button>
+    <button class="nav g-admin" onclick="irModulo('plataforma')" id="nav-plataforma" style="display:none"><i class="ti ti-building-community"></i><span>Tiendas</span></button>
     <button class="nav nav-salir" onclick="cerrarSesion()"><i class="ti ti-logout"></i><span>Salir</span></button>
   </div>
   <div class="sidebar-footer">
@@ -1254,8 +1242,11 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 <!-- MAIN -->
 <div class="main g-ventas">
 
+<!-- PESTAÑAS DEL MÓDULO (se mueven a la pantalla abierta) -->
+<div class="nf-seg mod-tabs" id="mod-tabs" style="display:none"></div>
+
 <!-- NUEVA FACTURA -->
-<div class="topbar" id="tb-nueva" style="display:flex"><div class="topbar-title"><i class="ti ti-plus" style="color:var(--purple)"></i> Nueva factura</div></div>
+<div class="topbar" id="tb-nueva" style="display:flex"><div class="topbar-title"><i class="ti ti-shopping-bag"></i> Ventas</div></div>
 <div class="page on" id="page-nueva" style="padding-top:16px">
   <div class="caja-aviso amb" id="nf-caja" style="display:none"><i class="ti ti-lock"></i> <span>La caja de hoy no está abierta.</span> <button class="ab" onclick="cajaAbrirHoy()">Abrir caja</button></div>
   <div class="nf">
@@ -1454,7 +1445,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 </div>
 
 <!-- CARTERA -->
-<div class="topbar" id="tb-cartera" style="display:none"><div class="topbar-title"><i class="ti ti-report-money" style="color:var(--purple)"></i> Cartera</div></div>
+<div class="topbar" id="tb-cartera" style="display:none"><div class="topbar-title"><i class="ti ti-file-invoice"></i> Facturas</div></div>
 <div class="page" id="page-cartera" style="padding-top:16px">
   <div class="cgrid">
     <div class="met"><div class="ml">Total por cobrar</div><div class="mv red" id="c0">$0</div></div>
@@ -1765,13 +1756,13 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
   </div>
 </div>
 
-<div class="topbar" id="tb-dashboard" style="display:none"><div class="topbar-title"><i class="ti ti-chart-bar" style="color:var(--purple)"></i> Dashboard</div></div>
+<div class="topbar" id="tb-dashboard" style="display:none"><div class="topbar-title"><i class="ti ti-report-analytics"></i> Finanzas</div></div>
 <div class="page" id="page-dashboard" style="padding-top:16px">
   <div class="cgrid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
     <div class="met"><div class="ml">Ventas Totales</div><div class="mv pur" id="d0">$0</div></div>
     <div class="met"><div class="ml">Dinero Recaudado</div><div class="mv grn" id="d4">$0</div></div>
     <div class="met"><div class="ml">Facturas hoy</div><div class="mv grn" id="d1">0</div></div>
-    <div class="met"><div class="ml">Saldo en Cartera</div><div class="mv red" id="d2">$0</div></div>
+    <div class="met"><div class="ml">Por cobrar</div><div class="mv red" id="d2">$0</div></div>
     <div class="met"><div class="ml">Clientes</div><div class="mv pur" id="d3">0</div></div>
   </div>
   <div class="card imp-card" id="d-impacto">
@@ -1882,7 +1873,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 
 <!-- USUARIOS Y PERMISOS -->
 <div class="topbar" id="tb-equipo" style="display:none">
-  <div class="topbar-title"><i class="ti ti-users-group" style="color:var(--purple)"></i> Usuarios</div>
+  <div class="topbar-title"><i class="ti ti-building-store"></i> Mi tienda</div>
   <div class="topbar-actions"><button class="btn bp" id="usr-nuevo" onclick="usrAbrir()"><i class="ti ti-user-plus"></i> Nuevo usuario</button></div>
 </div>
 <div class="page" id="page-equipo" style="padding-top:16px">
@@ -1918,12 +1909,6 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
       <button class="ab" onclick="finRef=hoyISO();renderAdmin()">Hoy</button>
     </div>
   </div>
-  <div class="desp-tabs">
-    <button class="desp-tab" id="fin-tab-resumen" onclick="finSetTab('resumen')"><i class="ti ti-chart-pie"></i> Resumen</button>
-    <button class="desp-tab" id="fin-tab-gastos" onclick="finSetTab('gastos')"><i class="ti ti-receipt-2"></i> Gastos <span class="desp-n" id="fin-n-gastos">0</span></button>
-    <button class="desp-tab" id="fin-tab-lives" onclick="finSetTab('lives')"><i class="ti ti-brand-tiktok"></i> Lives y bazares <span class="desp-n" id="fin-n-lives">0</span></button>
-  </div>
-
   <!-- RESUMEN -->
   <div id="fin-resumen">
     <div class="cgrid fin-kpis" id="fin-kpis"></div>
@@ -1943,10 +1928,18 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
         <div id="fin-canales"></div>
       </div>
       <div class="card">
-        <div class="ct"><i class="ti ti-brand-tiktok nf-violeta"></i> Lives y bazares del período</div>
-        <div id="fin-lives-res"></div>
+        <div class="ct"><i class="ti ti-users nf-violeta"></i> Ventas por vendedor</div>
+        <div id="fin-vend"></div>
       </div>
     </div>
+    <div class="card" id="fin-dias-card">
+      <div class="ct"><i class="ti ti-calendar nf-azul"></i> Día a día</div>
+      <div id="fin-dias"></div>
+    </div>
+  </div>
+
+  <!-- COMISIONES -->
+  <div id="fin-comisiones" style="display:none">
     <div class="card" id="fin-com-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
         <div class="ct" style="margin:0"><i class="ti ti-percentage nf-verde"></i> Comisiones de vendedores</div>
@@ -1962,10 +1955,6 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
         </div>
       </div>
       <div id="com-tabla"></div>
-    </div>
-    <div class="card" id="fin-dias-card">
-      <div class="ct"><i class="ti ti-calendar nf-azul"></i> Día a día</div>
-      <div id="fin-dias"></div>
     </div>
   </div>
 
@@ -2177,7 +2166,7 @@ function getGrupoColor(g){
   const idx = Object.keys(CATS).indexOf(g);
   return GCOL_PALETTE[idx % GCOL_PALETTE.length];
 }
-const GRUPO_PAG={"nueva": "ventas", "facturas": "ventas", "cartera": "ventas", "caja": "ventas", "live": "live", "bazar": "bazar", "clientes": "clientes", "despachos": "oper", "inventario": "oper", "bultos": "oper", "catalogo": "oper", "dashboard": "oper", "admin": "admin", "usuarios": "admin", "equipo": "admin", "plataforma": "admin"};
+const GRUPO_PAG={"nueva": "ventas", "facturas": "ventas", "cartera": "ventas", "caja": "ventas", "live": "live", "bazar": "bazar", "clientes": "clientes", "despachos": "oper", "inventario": "oper", "bultos": "oper", "catalogo": "oper", "dashboard": "admin", "admin": "admin", "usuarios": "admin", "equipo": "admin", "plataforma": "admin"};
 // Menú contraído (solo íconos) en computador; se recuerda en este equipo
 function toggleNavMin(){
   const on=!document.body.classList.contains('nav-min');
@@ -2188,6 +2177,43 @@ function toggleNavMin(){
   try{ if(localStorage.getItem('ov_nav_min')) document.body.classList.add('nav-min'); }catch(e){}
   document.querySelectorAll('.sidebar .nav').forEach(b=>{ const t=b.querySelector('span'); if(t && !b.title) b.title=t.textContent; });
 })();
+// Módulos del menú y sus pestañas. p: pantalla (la que se revisa en los permisos), s: parte de esa pantalla
+const MODULOS=[
+  {k:'ventas', t:[{p:'nueva',n:'Nueva factura',i:'plus'},{p:'live',n:'Live',i:'brand-tiktok'},{p:'bazar',n:'Bazar',i:'camera'}]},
+  {k:'facturas', t:[{p:'facturas',n:'Todas',i:'file-invoice'},{p:'cartera',n:'Por cobrar',i:'report-money'}]},
+  {k:'caja', t:[{p:'caja'}]},
+  {k:'clientes', t:[{p:'clientes'}]},
+  {k:'despachos', t:[{p:'despachos'}]},
+  {k:'inventario', t:[{p:'bultos',s:'disponible',n:'Disponible',i:'tag'},{p:'bultos',s:'compras',n:'Compras',i:'truck-loading'}]},
+  {k:'finanzas', t:[{p:'admin',s:'resumen',n:'Resumen',i:'chart-pie'},{p:'dashboard',n:'Resumen',i:'chart-pie'},{p:'admin',s:'gastos',n:'Gastos',i:'receipt-2'},{p:'admin',s:'comisiones',n:'Comisiones',i:'percentage'},{p:'admin',s:'lives',n:'Lives',i:'brand-tiktok'}]},
+  {k:'tienda', t:[{p:'usuarios',s:'datos',n:'Datos',i:'building-store'},{p:'usuarios',s:'cobros',n:'Cobros',i:'alarm'},{p:'equipo',n:'Usuarios',i:'users-group'}]},
+  {k:'plataforma', t:[{p:'plataforma'}]}
+];
+const modSub={bultos:'disponible', usuarios:'datos'}, modUltima={};
+let modPagina='nueva';   // pantalla abierta (live y bazar por separado)
+function subDe(p){ return p==='admin'?finTab:modSub[p]; }
+// Pestañas que esta persona puede ver. Con Finanzas, el resumen completo reemplaza al de solo ventas.
+function modTabs(m){ return m.t.filter(t=>tieneAcceso(t.p) && !(t.p==='dashboard' && tieneAcceso('admin'))); }
+function pintarMenu(){
+  if(!usuarioActual) return;
+  MODULOS.forEach(m=>{ document.getElementById('nav-'+m.k).style.display=modTabs(m).length?'flex':'none'; });
+}
+function irModulo(k){
+  const m=MODULOS.find(x=>x.k===k), ts=modTabs(m); if(!ts.length) return;
+  irPestana(ts.find(t=>t.p+(t.s||'')===modUltima[k]) || ts[0]);
+}
+function irPestana(t){ if(t.s){ if(t.p==='admin') finTab=t.s; else modSub[t.p]=t.s; } go(t.p); }
+function pintarPestanas(){
+  const m=MODULOS.find(x=>x.t.some(t=>t.p===modPagina)), bar=document.getElementById('mod-tabs');
+  document.querySelectorAll('.sidebar .nav').forEach(b=>b.classList.toggle('active', !!m && b.id==='nav-'+m.k));
+  if(!m || !usuarioActual){ bar.style.display='none'; return; }
+  const ts=modTabs(m), on=ts.find(t=>t.p===modPagina && (!t.s || t.s===subDe(t.p)));
+  if(on) modUltima[m.k]=on.p+(on.s||'');
+  bar.style.display=ts.length>1?'':'none';
+  bar.innerHTML=ts.map((t,i)=>'<button type="button" class="'+(t===on?'on':'')+'" aria-pressed="'+(t===on)+'" data-t="'+t.p+(t.s?'-'+t.s:'')+'" onclick="irPestana(modTabs(MODULOS['+MODULOS.indexOf(m)+'])['+i+'])"><i class="ti ti-'+t.i+'"></i> '+t.n+'</button>').join('');
+  const pg=document.querySelector('.page.on'); if(pg && pg.firstElementChild!==bar) pg.prepend(bar);
+  if(innerWidth<=768){ const b=document.getElementById('nav-'+m.k), c=b.parentElement; c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2; const o=bar.querySelector('.on'); if(o) bar.scrollLeft=o.offsetLeft-bar.offsetLeft-40; }
+}
 const PAGES=["nueva","live","facturas","cartera","caja","clientes","inventario","bultos","catalogo","despachos","dashboard","admin","usuarios","equipo","plataforma"];
 
 // PERSISTENCIA localStorage
@@ -2588,19 +2614,17 @@ document.getElementById('reset-confirm-input')?.addEventListener('keydown', func
 
 
 function goInner(p){
-  const navId=p;
+  if(p==='dashboard' && tieneAcceso('admin')){ finTab='resumen'; p='admin'; }
+  const navId=p; modPagina=p;
   if(p==='bazar'||p==='live'){ lvSetModo(p); p='live'; }
   const gm=document.querySelector('.main'); if(gm){ gm.className='main g-'+(GRUPO_PAG[navId]||'ventas'); }
-  const nb=document.getElementById('nav-bazar'); if(nb) nb.classList.remove('active');
   PAGES.forEach(x=>{
     document.getElementById('page-'+x).classList.remove('on');
     const tb=document.getElementById('tb-'+x);if(tb)tb.style.display='none';
-    document.getElementById('nav-'+x).classList.remove('active');
   });
   document.getElementById('page-'+p).classList.add('on');
   const tb=document.getElementById('tb-'+p);if(tb)tb.style.display='flex';
-  document.getElementById('nav-'+p).classList.remove('active');
-  document.getElementById('nav-'+navId).classList.add('active');
+  pintarPestanas();
   if(p==='facturas')rFacturas();
   if(p==='clientes')rClientes();
   if(p==='cartera')rCartera();
@@ -4392,12 +4416,8 @@ function renderAdmin(){
   document.querySelectorAll('#fin-seg button').forEach(b=>b.classList.toggle('on', b.dataset.p===finPeriodo));
   document.getElementById('fin-lbl').textContent=finEtiqueta(rg);
   document.getElementById('fin-fecha').value=finRef;
-  ['resumen','gastos','lives'].forEach(t=>{
-    document.getElementById('fin-tab-'+t).classList.toggle('on', finTab===t);
-    document.getElementById('fin-'+t).style.display=finTab===t?'block':'none';
-  });
-  document.getElementById('fin-n-gastos').textContent=d.gs.length;
-  document.getElementById('fin-n-lives').textContent=d.lives.length;
+  ['resumen','gastos','comisiones','lives'].forEach(t=>{ document.getElementById('fin-'+t).style.display=finTab===t?'block':'none'; });
+  if(paginaActual()==='admin') pintarPestanas();
 
   if(finTab==='resumen'){
     const k=(l,v,cls,sub)=>'<div class="met"><div class="ml">'+l+'</div><div class="mv '+cls+'">'+v+'</div>'+(sub?'<div class="fin-sub">'+sub+'</div>':'')+'</div>';
@@ -4411,12 +4431,11 @@ function renderAdmin(){
       ||'<div class="fin-vacio">Sin gastos en este período.<br><button class="ab" style="margin-top:8px" onclick="finIrGasto()"><i class="ti ti-plus"></i> Registrar gasto</button></div>';
     const cc=CANAL_COLOR;
     document.getElementById('fin-canales').innerHTML=finBarras(d.canales,n=>cc[n]||'#6E9BC5',d.vendido)||'<div class="fin-vacio">Sin ventas en este período.</div>';
-    document.getElementById('fin-lives-res').innerHTML=d.lives.length
-      ? d.lives.map(L=>'<div class="lvh-mini" onclick="lvhAbrir('+jsv(L.id)+')"><span>'+(L.bazar?'Bazar · ':'Live · ')+fechaCorta(L.fecha)+' <span style="color:var(--text3)">· '+L.prendas+' prendas · '+L.clientes.size+' clientes</span></span><b>'+fmt(L.total)+'</b></div>').join('')
-        +(d.lives.length>1?'<div style="display:flex;justify-content:space-between;font-size:12.5px;padding-top:8px;font-weight:700"><span>'+d.lives.length+' lives</span><span>'+fmt(d.lives.reduce((s,L)=>s+L.total,0))+'</span></div>':'')
-      : '<div class="fin-vacio">Sin lives en este período.</div>';
-    comPintarTabla(d);
-    if(document.getElementById('com-config').style.display!=='none') comPintarConfig();
+    const vends={}; d.fs.forEach(f=>{ const v=f.vendedor||'Sin vendedor'; vends[v]=(vends[v]||0)+(Number(f.total)||0); });
+    document.getElementById('fin-vend').innerHTML=finBarras(vends,()=>'#7A4FE0',d.vendido)||'<div class="fin-vacio">Sin ventas en este período.</div>';
+    // La tarjeta de moda circular se comparte con el resumen de quien no tiene Finanzas
+    const imp=document.getElementById('d-impacto'), res=document.getElementById('fin-resumen'); if(imp.parentElement!==res) res.appendChild(imp);
+    pintarImpacto();
     const dc=document.getElementById('fin-dias-card');
     const dias=Object.keys(d.dias).sort();
     dc.style.display=(finPeriodo==='dia'||!dias.length)?'none':'';
@@ -4425,6 +4444,11 @@ function renderAdmin(){
         +dias.map(i=>{ const x=d.dias[i], q=x.v-x.g; return '<tr style="cursor:pointer" onclick="finRef='+jsv(i)+';finPeriodo=\'dia\';renderAdmin()"><td>'+fechaCorta(i)+'</td><td style="text-align:right">'+fmt(x.v)+'</td><td style="text-align:right">'+fmt(x.g)+'</td><td style="text-align:right;font-weight:600;color:'+(q<0?'var(--red)':'var(--green)')+'">'+fmt(q)+'</td></tr>'; }).join('')
         +'<tr style="font-weight:700"><td>Total</td><td style="text-align:right">'+fmt(d.vendido)+'</td><td style="text-align:right">'+fmt(d.tg)+'</td><td style="text-align:right;color:'+(d.quedo<0?'var(--red)':'var(--green)')+'">'+fmt(d.quedo)+'</td></tr></tbody></table>';
     }
+  }
+
+  if(finTab==='comisiones'){
+    comPintarTabla(d);
+    if(document.getElementById('com-config').style.display!=='none') comPintarConfig();
   }
 
   if(finTab==='gastos'){
@@ -4461,14 +4485,12 @@ let esSuperAdmin=false, ptTiendas=[];
 const PT_MODOS={ventas:'Solo ventas', bultos:'Lotes y precios', completo:'Inventario completo'};
 async function ptDetectar(){
   esSuperAdmin=false;
-  const nav=document.getElementById('nav-plataforma'); if(nav) nav.style.display='none';
   try{
     const qs=await Nube.db.collection('tiendas').get();   // las reglas solo dejan listar al administrador
     ptTiendas=[]; qs.forEach(d=>ptTiendas.push(Object.assign({id:d.id},d.data())));
     esSuperAdmin=true;
     if(usuarioActual && !usuarioActual.pages.includes('plataforma')) usuarioActual.pages.push('plataforma');
-    if(nav) nav.style.display='flex';
-    actualizarNavLabels();
+    pintarMenu();
   }catch(e){ /* no es administrador de LIVEpos */ }
 }
 function ptSlug(t){
@@ -4490,7 +4512,7 @@ function ptTextoAcceso(t, clave){
   return ['¡Hola '+(t.ownerNombre||'')+'! Tu tienda *'+t.nombre+'* ya está lista en LIVEpos 🎉','',
     '👉 Entra aquí: '+ptLink(),'📧 Correo: '+t.ownerEmail].concat(clave?['🔑 Clave temporal: '+clave]:[]).concat(['',
     'Te llegó un correo para crear tu propia clave (revisa también spam).',
-    'Al entrar, ve a *Mi tienda* para subir tu logo, y tus cuentas de pago, y a *Usuarios* para crear a tu equipo.']).join('\n');
+    'Al entrar, ve a *Mi tienda* para subir tu logo, y tus cuentas de pago, y crea a tu equipo en la pestaña *Usuarios*.']).join('\n');
 }
 async function ptCrear(){
   const nombre=document.getElementById('pt-nombre').value.trim();
@@ -4643,7 +4665,9 @@ function compartirImpacto(){
   if(navigator.share){ navigator.share({text:t}).catch(()=>{}); return; }
   try{ navigator.clipboard.writeText(t); alert('Texto copiado. Pégalo en tus estados, historias o en el live.'); }catch(e){ prompt('Copia este texto:', t); }
 }
+function pintarImpacto(){ const m=document.getElementById('d-imp-mes'); if(m){ m.textContent=impactoMes(); const tot=prendasVendidas(); document.getElementById('d-imp-total').textContent=tot+' prenda'+(tot!==1?'s':'')+' en total desde que usan LIVEpos. Cada una es una prenda menos en la basura.'; } }
 function rDashboard(){
+  { const imp=document.getElementById('d-impacto'), pg=document.getElementById('page-dashboard'); if(paginaActual()==='dashboard' && imp.parentElement!==pg) pg.appendChild(imp); }
   const total=facturas.reduce((s,f)=>s+f.total,0);
   const recaudado=facturas.reduce((s,f)=>s+(f.total - f.saldo),0);
   const hoy=today();
@@ -4655,7 +4679,7 @@ function rDashboard(){
   document.getElementById('d1').textContent=hoyF;
   document.getElementById('d2').textContent=fmt(car);
   document.getElementById('d3').textContent=clientes.length;
-  { const m=document.getElementById('d-imp-mes'); if(m){ m.textContent=impactoMes(); const tot=prendasVendidas(); document.getElementById('d-imp-total').textContent=tot+' prenda'+(tot!==1?'s':'')+' en total desde que usan LIVEpos. Cada una es una prenda menos en la basura.'; } }
+  pintarImpacto();
 
   // Por canal
   const canales={};
@@ -5884,7 +5908,7 @@ const PERMISOS = [
     {k:'facturar', n:'Nueva factura', d:'Vender en tienda física y mayorista', pages:['nueva']},
     {k:'live',     n:'Modo Live y Bazar', d:'Anotar y facturar lo del live y del bazar', pages:['live','bazar']},
     {k:'facturas', n:'Ver facturas', d:'Consultarlas y enviarlas por WhatsApp', pages:['facturas']},
-    {k:'cartera',  n:'Cartera', d:'Ver quién debe y enviar cobros', pages:['cartera']},
+    {k:'cartera',  n:'Por cobrar', d:'Ver quién debe y enviar cobros', pages:['cartera']},
     {k:'cobrar',   n:'Registrar pagos', d:'Abonos y liquidar facturas pendientes', pide:'facturas'},
     {k:'editar',   n:'Pasar prendas a la 2ª opción', d:'También ve el historial de cambios de cada factura', pide:'facturas'},
     {k:'borrar',   n:'Eliminar facturas y clientas', d:'Queda registrado quién las borró', pide:'facturas'}]},
@@ -5895,7 +5919,7 @@ const PERMISOS = [
     {k:'clientes',   n:'Clientes', d:'Ver y editar los datos de las clientas', pages:['clientes']},
     {k:'despachos',  n:'Despachos', d:'Empacar, enviar y poner guías', pages:['despachos']},
     {k:'inventario', n:'Inventario', d:'Registrar compras y ver lo disponible', pages:['inventario','bultos']},
-    {k:'dashboard',  n:'Dashboard', d:'Totales de ventas y resultados', pages:['dashboard']}]},
+    {k:'dashboard',  n:'Resumen de ventas', d:'Totales de ventas, sin gastos ni ganancias', pages:['dashboard']}]},
   {g:'Administración', p:[
     {k:'finanzas', n:'Finanzas', d:'Gastos, ganancias y comisiones', pages:['admin']}]}
 ];
@@ -6495,11 +6519,7 @@ function aplicarUsuarioUI(){
   if(nm) nm.textContent=u.nombre;
   if(rl) rl.textContent=ROLES[u.rol].nombre;
   // Solo se muestran las secciones a las que el rol tiene acceso
-  document.querySelectorAll('.nav[id^="nav-"]').forEach(btn=>{
-    const pg=btn.id.slice(4); if(pg==='catalogo') return;
-    btn.style.display=u.pages.includes(pg)?'flex':'none';
-  });
-  actualizarNavLabels();
+  pintarMenu();
   const resetBtn=document.getElementById('btn-reset');
   if(resetBtn) resetBtn.style.display=u.rol==='dueno'?'flex':'none';
   // Respaldos (datos personales de clientas): exportar e importar solo el dueño
@@ -6512,17 +6532,6 @@ function aplicarUsuarioUI(){
   goInner(u.pages[0]||'nueva');
   ptDetectar();
   revisarTerminos();
-}
-
-function actualizarNavLabels(){
-  document.querySelectorAll('.nav-label').forEach(label=>{
-    let next=label.nextElementSibling, allHidden=true;
-    while(next && !next.classList.contains('nav-label')){
-      if(next.classList.contains('nav') && next.style.display!=='none'){ allHidden=false; break; }
-      next=next.nextElementSibling;
-    }
-    label.style.display=allHidden?'none':'';
-  });
 }
 
 // El ingreso se hace en la landing (sitio/), en su ventana de inicio de sesión
@@ -6557,6 +6566,8 @@ function go(p){
 }
 
 function renderUsuarios(){
+  document.getElementById('cobros-card').style.display=modSub.usuarios==='cobros'?'':'none';
+  ['marca-card','modo-card'].forEach(x=>{ document.getElementById(x).style.display=modSub.usuarios==='datos'?'':'none'; });
   pintarMarcaForm();
   pintarModoForm();
   const mm=document.getElementById('modo-msg'); if(mm) mm.textContent='';
@@ -6754,11 +6765,6 @@ function aplicarModoUI(){
   const sc=document.getElementById('stock-card'); if(sc) sc.style.display = m==='ventas' ? 'none' : '';
   const sct=document.getElementById('stock-card-t'); if(sct) sct.textContent = m==='bultos' ? 'Disponible por precio' : 'Stock rápido';
   if(usuarioActual){
-    const permitido=id=>tieneAcceso(id.slice(4));
-    const inv=document.getElementById('nav-inventario'), bul=document.getElementById('nav-bultos');
-    if(inv) inv.style.display = (m==='completo' && permitido('nav-inventario')) ? 'flex' : 'none';
-    if(bul) bul.style.display = (m==='bultos' && permitido('nav-bultos')) ? 'flex' : 'none';
-    actualizarNavLabels();
     const p=paginaActual();
     if((p==='inventario' && m!=='completo') || (p==='bultos' && m!=='bultos')) goInner(usuarioActual.pages[0]||'nueva');
   }
@@ -6860,13 +6866,14 @@ function renderBultos(){
   }).join('') : '<div style="color:var(--text3);font-size:13px;padding:10px 0">Aún no hay compras. Dale "Registrar compra" cuando llegue mercancía.</div>';
 
   cont.innerHTML=
-    '<div class="card"><div class="ct" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="ct-t"><i class="ti ti-tag nf-verde"></i> Disponible por precio</span><span style="font-weight:400;font-size:12px;color:var(--text3)" id="bultos-desde2">'+(d.inicio?'Ventas desde el '+new Date(d.inicio).toLocaleDateString('es-CO'):'')+'</span></div>'
+    '<div class="card" id="bl-disponible"><div class="ct" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="ct-t"><i class="ti ti-tag nf-verde"></i> Disponible por precio</span><span style="font-weight:400;font-size:12px;color:var(--text3)" id="bultos-desde2">'+(d.inicio?'Ventas desde el '+new Date(d.inicio).toLocaleDateString('es-CO'):'')+'</span></div>'
     +'<div style="overflow-x:auto"><table class="bl-tabla"><thead><tr><th>Precio</th><th class="num">Entraron</th><th class="num">Vendidas</th><th>Quedan</th><th></th></tr></thead><tbody>'+filasPrecio+'</tbody></table></div>'
     +(d.fuera?'<div class="bl-nota"><i class="ti ti-info-circle"></i> '+d.fuera+' prenda'+(d.fuera!==1?'s':'')+' ('+fmt(d.fueraValor)+') se vendieron a precios que no están en ninguna compra, por ejemplo rebajas. No se descuentan de lo disponible.</div>':'')
     +'</div>'
-    +'<div class="card"><div class="ct"><i class="ti ti-truck-loading nf-azul"></i> Compras</div>'+filasBulto
+    +'<div class="card" id="bl-compras"><div class="ct"><i class="ti ti-truck-loading nf-azul"></i> Compras</div>'+filasBulto
     +(lista.length?'<div class="bl-nota" style="margin-top:10px"><i class="ti ti-info-circle"></i> Las ventas se descuentan por precio, empezando por las compras más antiguas. Las cifras de cada compra son un estimado; lo disponible por precio es exacto.</div>':'')
     +'</div>';
+  ['disponible','compras'].forEach(x=>{ document.getElementById('bl-'+x).style.display=x===modSub.bultos?'':'none'; });
 }
 
 // Resumen corto para el panel de Nueva factura

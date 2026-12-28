@@ -38,7 +38,7 @@ module.exports = async ctx => {
   const msg = await p.evaluate(id => { enviarWhatsApp(id); return decodeURIComponent(window.__url.split('text=')[1]); }, idA);
   ok(msg.includes('Te lo apartamos hasta') && msg.includes('https://pago.ejemplo/ov') && msg.includes('Cambios en 5 días'), 'el WhatsApp lleva el plazo, el link de pago y la política de cambios');
 
-  await p.evaluate(() => { go('usuarios'); });
+  await p.click('#nav-tienda'); await p.click('#mod-tabs [data-t="usuarios-cobros"]');
   ok(await p.inputValue('#cobro-plazo') === '48', 'Mi tienda muestra el plazo (48 h por defecto)');
   await p.selectOption('#cobro-plazo', '0'); await p.click('#cobros-card button:has-text("Guardar")');
   await p.evaluate(() => go('facturas'));
