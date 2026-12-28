@@ -1,6 +1,6 @@
 // Ingreso, menú según el rol y sincronización entre dos equipos
 const { nuevaPagina, sembrar, entrar, nube, filaLive, ok } = require('./helpers');
-const visibles = p => p.$$eval('.sidebar .nav', b => b.filter(x => getComputedStyle(x).display !== 'none').map(x => x.id.replace('nav-', '')));
+const visibles = p => p.$$eval('.sidebar .nav[id]', b => b.filter(x => getComputedStyle(x).display !== 'none').map(x => x.id.replace('nav-', '')));
 
 module.exports = async ctx => {
   const A = await nuevaPagina(ctx);

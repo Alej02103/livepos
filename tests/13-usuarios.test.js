@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { nuevaPagina, sembrar, entrar, nube, ok } = require('./helpers');
-const visibles = p => p.$$eval('.sidebar .nav', b => b.filter(x => getComputedStyle(x).display !== 'none').map(x => x.id.replace('nav-', '')).sort().join(','));
+const visibles = p => p.$$eval('.sidebar .nav[id]', b => b.filter(x => getComputedStyle(x).display !== 'none').map(x => x.id.replace('nav-', '')).sort().join(','));
 const chk = k => '#usr-perms [data-p="' + k + '"]';
 const ficha = async (p, uid) => { await p.waitForSelector('#usr-lista [data-uid="' + uid + '"]'); await p.click('#usr-lista [data-uid="' + uid + '"]'); };
 const cerrada = p => p.waitForSelector('#modal-usr', { state: 'hidden' });

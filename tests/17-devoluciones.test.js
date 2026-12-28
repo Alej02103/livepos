@@ -61,7 +61,7 @@ module.exports = async ctx => {
   // 4) Comisiones: 10% a quien vende, 2% a quien factura el live
   const com = await p.evaluate(() => { AJUSTES.comision = { pct: { 'TikTok Live': 10 }, fact: 2, base: 'vendido' }; return comCalcular({ fs: [{ canal: 'TikTok Live', vendedor: 'Paula', facturador: 'Caro', total: 100000, saldo: 0 }, { canal: 'TikTok Live', vendedor: 'Paula', facturador: 'Paula', total: 100000, saldo: 0 }] }).map(x => x.vendedor + x.com).join(); });
   ok(com === 'Paula20000,Caro2000', 'el que vende gana 10% y el que factura su parte, sin pagar doble a la misma persona: ' + com);
-  await p.evaluate(() => go('admin')); await p.click('#mod-tabs [data-t="admin-comisiones"]'); await p.click('#fin-com-card button:has-text("Configurar")');
+  await p.evaluate(() => { go('admin'); finSetTab('resumen'); }); await p.click('#fin-com-card button:has-text("Configurar")');
   await p.fill('#com-fact', '3'); await p.press('#com-fact', 'Tab'); await p.waitForTimeout(200);
   ok(JSON.parse((await nube(p, 'tiendas/demo/config/ajustes')).json).comision.fact === 3, 'el porcentaje de quien factura queda guardado');
 

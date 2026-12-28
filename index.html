@@ -1101,6 +1101,24 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 .imp-card{border:none;background:var(--green-bg)!important}
 .pz-aviso span,.imp-card span:not(.imp-num){color:var(--text2)!important}.imp-num{color:var(--green)!important}
 .pz-aviso b,.pz-aviso>i{color:var(--red)}
+/* Menú: opciones que se despliegan debajo del módulo */
+.nav-sub{animation:navsub .16s ease-out}
+@keyframes navsub{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.nav-sub{animation:none}}
+.sidebar .nav i.nav-flecha{width:auto!important;height:auto!important;background:none!important;margin-left:auto;font-size:16px!important;color:inherit!important;transition:transform .16s}
+.sidebar .nav.abierto i.nav-flecha{transform:rotate(180deg)}
+.sidebar .nav.una i.nav-flecha{display:none}
+@media(min-width:769px){
+  .sidebar .nav.abierto{color:#fff}
+  .nav-sub{padding-left:22px}
+  body.nav-min .nav-sub{padding-left:0}
+  body.nav-min .sidebar .nav i.nav-flecha{display:none}
+}
+@media(max-width:768px){
+  .sidebar .nav i.nav-flecha{display:none}
+  .nav-sub{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(260px,calc(100vw - 20px));padding:8px;border-radius:18px;background:var(--sb-bg);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 34px rgba(0,0,0,.4);z-index:5}
+  .sidebar .nav-sub .nav.nav-h,.sidebar .nav-sub .nav.nav-h.active{flex-direction:row;justify-content:flex-start;gap:12px;width:100%!important;min-height:50px;margin:0;padding:8px 12px!important;font-size:15px;text-align:left}
+}
 /* Menú: cada sección con su ícono de color */
 @media(min-width:769px){
   .sidebar .nav[class*="g-"]{background:none;font-weight:600;padding-top:5px;padding-bottom:5px}
@@ -1215,13 +1233,15 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
     <i class="ti ti-selector ts-ico"></i>
   </button>
   <div class="nav-section">
-    <button class="nav g-ventas" onclick="irModulo('ventas')" id="nav-ventas" style="display:none"><i class="ti ti-shopping-bag"></i><span>Ventas</span></button>
+    <button class="nav g-ventas" onclick="irModulo('ventas')" id="nav-ventas" aria-expanded="false" aria-controls="nav-sub-ventas" style="display:none"><i class="ti ti-shopping-bag"></i><span>Ventas</span><i class="ti ti-chevron-down nav-flecha" aria-hidden="true"></i></button>
+    <div class="nav-sub" id="nav-sub-ventas" role="group" aria-label="Ventas" style="display:none"></div>
     <button class="nav g-ventas" onclick="irModulo('facturas')" id="nav-facturas" style="display:none"><i class="ti ti-file-invoice"></i><span>Facturas</span></button>
     <button class="nav g-ventas" onclick="irModulo('caja')" id="nav-caja" style="display:none"><i class="ti ti-cash-register"></i><span>Caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
     <button class="nav g-clientes" onclick="irModulo('clientes')" id="nav-clientes" style="display:none"><i class="ti ti-users"></i><span>Clientes</span></button>
     <button class="nav g-oper" onclick="irModulo('despachos')" id="nav-despachos" style="display:none"><i class="ti ti-truck-delivery"></i><span>Despachos</span></button>
     <button class="nav g-oper" onclick="irModulo('inventario')" id="nav-inventario" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
-    <button class="nav g-admin" onclick="irModulo('finanzas')" id="nav-finanzas" style="display:none"><i class="ti ti-report-analytics"></i><span>Finanzas</span></button>
+    <button class="nav g-admin" onclick="irModulo('finanzas')" id="nav-finanzas" aria-expanded="false" aria-controls="nav-sub-finanzas" style="display:none"><i class="ti ti-report-analytics"></i><span>Finanzas</span><i class="ti ti-chevron-down nav-flecha" aria-hidden="true"></i></button>
+    <div class="nav-sub" id="nav-sub-finanzas" role="group" aria-label="Finanzas" style="display:none"></div>
     <button class="nav g-admin" onclick="irModulo('tienda')" id="nav-tienda" style="display:none"><i class="ti ti-building-store"></i><span>Mi tienda</span></button>
     <button class="nav g-admin" onclick="irModulo('plataforma')" id="nav-plataforma" style="display:none"><i class="ti ti-building-community"></i><span>Tiendas</span></button>
     <button class="nav nav-salir" onclick="cerrarSesion()"><i class="ti ti-logout"></i><span>Salir</span></button>
@@ -1941,14 +1961,6 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
         <div id="fin-vend"></div>
       </div>
     </div>
-    <div class="card" id="fin-dias-card">
-      <div class="ct"><i class="ti ti-calendar nf-azul"></i> Día a día</div>
-      <div id="fin-dias"></div>
-    </div>
-  </div>
-
-  <!-- COMISIONES -->
-  <div id="fin-comisiones" style="display:none">
     <div class="card" id="fin-com-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
         <div class="ct" style="margin:0"><i class="ti ti-percentage nf-verde"></i> Comisiones de vendedores</div>
@@ -1965,6 +1977,10 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
         </div>
       </div>
       <div id="com-tabla"></div>
+    </div>
+    <div class="card" id="fin-dias-card">
+      <div class="ct"><i class="ti ti-calendar nf-azul"></i> Día a día</div>
+      <div id="fin-dias"></div>
     </div>
   </div>
 
@@ -2189,13 +2205,14 @@ function toggleNavMin(){
 })();
 // Módulos del menú y sus pestañas. p: pantalla (la que se revisa en los permisos), s: parte de esa pantalla
 const MODULOS=[
-  {k:'ventas', t:[{p:'nueva',n:'Nueva factura',i:'plus'},{p:'live',n:'Live',i:'brand-tiktok'},{p:'bazar',n:'Bazar',i:'camera'}]},
+  // desp: sus opciones se despliegan en el menú en vez de salir como pestañas arriba
+  {k:'ventas', desp:true, t:[{p:'live',n:'Live',i:'brand-tiktok'},{p:'bazar',n:'Bazar',i:'camera'},{p:'nueva',n:'Nueva factura',i:'plus'}]},
   {k:'facturas', t:[{p:'facturas',n:'Todas',i:'file-invoice'},{p:'cartera',n:'Por cobrar',i:'report-money'}]},
   {k:'caja', t:[{p:'caja'}]},
   {k:'clientes', t:[{p:'clientes'}]},
   {k:'despachos', t:[{p:'despachos'}]},
   {k:'inventario', t:[{p:'bultos',s:'disponible',n:'Disponible',i:'tag'},{p:'bultos',s:'compras',n:'Compras',i:'truck-loading'}]},
-  {k:'finanzas', t:[{p:'admin',s:'resumen',n:'Resumen',i:'chart-pie'},{p:'dashboard',n:'Resumen',i:'chart-pie'},{p:'admin',s:'gastos',n:'Gastos',i:'receipt-2'},{p:'admin',s:'comisiones',n:'Comisiones',i:'percentage'},{p:'admin',s:'lives',n:'Lives',i:'brand-tiktok'}]},
+  {k:'finanzas', desp:true, t:[{p:'admin',s:'resumen',n:'Resumen',i:'chart-pie'},{p:'dashboard',n:'Resumen',i:'chart-pie'},{p:'admin',s:'gastos',n:'Gastos',i:'receipt-2'},{p:'admin',s:'lives',n:'Lives',i:'brand-tiktok'}]},
   {k:'tienda', t:[{p:'usuarios',s:'datos',n:'Datos',i:'building-store'},{p:'usuarios',s:'cobros',n:'Cobros',i:'alarm'},{p:'equipo',n:'Usuarios',i:'users-group'}]},
   {k:'plataforma', t:[{p:'plataforma'}]}
 ];
@@ -2207,19 +2224,40 @@ function modTabs(m){ return m.t.filter(t=>tieneAcceso(t.p) && !(t.p==='dashboard
 function pintarMenu(){
   if(!usuarioActual) return;
   MODULOS.forEach(m=>{ document.getElementById('nav-'+m.k).style.display=modTabs(m).length?'flex':'none'; });
+  pintarDesplegable();
 }
+let navDesp='', navModulo='';   // módulo desplegado y módulo de la pantalla abierta
+const navCel=()=>innerWidth<=768;
+function pintarDesplegable(){
+  MODULOS.filter(m=>m.desp).forEach(m=>{
+    const b=document.getElementById('nav-'+m.k), d=document.getElementById('nav-sub-'+m.k), ts=modTabs(m), varias=ts.length>1, ab=varias && navDesp===m.k;
+    b.setAttribute('aria-expanded',ab); b.classList.toggle('abierto',ab); b.classList.toggle('una',!varias);
+    b.classList.toggle('active', navModulo===m.k && (!ab || navCel()));
+    d.style.display=ab?'':'none';
+    if(ab && navCel()){ const c=b.getBoundingClientRect(), w=Math.min(260,innerWidth-20); d.style.left=Math.max(10,Math.min(innerWidth-w-10,c.left+c.width/2-w/2))+'px'; }
+    const gc=[...b.classList].find(x=>x.startsWith('g-'))||'';
+    d.innerHTML=ts.map((t,i)=>{ const on=t.p===modPagina && (!t.s || t.s===subDe(t.p)); return '<button type="button" class="nav nav-h '+gc+(on?' active':'')+'"'+(on?' aria-current="page"':'')+' data-t="'+t.p+(t.s?'-'+t.s:'')+'" title="'+t.n+'" onclick="irDesplegada(\''+m.k+'\','+i+')"><i class="ti ti-'+t.i+'"></i><span>'+t.n+'</span></button>'; }).join('');
+  });
+}
+function irDesplegada(k,i){ if(navCel()) navDesp=''; irPestana(modTabs(MODULOS.find(x=>x.k===k))[i]); pintarDesplegable(); }
+// En el celular la lista flota sobre la barra: se cierra al tocar por fuera
+document.addEventListener('click',e=>{ if(navDesp && navCel() && !e.target.closest('.nav-sub,[aria-controls="nav-sub-'+navDesp+'"]')){ navDesp=''; pintarDesplegable(); } });
 function irModulo(k){
   const m=MODULOS.find(x=>x.k===k), ts=modTabs(m); if(!ts.length) return;
+  if(m.desp && ts.length>1){ navDesp=navDesp===k?'':k; pintarDesplegable(); return; }
   irPestana(ts.find(t=>t.p+(t.s||'')===modUltima[k]) || ts[0]);
 }
 function irPestana(t){ if(t.s){ if(t.p==='admin') finTab=t.s; else modSub[t.p]=t.s; } go(t.p); }
 function pintarPestanas(){
   const m=MODULOS.find(x=>x.t.some(t=>t.p===modPagina)), bar=document.getElementById('mod-tabs');
   document.querySelectorAll('.sidebar .nav').forEach(b=>b.classList.toggle('active', !!m && b.id==='nav-'+m.k));
+  // Al entrar a un módulo desplegable queda abierto; al salir se cierra
+  const k=m?m.k:''; if(k!==navModulo){ navModulo=k; navDesp=m && m.desp && !navCel()?k:''; }
+  pintarDesplegable();
   if(!m || !usuarioActual){ bar.style.display='none'; return; }
   const ts=modTabs(m), on=ts.find(t=>t.p===modPagina && (!t.s || t.s===subDe(t.p)));
   if(on) modUltima[m.k]=on.p+(on.s||'');
-  bar.style.display=ts.length>1?'':'none';
+  bar.style.display=ts.length>1 && !m.desp?'':'none';
   bar.innerHTML=ts.map((t,i)=>'<button type="button" class="'+(t===on?'on':'')+'" aria-pressed="'+(t===on)+'" data-t="'+t.p+(t.s?'-'+t.s:'')+'" onclick="irPestana(modTabs(MODULOS['+MODULOS.indexOf(m)+'])['+i+'])"><i class="ti ti-'+t.i+'"></i> '+t.n+'</button>').join('');
   const pg=document.querySelector('.page.on'); if(pg && pg.firstElementChild!==bar) pg.prepend(bar);
   if(innerWidth<=768){ const b=document.getElementById('nav-'+m.k), c=b.parentElement; c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2; const o=bar.querySelector('.on'); if(o) bar.scrollLeft=o.offsetLeft-bar.offsetLeft-40; }
@@ -4444,7 +4482,7 @@ function renderAdmin(){
   document.querySelectorAll('#fin-seg button').forEach(b=>b.classList.toggle('on', b.dataset.p===finPeriodo));
   document.getElementById('fin-lbl').textContent=finEtiqueta(rg);
   document.getElementById('fin-fecha').value=finRef;
-  ['resumen','gastos','comisiones','lives'].forEach(t=>{ document.getElementById('fin-'+t).style.display=finTab===t?'block':'none'; });
+  ['resumen','gastos','lives'].forEach(t=>{ document.getElementById('fin-'+t).style.display=finTab===t?'block':'none'; });
   if(paginaActual()==='admin') pintarPestanas();
 
   if(finTab==='resumen'){
@@ -4472,9 +4510,6 @@ function renderAdmin(){
         +dias.map(i=>{ const x=d.dias[i], q=x.v-x.g; return '<tr style="cursor:pointer" onclick="finRef='+jsv(i)+';finPeriodo=\'dia\';renderAdmin()"><td>'+fechaCorta(i)+'</td><td style="text-align:right">'+fmt(x.v)+'</td><td style="text-align:right">'+fmt(x.g)+'</td><td style="text-align:right;font-weight:600;color:'+(q<0?'var(--red)':'var(--green)')+'">'+fmt(q)+'</td></tr>'; }).join('')
         +'<tr style="font-weight:700"><td>Total</td><td style="text-align:right">'+fmt(d.vendido)+'</td><td style="text-align:right">'+fmt(d.tg)+'</td><td style="text-align:right;color:'+(d.quedo<0?'var(--red)':'var(--green)')+'">'+fmt(d.quedo)+'</td></tr></tbody></table>';
     }
-  }
-
-  if(finTab==='comisiones'){
     comPintarTabla(d);
     if(document.getElementById('com-config').style.display!=='none') comPintarConfig();
   }
