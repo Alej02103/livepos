@@ -6,7 +6,7 @@ module.exports = async ctx => {
   const p = await nuevaPagina(ctx);
   await sembrar(p, { docs: { 'tiendas/demo/config/bultos': { json: JSON.stringify([{ id: 1, creado: 1, nombre: 'Lote', costo: 1, fecha: '2026-12-01', precios: [{ nombre: 'Prendas', precio: 35000, cantidad: 4 }] }]) } } });
   await entrar(p, 'dueno');
-  const espera = { facturas: 'Todas,Por cobrar', caja: '', clientes: '', despachos: '', inventario: 'Disponible,Compras', tienda: 'Datos,Cobros,Usuarios' };
+  const espera = { facturas: 'Todas,Por cobrar', caja: '', clientes: '', despachos: '', inventario: 'Disponible,Compras' };
   const mal = [];
   for (const k of Object.keys(espera)) { await p.click('#nav-' + k); const t = await tabs(p); if (t !== espera[k] || !(await p.$('#nav-' + k + '.active'))) mal.push(k + ': ' + t); }
   ok(!mal.length, 'cada módulo tiene sus pestañas ' + mal.join(' | '));
@@ -49,6 +49,8 @@ module.exports = async ctx => {
   await p.click('#nav-sub-finanzas [data-t="admin-resumen"]');
   ok(await p.isVisible('#d-impacto') && await p.isVisible('#fin-vend'), 'el resumen de Finanzas trae ventas por vendedor y moda circular');
   ok(!p._errs.length, 'sin errores de JavaScript ' + p._errs.join(' | '));
+  await C.click('#nav-tienda'); await C.click('#nav-sub-tienda [data-t="equipo"]');
+  ok(await C.isVisible('#usr-lista') && await C.isVisible('#tb-equipo button'), 'en el celular el dueño llega a Usuarios y roles desde Mi tienda');
   const V = await nuevaPagina(ctx); await entrar(V, 'vendedor');
   await V.click('#nav-facturas');
   ok(await tabs(V) === '', 'la vendedora no ve la pestaña Por cobrar');

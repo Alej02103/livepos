@@ -10,6 +10,7 @@ module.exports = async ctx => {
   await p.waitForSelector('#ingreso.abierta');
   ok(await p.isVisible('#ing-correo') && p.url().includes('/sitio/'), 'Iniciar sesión abre la ventana en la misma landing');
 
+  await p.waitForFunction(() => document.activeElement.id === 'ing-correo');   // la ventana pone el cursor en el correo al abrir
   await p.fill('#ing-correo', 'dueno@t.com'); await p.fill('#ing-clave', 'mala');
   await p.click('#ing-btn');
   await p.waitForFunction(() => document.getElementById('ing-msg').textContent.length > 0);

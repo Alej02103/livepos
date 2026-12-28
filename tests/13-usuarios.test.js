@@ -22,7 +22,7 @@ module.exports = async ctx => {
   ok(Object.keys(app).every(r => { const m = reglas.match(new RegExp("'" + r + "': \\[([^\\]]*)\\]")); return m && m[1].replace(/[' ]/g, '') === app[r].join(','); }), 'los permisos de cada rol coinciden con las reglas de Firebase');
 
   // Crear una persona con un permiso de más
-  await p.click('#nav-tienda'); await p.click('#mod-tabs [data-t="equipo"]');
+  await p.click('#nav-tienda'); await p.click('#nav-sub-tienda [data-t="equipo"]');
   await p.click('#usr-nuevo');
   ok(await p.isChecked(chk('facturar')) && await p.isChecked(chk('caja')) && !(await p.isChecked(chk('cobrar'))), 'una persona nueva empieza como vendedor');
   await p.fill('#usr-nombre', 'Laura'); await p.fill('#usr-email', 'laura@t.com'); await p.fill('#usr-clave', 'laura2026');

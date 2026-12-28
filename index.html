@@ -1242,7 +1242,8 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
     <button class="nav g-oper" onclick="irModulo('inventario')" id="nav-inventario" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
     <button class="nav g-admin" onclick="irModulo('finanzas')" id="nav-finanzas" aria-expanded="false" aria-controls="nav-sub-finanzas" style="display:none"><i class="ti ti-report-analytics"></i><span>Finanzas</span><i class="ti ti-chevron-down nav-flecha" aria-hidden="true"></i></button>
     <div class="nav-sub" id="nav-sub-finanzas" role="group" aria-label="Finanzas" style="display:none"></div>
-    <button class="nav g-admin" onclick="irModulo('tienda')" id="nav-tienda" style="display:none"><i class="ti ti-building-store"></i><span>Mi tienda</span></button>
+    <button class="nav g-admin" onclick="irModulo('tienda')" id="nav-tienda" aria-expanded="false" aria-controls="nav-sub-tienda" style="display:none"><i class="ti ti-building-store"></i><span>Mi tienda</span><i class="ti ti-chevron-down nav-flecha" aria-hidden="true"></i></button>
+    <div class="nav-sub" id="nav-sub-tienda" role="group" aria-label="Mi tienda" style="display:none"></div>
     <button class="nav g-admin" onclick="irModulo('plataforma')" id="nav-plataforma" style="display:none"><i class="ti ti-building-community"></i><span>Tiendas</span></button>
     <button class="nav nav-salir" onclick="cerrarSesion()"><i class="ti ti-logout"></i><span>Salir</span></button>
   </div>
@@ -2213,7 +2214,7 @@ const MODULOS=[
   {k:'despachos', t:[{p:'despachos'}]},
   {k:'inventario', t:[{p:'bultos',s:'disponible',n:'Disponible',i:'tag'},{p:'bultos',s:'compras',n:'Compras',i:'truck-loading'}]},
   {k:'finanzas', desp:true, t:[{p:'admin',s:'resumen',n:'Resumen',i:'chart-pie'},{p:'dashboard',n:'Resumen',i:'chart-pie'},{p:'admin',s:'gastos',n:'Gastos',i:'receipt-2'},{p:'admin',s:'lives',n:'Lives',i:'brand-tiktok'}]},
-  {k:'tienda', t:[{p:'usuarios',s:'datos',n:'Datos',i:'building-store'},{p:'usuarios',s:'cobros',n:'Cobros',i:'alarm'},{p:'equipo',n:'Usuarios',i:'users-group'}]},
+  {k:'tienda', desp:true, t:[{p:'equipo',n:'Usuarios y roles',i:'users-group'},{p:'usuarios',s:'datos',n:'Datos de la tienda',i:'building-store'},{p:'usuarios',s:'cobros',n:'Cobros',i:'alarm'}]},
   {k:'plataforma', t:[{p:'plataforma'}]}
 ];
 const modSub={bultos:'disponible', usuarios:'datos'}, modUltima={};
