@@ -127,9 +127,90 @@ body, .sidebar, .topbar, .card, .met, .btn, input, select, textarea, .modal-box,
 .caja-hfila{display:grid;grid-template-columns:1.1fr 1.4fr 1fr 1fr;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:9px 4px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit}
 .caja-hfila:hover,.caja-hfila.on{background:var(--bg3)}
 .nav-badge{margin-left:auto;background:var(--amber);color:#fff;font-size:10.5px;font-weight:700;border-radius:10px;padding:1px 7px}
-.f-pago{margin-top:4px}
-.f-pago .pago-ops{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.f-mixto{gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+/* NUEVA FACTURA */
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.nf-sec{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px 20px;margin-bottom:14px}
+.nf-t{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;margin:0 0 14px;color:var(--text)}
+.nf-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:#fff}
+.nf-azul{background:#2F6BFF}.nf-rosa{background:#E5308A}.nf-verde{background:#0B8F5A}
+.nf-l{display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin:0 0 6px}
+#page-nueva input,#page-nueva select,#page-nueva textarea{font-size:14px;padding:10px 12px;border-radius:10px}
+.nf-cli{display:flex;gap:8px}
+.nf-busca{position:relative;flex:1;min-width:0}
+.nf-busca>i{position:absolute;left:12px;top:21px;transform:translateY(-50%);color:#2F6BFF;font-size:17px;pointer-events:none}
+#page-nueva #cli-search{padding-left:38px}
+#cli-results{position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 12px 30px -8px rgba(31,24,52,.3);z-index:50;max-height:240px;overflow-y:auto;margin-top:4px}
+.nf-nuevo{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;border:none;border-radius:10px;padding:0 15px;min-height:42px;background:#2F6BFF;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.nf-nuevo:hover{background:#1F55DB}
+.nf-sel{align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#2F6BFF 10%,var(--bg2))}
+.nf-sel .av{width:38px;height:38px;font-size:13px;background:#2F6BFF;color:#fff}
+.nf-sel b{display:block;font-size:14.5px}.nf-sel span{font-size:12.5px;color:var(--text2)}
+.nf-datos{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:16px}
+.nf-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg3)}
+.nf-seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:none;border-radius:9px;background:none;color:var(--text2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.nf-seg button.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(31,24,52,.18)}
+.nf-seg button.on i{color:#0B8F5A}#f1-seg button.on i{color:#2F6BFF}.nf-seg button.on[data-v="credito"] i{color:#C2570C}
+body.dark .nf-seg button.on{background:var(--border2)}body.dark .nf-seg button.on i{color:#fff!important}
+.irow{display:grid;grid-template-columns:110px minmax(0,1fr) 116px 116px 32px;gap:8px;padding:5px 0;align-items:center}
+.irow.ih{font-size:12.5px;font-weight:600;color:var(--text2);padding:0 0 3px}
+#page-nueva .it-pre{text-align:right;font-weight:600}
+.it-can{display:flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.it-can button{width:36px;flex-shrink:0;border:none;background:none;color:#E5308A;font-size:18px;font-weight:600;cursor:pointer}
+.it-can button:hover{background:var(--bg3)}
+#page-nueva .it-can input{border:none;border-radius:0;padding:10px 0;text-align:center;min-width:0;-moz-appearance:textfield;appearance:textfield}
+#page-nueva .it-pre{-moz-appearance:textfield;appearance:textfield}
+.irow input::-webkit-inner-spin-button{display:none}
+.nf-mas{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:11px;border:1.5px dashed color-mix(in srgb,#E5308A 55%,var(--border2));border-radius:12px;background:none;color:color-mix(in srgb,#E5308A 85%,var(--text));font:inherit;font-weight:600;cursor:pointer}
+.nf-mas:hover{background:color-mix(in srgb,#E5308A 8%,transparent)}
+.nf button:focus-visible,.bancos button:focus-visible{outline:3px solid color-mix(in srgb,#2F6BFF 55%,transparent);outline-offset:2px}
+/* Medios de pago con el color de cada banco. --m: color, --mt: texto encima */
+.m-efectivo{--m:#0B8F5A;--mt:#fff}
+.m-nequi{--m:#200020;--mt:#fff;--m2:#DA0081}
+.m-bancolombia{--m:#FDDA24;--mt:#2C2A29}
+.m-daviplata{--m:#DF1B25;--mt:#fff}
+.m-transferencia{--m:#2F6BFF;--mt:#fff}
+.m-credito{--m:#B9500A;--mt:#fff}
+#abono-metodos{margin-top:6px}
+.bancos{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:0 0 10px}
+.banco{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;min-height:74px;padding:11px 12px;border:none;border-radius:13px;background:var(--m);color:var(--mt);font:inherit;font-size:13.5px;font-weight:700;text-align:left;line-height:1.2;cursor:pointer;transition:background .15s,color .15s}
+.banco i{font-size:20px;color:var(--mt)}
+.banco.m-nequi i{color:#FF4DB3}
+.bancos.elegido .banco:not(.on){background:color-mix(in srgb,var(--m2,var(--m)) 14%,var(--bg2));color:var(--text)}
+.bancos.elegido .banco:not(.on) i{color:color-mix(in srgb,var(--m2,var(--m)) 75%,var(--text))}
+.bancos.elegido .banco:not(.on):hover{background:color-mix(in srgb,var(--m2,var(--m)) 28%,var(--bg2))}
+.banco.on{box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--m2,var(--m))}
+.banco.on::after{content:"\2713";position:absolute;top:9px;right:11px;font-size:16px;font-weight:800}
+.m-punto{display:inline-block;width:11px;height:11px;border-radius:4px;background:var(--m2,var(--m,#999));margin-right:5px;vertical-align:-1px}
+.f-pago{margin-top:16px}
+/* El recibo toma el color del medio con que pagan */
+.nf-der{position:sticky;top:64px}
+.nf-ticket{--m:#6B3FA0;--mt:#fff;margin-bottom:14px}
+.nf-ticket.m-efectivo{--m:#0B8F5A}.nf-ticket.m-nequi{--m:#200020}.nf-ticket.m-bancolombia{--m:#FDDA24;--mt:#2C2A29}.nf-ticket.m-daviplata{--m:#DF1B25}.nf-ticket.m-transferencia{--m:#2F6BFF}.nf-ticket.m-credito{--m:#B9500A}
+.nf-cab{position:relative;background:var(--m);color:var(--mt);border-radius:18px 18px 0 0;padding:18px 20px 24px;transition:background .25s,color .25s}
+.nf-cab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:8px;background:radial-gradient(circle at 8px 9px,var(--bg2) 6px,transparent 6.5px) 0 0/16px 8px repeat-x}
+.nf-cab-l{font-size:13.5px;font-weight:600}
+.nf-cab strong{display:block;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:42px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nf-cab-m{display:block;font-size:13px;font-weight:600;margin-top:4px;min-height:18px}
+.nf-ticket.m-nequi .nf-cab-m{color:#FF6BC1}
+.nf-papel{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 18px 18px;padding:14px 20px 20px}
+#nf-lineas{margin-bottom:14px}
+.nf-lin{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13.5px}
+.nf-lin span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nf-lin span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+.nf-nada{font-size:13px;color:var(--text2);padding:4px 0}
+.nf-papel .btn.nf-crear{width:100%;justify-content:center;padding:14px;margin-top:14px;font-size:15.5px;font-weight:700;border-radius:12px}
+@media(max-width:1080px){.nf{grid-template-columns:minmax(0,1fr)}.nf-der{position:static}}
+@media(max-width:768px){
+  #page-nueva input,#page-nueva select,#page-nueva textarea{font-size:16px}
+  .nf-sec{padding:16px 14px}
+  .nf-datos{grid-template-columns:1fr}
+  .irow.ih{display:none}
+  .bancos{grid-template-columns:1fr 1fr}.banco:last-child:nth-child(odd){grid-column:1/-1}
+  .irow{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 72px 36px;grid-template-areas:"dsc dsc dsc x" "cod pre can can";padding:12px 0;border-bottom:1px solid var(--border)}
+  .irow .it-dsc{grid-area:dsc}.irow .it-cod{grid-area:cod}.irow .it-pre{grid-area:pre}.irow .it-can{grid-area:can}.irow .it-x{grid-area:x;justify-self:end}
+}
+@media(prefers-reduced-motion:reduce){.nf-cab,.banco{transition:none}}
+.f-mixto{gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px}
 .f-mixto select,.f-mixto input{width:auto;max-width:170px}
 @media(max-width:700px){
   .caja-dos{grid-template-columns:1fr;gap:4px}
@@ -176,9 +257,6 @@ input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border2
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,63,160,0.1)}
 
 /* FACTURA ITEMS */
-.irow{display:grid;grid-template-columns:1fr 1fr 85px 60px 32px;gap:6px;padding:8px;border-bottom:1px solid var(--border);align-items:center}
-.irow.ih{background:var(--bg3);font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
-.irow:last-child{border-bottom:none}
 
 /* TOTALS */
 .tbox{background:var(--bg3);border-radius:10px;padding:14px}
@@ -296,8 +374,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
   .nav span{display:none}.nav{justify-content:center;padding:12px}
   .main{margin-left:56px}
   .fg{grid-template-columns:1fr}
-  .irow{grid-template-columns:1fr 70px 50px 28px}
-  .irow .irow-desc{display:none}
   .topbar-title{font-size:14px}
 }
 
@@ -435,7 +511,7 @@ body.dark .lv-wa{background:#0f2a1b!important;border-color:#1f5134!important;col
 .usr-row .btn{padding:5px 9px;font-size:12px}
 .usr-off{opacity:.55}
 .usr-av{width:32px;height:32px;border-radius:50%;background:var(--purple-light);color:var(--purple);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-body:has(#modal-usr:not(.hidden)) .theme-toggle{display:none}
+body:has(.modal-ov:not(.hidden)) .theme-toggle{display:none}
 .usr-sec{font-weight:700;font-size:13px;margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
 .usr-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .usr-rol{text-align:left;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--text);font:inherit}
@@ -503,10 +579,6 @@ body:has(#modal-usr:not(.hidden)) .theme-toggle{display:none}
 .bl-sug:hover{border-color:var(--purple);color:var(--purple)}
 
 /* ── Pagos con comprobante ── */
-.pago-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.pago-op{border:1px solid var(--border2);background:var(--bg2);color:var(--text);border-radius:8px;padding:8px 11px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.pago-op:hover{border-color:var(--purple)}
-.pago-op.on{background:var(--purple);border-color:var(--purple);color:#fff}
 .comp-drop{border:1.5px dashed var(--border2);border-radius:10px;padding:14px;text-align:center;background:var(--bg3)}
 .comp-drop.arrastre{border-color:var(--purple);background:var(--purple-light)}
 .comp-prev{align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:8px}
@@ -1071,35 +1143,24 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <!-- NUEVA FACTURA -->
 <div class="topbar" id="tb-nueva" style="display:flex"><div class="topbar-title"><i class="ti ti-plus" style="color:var(--purple)"></i> Nueva factura</div></div>
 <div class="page on" id="page-nueva" style="padding-top:16px">
-  <div style="display:grid;grid-template-columns:1fr 300px;gap:16px">
-    <div>
-      <div class="card">
-        <div class="ct">Datos de la venta</div>
-        <div class="fg">
-          <div>
-            <label>Cliente</label>
-            <div style="display:flex;gap:6px;align-items:flex-start">
-              <div style="flex:1;position:relative">
-                <div style="position:relative">
-                  <i class="ti ti-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none"></i>
-                  <input id="cli-search" placeholder="Buscar por nombre, cédula o teléfono..." 
-                    style="padding-left:32px" oninput="buscarCliente()" onfocus="buscarCliente()" autocomplete="off">
-                </div>
-                <div id="cli-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);z-index:50;max-height:200px;overflow-y:auto;margin-top:3px"></div>
-                <div id="cli-selected" style="display:none;margin-top:6px;background:var(--purple-light);border:1px solid var(--border);border-radius:8px;padding:8px 12px;align-items:center;justify-content:space-between">
-                  <div class="crow">
-                    <div class="av" id="cli-sel-av"></div>
-                    <div>
-                      <div style="font-weight:600;font-size:13px" id="cli-sel-name"></div>
-                      <div style="font-size:11px;color:var(--text2)" id="cli-sel-info"></div>
-                    </div>
-                  </div>
-                  <button class="btn bs" onclick="limpiarCliente()" title="Cambiar cliente"><i class="ti ti-x"></i></button>
-                </div>
-                <input type="hidden" id="f0">
-              </div>
-              <button class="btn bs bp" onclick="toggleMF()" title="Crear cliente nuevo"><i class="ti ti-user-plus"></i> Nuevo</button>
-            </div>
+  <div class="nf">
+    <div class="nf-izq">
+      <section class="nf-sec">
+        <h3 class="nf-t"><i class="ti ti-user nf-ic nf-azul"></i> Cliente</h3>
+        <div class="nf-cli" id="cli-buscar">
+          <div class="nf-busca">
+            <i class="ti ti-search"></i>
+            <input id="cli-search" aria-label="Buscar cliente" placeholder="Nombre o teléfono" oninput="buscarCliente()" onfocus="buscarCliente()" autocomplete="off">
+            <div id="cli-results" style="display:none"></div>
+          </div>
+          <button class="nf-nuevo" onclick="toggleMF()" title="Crear cliente nuevo"><i class="ti ti-user-plus"></i> Nuevo</button>
+        </div>
+        <div id="cli-selected" class="nf-sel" style="display:none">
+          <div class="av" id="cli-sel-av"></div>
+          <div style="flex:1;min-width:0"><b id="cli-sel-name"></b><span id="cli-sel-info"></span></div>
+          <button class="ab" onclick="limpiarCliente()">Cambiar</button>
+        </div>
+        <input type="hidden" id="f0">
             <div class="mf" id="mf">
               <div class="mft"><i class="ti ti-user-plus"></i> Cliente rápido</div>
               <div class="fg"><div><label>Nombre *</label><input id="mf0" placeholder="Nombre y apellido"></div><div><label>Teléfono</label><input id="mf1" placeholder="Celular"></div></div>
@@ -1109,59 +1170,66 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
                 <button class="btn bs bp" onclick="saveClienteR()"><i class="ti ti-check"></i> Guardar y seleccionar</button>
               </div>
             </div>
-          </div>
-          <div><label>Canal de venta</label>
-            <select id="f1"><option>Tienda Física</option><option>Mayorista</option></select>
-          </div>
+        <div class="nf-datos">
+          <div><span class="nf-l">Canal de venta</span>
+            <div class="nf-seg" id="f1-seg">
+              <button type="button" data-v="Tienda Física" onclick="nfElegir('f1',this.dataset.v)"><i class="ti ti-building-store"></i> Tienda física</button>
+              <button type="button" data-v="Mayorista" onclick="nfElegir('f1',this.dataset.v)"><i class="ti ti-packages"></i> Mayorista</button>
+            </div>
+            <select id="f1" hidden><option>Tienda Física</option><option>Mayorista</option></select></div>
+          <div><label class="nf-l" for="f2">Vendedor</label><select id="f2"></select></div>
         </div>
-        <div class="fg">
-          <div><label>Vendedor</label>
-            <select id="f2"></select>
-          </div>
-          <div><label>Modalidad de pago</label>
-            <select id="f3" onchange="fPagoPintar()"><option value="contado">Contado</option><option value="credito">Crédito / Fiado</option></select>
-          </div>
+      </section>
+
+      <section class="nf-sec">
+        <h3 class="nf-t"><i class="ti ti-hanger nf-ic nf-rosa"></i> Prendas</h3>
+        <div class="irow ih"><span id="ih-grupo">Grupo / Categoría</span><span>Descripción</span><span>Precio</span><span>Cantidad</span><span></span></div>
+        <div id="ic"></div>
+        <button class="nf-mas" onclick="addItem(true)"><i class="ti ti-plus"></i> Agregar prenda</button>
+      </section>
+
+      <section class="nf-sec">
+        <h3 class="nf-t"><i class="ti ti-wallet nf-ic nf-verde"></i> Pago</h3>
+        <div class="nf-seg" id="f3-seg">
+          <button type="button" data-v="contado" onclick="nfElegir('f3',this.dataset.v)"><i class="ti ti-circle-check"></i> Paga ya</button>
+          <button type="button" data-v="credito" onclick="nfElegir('f3',this.dataset.v)"><i class="ti ti-clock"></i> Fiado / crédito</button>
         </div>
+        <select id="f3" onchange="fPagoPintar()" hidden><option value="contado">Contado</option><option value="credito">Crédito / Fiado</option></select>
         <div class="f-pago" id="f-pago">
-          <label>¿Cómo pagó?</label>
-          <div class="pago-ops" id="f-metodos"></div>
+          <span class="nf-l">¿Cómo pagó?</span>
+          <div class="bancos" id="f-metodos"></div>
           <input type="hidden" id="f-metodo">
           <button type="button" class="ab" id="f-mixto-btn" onclick="fMixto(true)"><i class="ti ti-arrows-split"></i> Pagó con dos medios</button>
           <div class="f-mixto" id="f-mixto" style="display:none">
-            <span style="font-size:12.5px">y además</span>
-            <input id="f-monto2" inputmode="numeric" placeholder="Valor">
-            <span style="font-size:12.5px">por</span>
-            <select id="f-metodo2"></select>
-            <button type="button" class="ab ab-ico" onclick="fMixto(false)" title="Quitar"><i class="ti ti-x"></i></button>
+            <span>y además</span>
+            <input id="f-monto2" inputmode="numeric" placeholder="Valor" aria-label="Valor del segundo medio" oninput="nfTicket()">
+            <span>por</span>
+            <select id="f-metodo2" aria-label="Segundo medio" onchange="nfTicket()"></select>
+            <button type="button" class="ab ab-ico" onclick="fMixto(false)" title="Quitar" aria-label="Quitar segundo medio"><i class="ti ti-x"></i></button>
           </div>
         </div>
-      </div>
-      <div class="card">
-        <div class="ct">Artículos vendidos</div>
-        <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px">
-          <div class="irow ih"><span id="ih-grupo">Grupo / Categoría</span><span class="irow-desc">Descripción</span><span>Precio</span><span>Cant.</span><span></span></div>
-          <div id="ic"></div>
-        </div>
-        <button class="btn bs" onclick="addItem()"><i class="ti ti-plus"></i> Agregar artículo</button>
-      </div>
+      </section>
     </div>
-    <div>
-      <div class="card">
-        <div class="ct">Resumen de venta</div>
-        <div class="tbox">
-          <div class="tr2"><span style="color:var(--text2)">Subtotal</span><span id="rs">$0</span></div>
-          <div class="tr2 fin"><span>Total</span><span id="rt">$0</span></div>
+
+    <aside class="nf-der">
+      <div class="nf-ticket" id="nf-ticket">
+        <div class="nf-cab">
+          <span class="nf-cab-l" id="nf-n">Total</span>
+          <strong id="rt">$0</strong>
+          <span class="nf-cab-m" id="nf-medio"></span>
         </div>
-        <div style="height:12px"></div>
-        <div class="fg f1"><label>Observaciones</label><textarea id="fobs" rows="3" placeholder="Notas del pedido, dirección de envío..."></textarea></div>
-        <div style="height:10px"></div>
-        <button class="btn bp" style="width:100%;justify-content:center;padding:10px" onclick="crearFactura()"><i class="ti ti-receipt"></i> Crear factura</button>
+        <div class="nf-papel">
+          <div id="nf-lineas"></div>
+          <label class="nf-l" for="fobs">Observaciones</label>
+          <textarea id="fobs" rows="2" placeholder="Notas del pedido, dirección de envío…"></textarea>
+          <button class="btn bp nf-crear" onclick="crearFactura()"><i class="ti ti-receipt"></i> Crear factura</button>
+        </div>
       </div>
-      <div class="card" id="stock-card">
-        <div class="ct" id="stock-card-t">Stock rápido</div>
-        <div id="stock-quick" style="font-size:12px;color:var(--text2)">Selecciona grupo y categoría para ver disponibilidad.</div>
+      <div class="nf-sec" id="stock-card">
+        <h3 class="nf-t" id="stock-card-t">Stock rápido</h3>
+        <div id="stock-quick" style="font-size:12.5px;color:var(--text2)">Selecciona grupo y categoría para ver disponibilidad.</div>
       </div>
-    </div>
+    </aside>
   </div>
 </div>
 
@@ -2537,7 +2605,7 @@ function renderCaja(){
 
   const metodos=Object.keys(d.porMet).sort((a,b)=>d.porMet[b].total-d.porMet[a].total);
   document.getElementById('caja-metodos').innerHTML=(metodos.length
-    ? metodos.map(m=>'<div class="caja-fila"><span><i class="ti '+(esEfectivo(m)?'ti-cash':'ti-building-bank')+'"></i> '+lvEsc(m)+' <span class="caja-n">'+d.porMet[m].n+'</span></span><b>'+fmt(d.porMet[m].total)+'</b></div>').join('')
+    ? metodos.map(m=>'<div class="caja-fila"><span><i class="m-punto '+metodoClase(m)+'"></i> '+lvEsc(m)+' <span class="caja-n">'+d.porMet[m].n+'</span></span><b>'+fmt(d.porMet[m].total)+'</b></div>').join('')
     : '<div class="fin-vacio">Aún no hay pagos este día.</div>')
     +(d.sinMetodo.n?'<div class="caja-nota amb"><i class="ti ti-info-circle"></i> '+d.sinMetodo.n+' venta'+(d.sinMetodo.n!==1?'s':'')+' de contado ('+fmt(d.sinMetodo.total)+') no tienen guardado cómo pagaron. Desde ahora LIVEpos lo pide en cada venta.</div>':'');
   const canales=Object.keys(d.ventas.porCanal), vends=Object.keys(d.ventas.porVendedor);
@@ -2785,14 +2853,42 @@ function fPagoPintar(){
   const wrap=document.getElementById('f-pago'); if(!wrap) return;
   const contado=document.getElementById('f3').value==='contado';
   wrap.style.display=contado?'':'none';
-  const actual=document.getElementById('f-metodo').value;
-  document.getElementById('f-metodos').innerHTML=METODOS_PAGO.map(m=>
-    '<button type="button" class="pago-op'+(m===actual?' on':'')+'" data-m="'+m+'" onclick="fElegirMetodo(this.dataset.m)"><i class="ti '+(esEfectivo(m)?'ti-cash':'ti-building-bank')+'"></i> '+(m==='Transferencia'?'Otra transferencia':m)+'</button>').join('');
+  metodosPintar(document.getElementById('f-metodos'), document.getElementById('f-metodo').value, 'fElegirMetodo');
   const s2=document.getElementById('f-metodo2');
   if(s2 && !s2.options.length) s2.innerHTML=METODOS_PAGO.map(m=>'<option>'+m+'</option>').join('');
+  ['f1','f3'].forEach(nfSeg);
+  nfTicket();
+}
+// Botones de Canal y de Paga ya / Fiado (el valor queda en su lista oculta)
+function nfSeg(id){ const v=document.getElementById(id).value; document.querySelectorAll('#'+id+'-seg button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+function nfElegir(id, v){ document.getElementById(id).value=v; fPagoPintar(); }
+// Botones de medios de pago, con el color de cada banco (Nueva factura y Registrar abono)
+function metodoClase(m){ const c={efectivo:'efectivo',nequi:'nequi',bancolombia:'bancolombia',daviplata:'daviplata'}[String(m||'').trim().toLowerCase()]; return 'm-'+(c||'transferencia'); }
+function metodoIcono(m){ return esEfectivo(m)?'ti-cash':/nequi|daviplata/i.test(m)?'ti-device-mobile':m==='Transferencia'?'ti-transfer':'ti-building-bank'; }
+function metodosPintar(cont, actual, fn){
+  const foco=cont.contains(document.activeElement) ? document.activeElement.dataset.m : '';
+  cont.classList.toggle('elegido', !!actual);
+  cont.innerHTML=METODOS_PAGO.map(m=>'<button type="button" class="banco '+metodoClase(m)+(m===actual?' on':'')+'" data-m="'+m+'" aria-pressed="'+(m===actual)+'" onclick="'+fn+'(this.dataset.m)"><i class="ti '+metodoIcono(m)+'"></i>'+(m==='Transferencia'?'Otra transferencia':m)+'</button>').join('');
+  if(foco){ const b=cont.querySelector('[data-m="'+foco+'"]'); if(b) b.focus(); }
+}
+// Recibo de la derecha: prendas, total y medio de pago mientras se escribe
+function nfTicket(){
+  const v=i=>(document.getElementById(i)||{}).value||'', lin=[]; let total=0, n=0;
+  for(let i=1;i<=ic;i++){
+    const p=parseFloat(v('pre'+i))||0, c=parseInt(v('can'+i))||0; if(!p||!c) continue;
+    total+=p*c; n+=c;
+    lin.push('<div class="nf-lin"><span>'+(c>1?c+' × ':'')+lvEsc(v('dsc'+i).trim()||v('cat'+i)||(v('cod'+i).trim()?'Código '+v('cod'+i).trim():'Prenda'))+'</span><span>'+fmt(p*c)+'</span></div>');
+  }
+  document.getElementById('nf-lineas').innerHTML=lin.join('')||'<div class="nf-nada">Las prendas aparecen aquí cuando les pones precio.</div>';
+  document.getElementById('nf-n').textContent=n?'Total, '+n+' prenda'+(n!==1?'s':''):'Total';
+  document.getElementById('rt').textContent=fmt(total);
+  const fiado=v('f3')==='credito', m=v('f-metodo'), nom=x=>x==='Transferencia'?'Otra transferencia':x;
+  const mixto=document.getElementById('f-mixto').style.display!=='none', v2=mixto?lvParsePrecio(v('f-monto2')):0, m2=v('f-metodo2');
+  document.getElementById('nf-ticket').className='nf-ticket'+(fiado?' m-credito':m?' '+metodoClase(m):'');
+  document.getElementById('nf-medio').textContent=fiado?'Queda debiendo':!m?'Falta elegir cómo pagó':v2>0&&v2<total&&m2!==m?nom(m)+' '+fmt(total-v2)+' y '+nom(m2)+' '+fmt(v2):'Paga con '+(esEfectivo(m)?'efectivo':m==='Transferencia'?'otra transferencia':m);
 }
 function fElegirMetodo(m){ document.getElementById('f-metodo').value=m; fPagoPintar(); }
-function fMixto(on){ document.getElementById('f-mixto').style.display=on?'flex':'none'; document.getElementById('f-mixto-btn').style.display=on?'none':''; if(!on) document.getElementById('f-monto2').value=''; }
+function fMixto(on){ document.getElementById('f-mixto').style.display=on?'flex':'none'; document.getElementById('f-mixto-btn').style.display=on?'none':''; if(!on) document.getElementById('f-monto2').value=''; nfTicket(); }
 function fPagoReset(){ const m=document.getElementById('f-metodo'); if(!m) return; m.value=''; fMixto(false); fPagoPintar(); }
 
 // ── CLIENTE RÁPIDO ────────────────────────────────────────────────
@@ -2880,13 +2976,13 @@ function seleccionarCliente(id){
   document.getElementById('cli-sel-av').textContent=ini(c.nombre);
   document.getElementById('cli-sel-name').textContent=c.nombre;
   document.getElementById('cli-sel-info').textContent=[c.telefono,c.cedula,c.canal].filter(Boolean).join(' · ');
-  document.getElementById('cli-search').style.display='none';
+  document.getElementById('cli-buscar').style.display='none';
 }
 
 function limpiarCliente(){
   document.getElementById('f0').value='';
   document.getElementById('cli-selected').style.display='none';
-  document.getElementById('cli-search').style.display='block';
+  document.getElementById('cli-buscar').style.display='';
   document.getElementById('cli-search').value='';
   document.getElementById('cli-search').focus();
 }
@@ -2902,32 +2998,34 @@ function initF(){
   // Reset cliente search
   document.getElementById('f0').value='';
   document.getElementById('cli-search').value='';
-  document.getElementById('cli-search').style.display='block';
+  document.getElementById('cli-buscar').style.display='';
   document.getElementById('cli-results').style.display='none';
   document.getElementById('cli-selected').style.display='none';
   calcT();addItem();
   fPagoReset();
 }
 
-function addItem(){
+function canItem(id, d){ const e=document.getElementById('can'+id); e.value=Math.max(1,(parseInt(e.value)||1)+d); calcT(); }
+function addItem(foco){
   ic++;const id=ic;
   const d=document.createElement('div');
   d.className='irow';d.id='it'+id;
   const primera = modoInv()==='completo'
-    ? `<div style="display:flex;flex-direction:column;gap:4px">
+    ? `<div class="it-cod" style="display:flex;flex-direction:column;gap:4px">
       <select onchange="updCats(${id},this.value);updStockQ()" style="font-size:12px">
         <option value="">Grupo...</option>
         ${Object.keys(CATS).map(g=>`<option value="${g}">${g}</option>`).join('')}
       </select>
       <select id="cat${id}" onchange="updStockQ()" style="font-size:12px"><option value="">Categoría...</option></select>
     </div>`
-    : `<input type="text" id="cod${id}" placeholder="Código" style="font-size:12px" autocomplete="off">`;
+    : `<input type="text" class="it-cod" id="cod${id}" placeholder="Código" aria-label="Código" autocomplete="off" oninput="calcT()">`;
   d.innerHTML=primera+`
-    <input type="text" placeholder="Descripción" class="irow-desc" style="font-size:12px" id="dsc${id}">
-    <input type="number" placeholder="$0" min="0" style="font-size:12px;text-align:right" id="pre${id}" oninput="calcT()">
-    <input type="number" placeholder="1" min="1" value="1" style="font-size:12px;text-align:center" id="can${id}" oninput="calcT()">
-    <button class="ab ab-ico ab-del" onclick="rmItem(${jsv(id)})" title="Quitar artículo" aria-label="Quitar artículo"><i class="ti ti-x"></i></button>`;
+    <input type="text" class="it-dsc" placeholder="Descripción" aria-label="Descripción" id="dsc${id}" oninput="calcT()">
+    <input type="number" class="it-pre" placeholder="Precio" aria-label="Precio" min="0" inputmode="numeric" id="pre${id}" oninput="calcT()">
+    <div class="it-can"><button type="button" onclick="canItem(${jsv(id)},-1)" aria-label="Quitar una">−</button><input type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad" id="can${id}" oninput="calcT()"><button type="button" onclick="canItem(${jsv(id)},1)" aria-label="Agregar una">+</button></div>
+    <button class="ab ab-ico ab-del it-x" onclick="rmItem(${jsv(id)})" title="Quitar prenda" aria-label="Quitar prenda"><i class="ti ti-x"></i></button>`;
   document.getElementById('ic').appendChild(d);
+  if(foco){ const e=document.getElementById((innerWidth>768&&document.getElementById('cod'+id)?'cod':'dsc')+id); if(e) e.focus(); }
 }
 
 function updCats(id,g){
@@ -2957,14 +3055,7 @@ function updStockQ(){
 function rmItem(id){const e=document.getElementById('it'+id);if(e)e.remove();calcT();updStockQ();}
 
 function calcT(){
-  let s=0;
-  for(let i=1;i<=ic;i++){
-    const p=parseFloat(document.getElementById('pre'+i)?.value||0);
-    const q=parseInt(document.getElementById('can'+i)?.value||0);
-    if(!isNaN(p)&&!isNaN(q))s+=p*q;
-  }
-  document.getElementById('rs').textContent=fmt(s);
-  document.getElementById('rt').textContent=fmt(s);
+  nfTicket();
 }
 
 function crearFactura(){
@@ -6726,9 +6817,7 @@ function comprimirImagen(file, maxLado){
 function pintarMetodosAbono(){
   const cont=document.getElementById('abono-metodos'); if(!cont) return;
   const actual=document.getElementById('abono-metodo').value;
-  cont.innerHTML=METODOS_PAGO.map(m=>
-    '<button type="button" class="pago-op'+(m===actual?' on':'')+'" data-m="'+m+'" onclick="elegirMetodoAbono(this.dataset.m)">'
-    +'<i class="ti '+(esEfectivo(m)?'ti-cash':'ti-building-bank')+'"></i> '+(m==='Transferencia'?'Otra transferencia':m)+'</button>').join('');
+  metodosPintar(cont, actual, 'elegirMetodoAbono');
   const zona=document.getElementById('abono-comp-zona');
   if(zona) zona.style.display = (actual && !esEfectivo(actual)) ? '' : 'none';
 }
@@ -7174,7 +7263,7 @@ nubeIniciar();
       <div style="margin-bottom:12px">
         <label>¿Cómo pagó? *</label>
         <select id="abono-metodo" style="display:none"><option value=""></option><option>Efectivo</option><option>Nequi</option><option>Bancolombia</option><option>Daviplata</option><option>Transferencia</option></select>
-        <div class="pago-ops" id="abono-metodos"></div>
+        <div class="bancos" id="abono-metodos"></div>
       </div>
       <div id="abono-comp-zona" style="display:none;margin-bottom:12px">
         <label>Comprobante del pago</label>
