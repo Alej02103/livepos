@@ -65,7 +65,7 @@ body, .sidebar, .topbar, .card, .met, .btn, input, select, textarea, .modal-box,
 .brand-logo{font-size:20px;font-weight:700;color:var(--purple);letter-spacing:-0.5px}
 .brand-sub{font-size:11px;color:var(--text3);margin-top:2px}
 .nav-section{padding:8px 0;flex:1}
-.nav-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;padding:10px 16px 4px}
+.nav-label{font-size:12.5px;font-weight:600;color:var(--text3);padding:10px 16px 4px}
 .nav{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:13px;color:var(--text2);border-radius:0;transition:all 0.15s}
 .nav:hover{background:var(--bg3);color:var(--text)}
 .nav.active{background:var(--purple-light);color:var(--purple);font-weight:500}
@@ -237,7 +237,7 @@ body.dark .nf-seg button.on{background:var(--border2)}body.dark .nf-seg button.o
 
 /* TABLE */
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;padding:9px 12px;color:var(--text3);font-weight:600;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:0.4px}
+th{text-align:left;padding:9px 12px;color:var(--text3);font-weight:600;border-bottom:1px solid var(--border);font-size:12.5px;}
 td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:var(--bg3)}
@@ -252,7 +252,7 @@ tbody tr:hover td{background:var(--bg3)}
 /* FORMS */
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .fg.f1{grid-template-columns:1fr}.fg.f3{grid-template-columns:1fr 1fr 1fr}
-.fg label{font-size:11px;color:var(--text2);font-weight:600;margin-bottom:3px;display:block;text-transform:uppercase;letter-spacing:0.3px}
+.fg label{font-size:12.5px;color:var(--text2);font-weight:600;margin-bottom:3px;display:block;}
 input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font-size:13px;transition:border 0.15s;font-family:inherit}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,63,160,0.1)}
 
@@ -308,7 +308,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 .modal-body{padding:20px}
 .det-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .det-field{background:var(--bg3);border-radius:8px;padding:10px 12px}
-.det-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px}
+.det-label{font-size:12.5px;font-weight:600;color:var(--text3);margin-bottom:3px}
 .det-value{font-size:13px;font-weight:500;color:var(--text)}
 .items-det{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
 .items-det table{margin:0}
@@ -453,7 +453,7 @@ button[style*="#25D366"]:hover{opacity:0.9;box-shadow:0 2px 12px rgba(37,211,102
 
 /* ── MODO LIVE (hoja tipo Excel) ── */
 .lv-pill{background:#E94560;color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
-.lv-accent{background:#E94560!important;border-color:#E94560!important;color:#fff!important}
+.lv-accent{background:var(--gc,#DB2A6B)!important;border-color:var(--gc,#DB2A6B)!important;color:var(--gct,#fff)!important}
 .lv-accent:disabled{opacity:.45;cursor:not-allowed}
 .lv-layout{display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start}
 @media(max-width:900px){.lv-layout{grid-template-columns:1fr}}
@@ -462,7 +462,7 @@ button[style*="#25D366"]:hover{opacity:0.9;box-shadow:0 2px 12px rgba(37,211,102
 .lv-row{display:grid;grid-template-columns:42px minmax(150px,1.7fr) 96px 112px minmax(130px,1.3fr) minmax(105px,.9fr) 38px;border-bottom:1px solid var(--border);min-width:700px}
 .lv-row>div{border-right:1px solid var(--border);min-width:0}
 .lv-row>div:last-child{border-right:none}
-.lv-head{background:var(--bg3);font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;z-index:2}
+.lv-head{background:var(--bg3);font-size:12.5px;font-weight:600;color:var(--text3);position:sticky;top:0;z-index:2}
 .lv-head>div{padding:8px 10px}
 .lv-n{font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:center;background:var(--bg3)}
 .lv-sheet input.lv-cell{width:100%;height:100%;min-height:38px;border:none;background:transparent;padding:8px 10px;font-size:13px;color:var(--text);border-radius:0;outline:none;box-shadow:none;margin:0}
@@ -570,11 +570,11 @@ body:has(.modal-ov:not(.hidden)) .theme-toggle{display:none}
 .bl-item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .bl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
 .bl-stats div{background:var(--bg3);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}
-.bl-stats span{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px}
+.bl-stats span{font-size:12.5px;color:var(--text3);}
 .bl-stats b{font-size:14px;font-variant-numeric:tabular-nums}
 .bl-rec{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--text2)}
 .bl-prow{display:grid;grid-template-columns:1fr 110px 90px 36px;gap:6px;margin-bottom:6px}
-.bl-prow-h{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.bl-prow-h{font-size:12.5px;color:var(--text3);font-weight:600;margin-bottom:4px}
 .bl-sug{border:1px solid var(--border2);background:var(--bg2);color:var(--text);border-radius:14px;padding:3px 9px;font-size:12px;cursor:pointer}
 .bl-sug:hover{border-color:var(--purple);color:var(--purple)}
 
@@ -619,7 +619,7 @@ body:has(.modal-ov:not(.hidden)) .theme-toggle{display:none}
 .fin-barra-v{width:92px;text-align:right;font-weight:600}
 .fin-vacio{color:var(--text3);font-size:13px;padding:14px 0;text-align:center}
 .fin-form{display:grid;grid-template-columns:150px 1fr 140px 1.4fr auto;gap:8px;align-items:end}
-.fin-form label{font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+.fin-form label{font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;}
 .fin-form-btn{height:38px;justify-content:center}
 .fin-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .fin-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text2)}
@@ -909,7 +909,7 @@ body.nav-min .sb-user-btn{flex-direction:column;gap:6px}
 body.nav-min .sb-user-ico{display:none!important}
 #sidebar-role.con-tienda{text-transform:none;letter-spacing:0;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sidebar-username{color:#fff;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sidebar-role{color:var(--sb-mut);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+#sidebar-role{color:var(--sb-mut);font-size:12.5px;font-weight:700;}
 .sb-salir{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--sb-txt);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
 .sb-salir i{font-size:16px}
 .sb-salir:hover{background:rgba(254,44,85,.2);color:#FF8FA5;border-color:rgba(254,44,85,.4)}
@@ -944,7 +944,7 @@ body.nav-min .sb-user{flex-direction:column;padding:8px 4px;gap:8px}
 
 /* ── Plataforma: tiendas ── */
 .pt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.pt-form label{font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+.pt-form label{font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;}
 .pt-res{margin-top:12px;background:var(--green-bg);border-radius:12px;padding:12px 14px}
 .pt-res pre{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var(--bg2);border-radius:8px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--border)}
 .pt-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
@@ -1023,6 +1023,114 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 
 .lv-c-alt input{color:var(--text2);font-style:italic}
 .alt-row{font-size:11px;color:var(--amber);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* ═══ DISEÑO GENERAL ═══ el mismo de Nueva factura en todas las pantallas. Cada sección tiene su color (--gc). */
+:root{--text2:#5B5672;--text3:#77718C;--green:#0B7A4D;--green-bg:#DDF3E8;--amber:#B04A08;--amber-bg:#FDEBD9;--red:#CF1F35;--red-bg:#FDE4E7;--blue:#2459DB;--blue-bg:#E4ECFF;--shadow:none}
+body:not(.dark) .g-clientes{--gc:#2F6BFF;--gcl:#E4ECFF;--gcm:#1F55DB}
+body:not(.dark) .g-oper{--gc:#C2570C;--gcl:#FDEBD9;--gcm:#A34706}
+body:not(.dark) .g-admin{--gc:#0B8054;--gcl:#DDF3E8;--gcm:#086844}
+body:not(.dark) .g-live{--gc:#DB2A6B;--gcl:#FDE3EE;--gcm:#BC1C57}
+.main[class*="g-"]{--purple:var(--gc);--purple-light:var(--gcl);--purple-mid:var(--gcm)}
+.nf-violeta{background:#7A4FE0}.nf-ambar{background:#E07A12}
+.topbar{padding:12px 24px;min-height:60px}
+.topbar-title{display:flex;align-items:center;gap:11px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.main[class*="g-"] .topbar-title>i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--gc);color:var(--gct,#fff)!important}
+.card{border-radius:18px;padding:18px 20px 20px}
+.ct,.ct-t{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--text)}
+.ct>i.ti,.ct-t>i.ti{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;font-size:18px;color:#fff}
+.ct>i.ti:not([class*="nf-"]){background:var(--gc,#6B3FA0);color:var(--gct,#fff)}
+.fg label,.pt-form label,.fin-form label,#page-usuarios label:not(.btn):not(.modo-op),.usr-form label,.modal-body label:not(.btn):not(.usr-p){font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.marca-form label:not(.btn){display:block}
+input:where(:not([type=checkbox],[type=radio],.lv-cell)),select,textarea{border-radius:10px;padding:10px 12px;font-size:14px}
+.btn{border-radius:10px;padding:9px 16px;font-weight:600;font-family:inherit}.btn.bs{padding:7px 12px;font-size:13px}
+.btn:hover{transform:none}
+.ab{height:34px;border-radius:9px;font-weight:600;font-size:13px}
+.ab-ico{width:34px;padding:0}
+/* Cifras: la primera va llena con el color de la sección; las demás, en tono suave */
+.met{--k:var(--gc,#6B3FA0);border:none;border-radius:16px;padding:15px 17px;background:color-mix(in srgb,var(--k) 11%,var(--bg2))}
+.met:has(.grn){--k:var(--green)}.met:has(.amb){--k:var(--amber)}.met:has(.red){--k:var(--red)}
+.met:hover{box-shadow:none}
+.ml{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:3px}
+.met .mv,.fin-kpis .mv{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:27px;line-height:1.15;letter-spacing:-.02em;color:var(--k);overflow-wrap:anywhere}
+.met .fin-sub{font-size:12px;color:var(--text2)}
+.cgrid>.met:first-child{background:var(--gc);color:var(--gct,#fff)}
+.cgrid>.met:first-child :is(.ml,.mv,.fin-sub){color:inherit}
+/* Tablas */
+th{font-size:12.5px;color:var(--text2);font-weight:600}
+tbody tr{transition:none}
+.badge,.et-chip,.crm-badge,.car-dias,.pz-chip,.bl-chip{font-size:12px;font-weight:600;border-radius:8px;padding:3px 9px}
+/* Pestañas y filtros */
+.desp-tab{border-color:transparent;background:var(--bg3);border-radius:11px;padding:9px 14px;font-size:13.5px;font-weight:600;font-family:inherit}
+.desp-tab:hover{background:var(--gcl)}
+.fin-seg{border-radius:12px;padding:4px}.fin-seg button{border-radius:9px;font-size:13.5px;font-weight:600}
+.fin-seg button.on{box-shadow:0 1px 4px rgba(31,24,52,.18)}
+body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
+.fin-nav input[type=date],#caja-fecha{width:auto;max-width:165px}
+/* Tarjetas de personas y pedidos: el estado lo dice su etiqueta */
+.car-card,.desp-card,.lvh-card{border:1px solid var(--border)!important;border-radius:18px}
+.car-top{padding:16px 18px 10px}.car-acc{padding:0 18px 16px}.car-det{padding:6px 18px 12px}
+.car-saldo,.lvh-tot b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.av{width:38px;height:38px;font-size:13px}
+.caja-aviso{border:none;border-radius:14px;padding:12px 16px;background:var(--gcl)}
+.caja-aviso.amb{background:var(--amber-bg)}.caja-aviso.red{background:var(--red-bg)}
+.caja-bill,.det-field,.bl-stats div{border-radius:12px}
+.caja-total b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:28px;font-weight:800}
+.imp-num{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+/* Total del live y total de la factura, como el recibo */
+.lv-foot{background:var(--gc);color:var(--gct,#fff);border:none;padding:13px 18px;font-weight:600;font-size:14px}
+.lv-foot #lv-total{color:inherit!important;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:26px!important;font-weight:800;letter-spacing:-.02em;margin-left:4px;vertical-align:-3px}
+.total-det{display:flex;flex-direction:column;align-items:stretch;gap:5px;border:none;border-radius:16px;padding:15px 18px;background:var(--m);color:var(--mt)}
+.total-det *{color:inherit!important}
+.modal-box{border:none;border-radius:20px;box-shadow:0 24px 60px -16px rgba(20,12,40,.5)}
+.modal-head{padding:18px 22px 15px}.modal-body{padding:20px 22px 22px}
+.modal-head-num{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:21px!important;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+#modal-num{white-space:nowrap}
+.topbar-title span{font-family:'Segoe UI',system-ui,sans-serif;letter-spacing:0;font-weight:600}
+.lv-pill{background:var(--gc)}
+.pz-aviso{background:var(--red-bg)!important;border:none!important;border-radius:14px}
+.imp-card{border:none;background:var(--green-bg)!important}
+.pz-aviso span,.imp-card span:not(.imp-num){color:var(--text2)!important}.imp-num{color:var(--green)!important}
+.pz-aviso b,.pz-aviso>i{color:var(--red)}
+/* Menú: cada sección con su ícono de color */
+@media(min-width:769px){
+  .sidebar .nav[class*="g-"]{background:none;font-weight:600;padding-top:5px;padding-bottom:5px}
+  .nav-label{letter-spacing:0!important}
+  .sidebar .nav i.ti{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;font-size:17px;background:color-mix(in srgb,var(--gcd,#fff) 20%,transparent)}
+  .sidebar .nav.active i.ti{background:var(--gc);color:var(--gct,#fff)}
+}
+@media(max-width:768px){
+  .main{min-width:0;width:100%}
+  .topbar{padding:10px 14px;gap:8px;flex-wrap:wrap}
+  .topbar-title{font-size:19px}
+  .card{padding:16px 14px}
+  .cgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .fin-grid{grid-template-columns:minmax(0,1fr)}
+  .cgrid>.met:first-child:nth-last-child(odd){grid-column:1/-1}
+  .met{padding:12px 14px}.met .mv,.fin-kpis .mv{font-size:22px}
+  .cgrid>.met:first-child .mv{font-size:26px}
+  .desp-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.desp-tabs::-webkit-scrollbar{display:none}.desp-tab{flex-shrink:0}
+  .lv-row{grid-template-columns:20px minmax(0,1.35fr) 40px 74px minmax(0,1.05fr) minmax(0,.7fr) 24px}
+  .fx-bar select{flex:1}.fx-bar>input{flex:1 1 100%}
+  .fin-nav{flex-wrap:wrap}#caja-lbl{flex:1 1 calc(100% - 110px);text-align:center}
+  .lv-foot{padding:12px 14px;font-size:13px}.lv-foot>span:last-child{white-space:nowrap}.lv-foot #lv-total{font-size:22px!important}
+  #det-body th,#det-body td{padding:9px 6px}
+  #det-body th:nth-last-child(3),#det-body td:nth-last-child(3):not([colspan]){display:none}
+  .bl-tabla th,.bl-tabla td{padding:9px 5px}.bl-quedan{min-width:0}.bl-bar{min-width:28px}
+  .bl-prow{grid-template-columns:minmax(0,1fr) 84px 74px 34px}
+  .t-tarj tr:hover td{background:none}
+  .fin-grid>.card,.main .page>*{min-width:0}
+  /* Las facturas se ven como tarjetas, sin correr la pantalla hacia los lados */
+  .t-tarj,.t-tarj tbody{display:block}.t-tarj thead{display:none}
+  .t-tarj tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+  .t-tarj tr:last-child{border-bottom:none}
+  .t-tarj td{border:none;padding:0}.t-tarj td.empty{grid-column:1/-1;padding:24px 0}
+  #page-facturas .t-tarj tr{grid-template-areas:"num fec" "cli tot" "can est" "acc acc"}
+  #tf td:not(.empty):nth-child(1){grid-area:num}#tf td:nth-child(2){grid-area:cli;font-weight:600;font-size:14.5px}#tf td:nth-child(3){grid-area:can}#tf td:nth-child(4){display:none}
+  #tf td:nth-child(5){grid-area:fec;text-align:right}#tf td:nth-child(6){grid-area:tot;text-align:right;font-size:17px}#tf td:nth-child(7){grid-area:est;text-align:right}#tf td:nth-child(8){grid-area:acc;margin-top:6px}
+  #tf .acc{justify-content:flex-start}
+  #page-dashboard .t-tarj tr{grid-template-areas:"cli tot" "num est" "can est"}
+  #d-ult td:not(.empty):nth-child(1){grid-area:num}#d-ult td:nth-child(2){grid-area:cli;font-weight:600}#d-ult td:nth-child(3){grid-area:can}#d-ult td:nth-child(4){grid-area:tot;text-align:right;font-size:15px}#d-ult td:nth-child(5){display:none}#d-ult td:nth-child(6){grid-area:est;text-align:right}
+}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
@@ -1270,7 +1378,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
         </div>
       </div>
       <div class="card" style="margin-bottom:0">
-        <div class="ct">Por cliente</div>
+        <div class="ct"><i class="ti ti-users nf-azul"></i> Por cliente</div>
         <input id="lv-buscar" placeholder="Buscar nombre..." oninput="rLiveResumen()" style="font-size:13px;margin-bottom:8px">
         <div id="lv-resumen-clientes"></div>
       </div>
@@ -1332,14 +1440,14 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <select id="fx-canal" onchange="rFacturas()" style="width:auto" title="Filtrar por canal de venta"><option value="">Todos los canales</option></select>
   </div>
   <div class="card">
-    <table><thead><tr><th>#</th><th>Cliente</th><th>Canal</th><th>Vendedor</th><th>Fecha</th><th>Total / Pendiente</th><th>Estado</th><th></th></tr></thead>
+    <table class="t-tarj"><thead><tr><th>#</th><th>Cliente</th><th>Canal</th><th>Vendedor</th><th>Fecha</th><th>Total / Pendiente</th><th>Estado</th><th></th></tr></thead>
     <tbody id="tf"></tbody></table>
   </div>
   <div id="fx-pie" style="font-size:12.5px;color:var(--text2);font-weight:600;margin-top:-4px"></div>
 </div>
 
 <!-- CARTERA -->
-<div class="topbar" id="tb-cartera" style="display:none"><div class="topbar-title"><i class="ti ti-report-money" style="color:var(--purple)"></i> Cartera · quién debe</div></div>
+<div class="topbar" id="tb-cartera" style="display:none"><div class="topbar-title"><i class="ti ti-report-money" style="color:var(--purple)"></i> Cartera</div></div>
 <div class="page" id="page-cartera" style="padding-top:16px">
   <div class="cgrid">
     <div class="met"><div class="ml">Total por cobrar</div><div class="mv red" id="c0">$0</div></div>
@@ -1356,6 +1464,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 
 <!-- CLIENTES -->
 <div class="topbar" id="tb-clientes" style="display:none"><div class="topbar-title"><i class="ti ti-users" style="color:var(--purple)"></i> Clientes</div><div class="topbar-actions"><button class="btn bs" onclick="crmExportar()" title="Descargar la lista filtrada en Excel (CSV)"><i class="ti ti-download"></i> Exportar</button><button class="btn bp" onclick="showSCF()"><i class="ti ti-user-plus"></i> Nueva clienta</button></div></div>
+<div class="topbar" id="tb-caja" style="display:none"><div class="topbar-title"><i class="ti ti-cash-register"></i> Cierre de caja</div></div>
 <div class="page" id="page-caja" style="padding-top:16px">
   <div id="caja-avisos"></div>
   <div class="fin-bar">
@@ -1370,15 +1479,15 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
   </div>
   <div class="cgrid fin-kpis" id="caja-kpis"></div>
   <div class="fin-grid">
-    <div class="card"><div class="ct">Pagos recibidos por medio</div><div id="caja-metodos"></div></div>
-    <div class="card"><div class="ct">Ventas del día</div><div id="caja-ventas"></div></div>
+    <div class="card"><div class="ct"><i class="ti ti-wallet nf-verde"></i> Pagos recibidos por medio</div><div id="caja-metodos"></div></div>
+    <div class="card"><div class="ct"><i class="ti ti-hanger nf-rosa"></i> Ventas del día</div><div id="caja-ventas"></div></div>
   </div>
   <div id="caja-form"></div>
-  <div class="card"><div class="ct">Cierres anteriores</div><div id="caja-hist"></div></div>
+  <div class="card"><div class="ct"><i class="ti ti-history nf-violeta"></i> Cierres anteriores</div><div id="caja-hist"></div></div>
 </div>
 <div class="page" id="page-clientes" style="padding-top:16px">
   <div class="card" id="scf" style="display:none">
-    <div class="ct">Nuevo cliente</div>
+    <div class="ct"><i class="ti ti-user-plus nf-azul"></i> Nuevo cliente</div>
     <div class="fg"><div><label>Nombre completo *</label><input id="sc0" placeholder="Nombre y apellido"></div><div><label>Cédula</label><input id="sc1" placeholder="Número de cédula"></div></div>
     <div class="fg"><div><label>Teléfono</label><input id="sc2" placeholder="Celular"></div><div><label>Canal principal</label><select id="sc3"><option>Tienda Física</option><option>Mayorista</option></select></div></div>
     <div class="fg"><div><label>Usuario de TikTok</label><input id="sc5" placeholder="@usuario"></div><div><label>Ciudad</label><input id="sc6" placeholder="Ej: Medellín"></div></div>
@@ -1468,26 +1577,26 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <input type="hidden" id="inv-edit-idx" value="-1">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div>
-          <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.3px">Grupo *</label>
+          <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;">Grupo *</label>
           <input id="inv-f-grupo" placeholder="Ej: 10milazo, VIP..." list="inv-grupos-dl">
           <datalist id="inv-grupos-dl"></datalist>
         </div>
         <div>
-          <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.3px">Producto / Categoría *</label>
+          <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;">Producto / Categoría *</label>
           <input id="inv-f-cat" placeholder="Ej: Jeans dama, Blusas...">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
         <div>
-          <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.3px">Precio ($)</label>
+          <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;">Precio ($)</label>
           <input type="number" id="inv-f-precio" placeholder="0" min="0">
         </div>
         <div>
-          <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.3px">Cantidad</label>
+          <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;">Cantidad</label>
           <input type="number" id="inv-f-cant" placeholder="0" min="0">
         </div>
         <div>
-          <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.3px">Stock mínimo</label>
+          <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:3px;">Stock mínimo</label>
           <input type="number" id="inv-f-min" placeholder="5" min="0" value="5">
         </div>
       </div>
@@ -1518,7 +1627,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     </div>
     <input type="hidden" id="grupo-edit-original">
     <div style="margin-bottom:14px">
-      <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.3px">Nombre del grupo *</label>
+      <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:4px;">Nombre del grupo *</label>
       <input id="grupo-nombre" placeholder="Ej: Ropa Dama, Accesorios, Calzado..." style="width:100%;padding:8px 11px;border:0.5px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font-size:13px">
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -1538,7 +1647,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <input type="hidden" id="cat-grupo-target">
     <input type="hidden" id="cat-edit-original">
     <div style="margin-bottom:14px">
-      <label style="font-size:11px;color:var(--text2);font-weight:600;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.3px">Nombre de la categoría *</label>
+      <label style="font-size:12.5px;color:var(--text2);font-weight:600;display:block;margin-bottom:4px;">Nombre de la categoría *</label>
       <input id="cat-nombre" placeholder="Ej: Vestidos, Jeans, Sandalias..." style="width:100%;padding:8px 11px;border:0.5px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font-size:13px">
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -1591,7 +1700,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 
     <!-- Tipo de envío -->
     <div style="margin-bottom:12px">
-      <label style="font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px">¿Cómo sale?</label>
+      <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">¿Cómo sale?</label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="desp-tipo-btns">
         <button onclick="selTipoEnvio('local')" id="btn-tipo-local" style="padding:10px;border:1.5px solid var(--border2);border-radius:10px;background:var(--bg2);cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s">
           🛵 Mensajero local
@@ -1604,7 +1713,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 
     <!-- Transportadora (solo nacional) -->
     <div id="desp-transportadora-block" style="display:none;margin-bottom:12px">
-      <label style="font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px">Transportadora</label>
+      <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Transportadora</label>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
         <button onclick="selTransp('Interrapidísimo')" id="btn-trsp-ir" style="padding:8px;border:1.5px solid var(--border2);border-radius:8px;background:var(--bg2);cursor:pointer;font-size:12px;font-weight:500;transition:all 0.15s">Interrapidísimo</button>
         <button onclick="selTransp('Envía')" id="btn-trsp-en" style="padding:8px;border:1.5px solid var(--border2);border-radius:8px;background:var(--bg2);cursor:pointer;font-size:12px;font-weight:500;transition:all 0.15s">Envía</button>
@@ -1615,19 +1724,19 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 
     <!-- Número de guía -->
     <div id="desp-guia-block" style="display:none;margin-bottom:12px">
-      <label style="font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px">Número de guía / Referencia</label>
+      <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;">Número de guía / Referencia</label>
       <input id="desp-guia" placeholder="Ej: 12345678" style="width:100%;padding:8px 11px;border:0.5px solid var(--border2);border-radius:8px;font-size:13px">
     </div>
 
     <!-- Dirección -->
     <div style="margin-bottom:14px">
-      <label style="font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px">Dirección de entrega</label>
+      <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;">Dirección de entrega</label>
       <input id="desp-direccion" placeholder="Dirección del cliente" style="width:100%;padding:8px 11px;border:0.5px solid var(--border2);border-radius:8px;font-size:13px">
     </div>
 
     <!-- Notas -->
     <div style="margin-bottom:16px">
-      <label style="font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px">Notas de empaque</label>
+      <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:4px;">Notas de empaque</label>
       <textarea id="desp-notas" rows="2" placeholder="Ej: frágil, empacar con bolsa..." style="width:100%;padding:8px 11px;border:0.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:inherit;resize:none"></textarea>
     </div>
 
@@ -1658,19 +1767,19 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <button class="btn bs" onclick="compartirImpacto()"><i class="ti ti-share"></i> Compartir</button>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+  <div class="fin-grid">
     <div class="card">
-      <div class="ct">Ventas por canal</div>
+      <div class="ct"><i class="ti ti-chart-bar nf-azul"></i> Ventas por canal</div>
       <div id="d-canal"></div>
     </div>
     <div class="card">
-      <div class="ct">Ventas por vendedor</div>
+      <div class="ct"><i class="ti ti-users nf-rosa"></i> Ventas por vendedor</div>
       <div id="d-vend"></div>
     </div>
   </div>
   <div class="card">
-    <div class="ct">Últimas 10 facturas</div>
-    <table><thead><tr><th>#</th><th>Cliente</th><th>Canal</th><th>Monto Total</th><th>Pendiente</th><th>Estado</th></tr></thead>
+    <div class="ct"><i class="ti ti-file-invoice nf-violeta"></i> Últimas 10 facturas</div>
+    <table class="t-tarj"><thead><tr><th>#</th><th>Cliente</th><th>Canal</th><th>Monto Total</th><th>Pendiente</th><th>Estado</th></tr></thead>
     <tbody id="d-ult"></tbody></table>
   </div>
 </div>
@@ -1696,7 +1805,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 </div>
 <div class="page" id="page-usuarios" style="padding-top:16px">
   <div class="card" id="marca-card">
-    <div class="ct">Datos de la tienda</div>
+    <div class="ct"><i class="ti ti-building-store nf-azul"></i> Datos de la tienda</div>
     <div class="marca-form">
       <div class="marca-prev" id="marca-prev">Sin logo</div>
       <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px">
@@ -1720,7 +1829,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     </div>
   </div>
   <div class="card" id="cobros-card">
-    <div class="ct">Cobros</div>
+    <div class="ct"><i class="ti ti-alarm nf-ambar"></i> Cobros</div>
     <div style="font-size:13px;color:var(--text2);margin-bottom:10px">Cuánto tiempo tiene una clienta para pagar lo que apartó en el live. Cuando se pasa, la factura queda marcada como vencida y puedes darle más tiempo o pasar las prendas a la 2ª opción.</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px">
       Plazo para pagar:
@@ -1733,7 +1842,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     </div>
   </div>
   <div class="card" id="modo-card">
-    <div class="ct">Inventario</div>
+    <div class="ct"><i class="ti ti-packages nf-rosa"></i> Inventario</div>
     <div style="font-size:13px;color:var(--text2);margin-bottom:6px">El inventario se lleva por compras: cada vez que llega mercancía se registra cuántas prendas hay de cada precio, y lo disponible baja solo con las ventas.</div>
     <div class="modo-ops" style="display:none">
       <label class="modo-op"><input type="radio" name="modo-inv" value="ventas" onchange="elegirModo(this.value)">
@@ -1760,7 +1869,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 </div>
 <div class="page" id="page-equipo" style="padding-top:16px">
   <div class="card">
-    <div class="ct">Personas con acceso</div>
+    <div class="ct"><i class="ti ti-users-group nf-azul"></i> Personas con acceso</div>
     <div id="usr-lista"></div>
   </div>
   <div class="card" style="font-size:12.5px;color:var(--text2);line-height:1.6">
@@ -1802,27 +1911,27 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="cgrid fin-kpis" id="fin-kpis"></div>
     <div class="fin-grid">
       <div class="card">
-        <div class="ct">La torta: a dónde se fue lo vendido</div>
+        <div class="ct"><i class="ti ti-chart-pie nf-rosa"></i> La torta: a dónde se fue lo vendido</div>
         <div id="fin-torta"></div>
       </div>
       <div class="card">
-        <div class="ct">Gastos por categoría</div>
+        <div class="ct"><i class="ti ti-receipt-2 nf-ambar"></i> Gastos por categoría</div>
         <div id="fin-cats"></div>
       </div>
     </div>
     <div class="fin-grid">
       <div class="card">
-        <div class="ct">Ventas por canal</div>
+        <div class="ct"><i class="ti ti-chart-bar nf-azul"></i> Ventas por canal</div>
         <div id="fin-canales"></div>
       </div>
       <div class="card">
-        <div class="ct">Lives y bazares del período</div>
+        <div class="ct"><i class="ti ti-brand-tiktok nf-violeta"></i> Lives y bazares del período</div>
         <div id="fin-lives-res"></div>
       </div>
     </div>
     <div class="card" id="fin-com-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <div class="ct" style="margin:0">Comisiones de vendedores</div>
+        <div class="ct" style="margin:0"><i class="ti ti-percentage nf-verde"></i> Comisiones de vendedores</div>
         <button class="ab" onclick="comToggleConfig()"><i class="ti ti-percentage"></i> Configurar %</button>
       </div>
       <div id="com-config" class="g-cats-panel" style="display:none">
@@ -1837,7 +1946,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <div id="com-tabla"></div>
     </div>
     <div class="card" id="fin-dias-card">
-      <div class="ct">Día a día</div>
+      <div class="ct"><i class="ti ti-calendar nf-azul"></i> Día a día</div>
       <div id="fin-dias"></div>
     </div>
   </div>
@@ -1846,7 +1955,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
   <div id="fin-gastos" style="display:none">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
-        <div class="ct" style="margin:0">Registrar gasto</div>
+        <div class="ct" style="margin:0"><i class="ti ti-receipt-2 nf-ambar"></i> Registrar gasto</div>
         <button class="ab" id="g-cats-btn" onclick="gCatsToggle()" title="Crear o quitar categorías de gasto"><i class="ti ti-tags"></i> Categorías</button>
       </div>
       <div id="g-cats-panel" class="g-cats-panel" style="display:none">
@@ -1896,7 +2005,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="met"><div class="ml">Creadas este mes</div><div class="mv pur" id="pt-k-mes">0</div></div>
   </div>
   <div class="card">
-    <div class="ct">Crear tienda nueva</div>
+    <div class="ct"><i class="ti ti-building-plus nf-azul"></i> Crear tienda nueva</div>
     <div class="pt-form">
       <div><label for="pt-nombre">Nombre de la tienda</label><input id="pt-nombre" placeholder="Ej: Entre Cielo y Tela" oninput="ptAutoCodigo()"></div>
       <div><label for="pt-codigo">Código interno</label><input id="pt-codigo" placeholder="entrecieloytela" oninput="this.dataset.manual='1';this.value=ptSlug(this.value)"></div>
@@ -1914,12 +2023,12 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div id="pt-resultado"></div>
   </div>
   <div class="card">
-    <div class="ct">Tiendas</div>
+    <div class="ct"><i class="ti ti-building-community nf-violeta"></i> Tiendas</div>
     <div id="pt-lista"><div class="fin-vacio">Cargando…</div></div>
   </div>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div class="ct" style="margin:0">Errores recientes en las tiendas</div>
+      <div class="ct" style="margin:0"><i class="ti ti-bug nf-ambar"></i> Errores recientes en las tiendas</div>
       <button class="btn bs" onclick="ptErrores()"><i class="ti ti-refresh"></i> Actualizar</button>
     </div>
     <div style="font-size:12.5px;color:var(--text3);margin:4px 0 10px">Fallas que les salieron a los usuarios en su celular o computador, para corregirlas sin que tengan que avisar.</div>
@@ -2011,7 +2120,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <div style="font-size:13px;color:var(--text2);line-height:1.5">Esta acción borrará <strong>todos los datos</strong> del sistema: clientes, facturas, cartera, gastos, stock e inventario.<br><br>Esta acción <strong>no se puede deshacer</strong>.</div>
     </div>
     <div style="margin-bottom:16px">
-      <label style="font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px">Escribe <strong>RESETEAR</strong> para confirmar</label>
+      <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Escribe <strong>RESETEAR</strong> para confirmar</label>
       <input id="reset-confirm-input" placeholder="RESETEAR" style="width:100%;padding:10px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;text-align:center;letter-spacing:2px;font-weight:600">
     </div>
     <div style="display:flex;gap:8px">
@@ -2311,7 +2420,7 @@ function abrirDespacho(ids){
       +'<div><div style="font-weight:600;font-size:14px">'+lvEsc(f.clienteNombre)+'</div>'
       +'<div style="font-size:12px;color:var(--text2)">'+lvEsc((cli&&cli.telefono)||'')+(cli&&cli.cedula?' · '+lvEsc(cli.cedula):'')+'</div></div>'
       +'<div style="text-align:right;font-size:12px;color:var(--purple);font-weight:700">'+arr.map(x=>lvEsc(x.num)).join(' · ')+'</div></div>'
-    +'<div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px">Revisa que estén todas las prendas</div>'+items;
+    +'<div style="font-size:12.5px;font-weight:600;color:var(--text3);margin-bottom:6px;">Revisa que estén todas las prendas</div>'+items;
   document.getElementById('modal-despacho').style.display='flex';
 }
 function cerrarDespacho(){ document.getElementById('modal-despacho').style.display='none'; }
@@ -2610,7 +2719,7 @@ function renderCaja(){
     +(d.sinMetodo.n?'<div class="caja-nota amb"><i class="ti ti-info-circle"></i> '+d.sinMetodo.n+' venta'+(d.sinMetodo.n!==1?'s':'')+' de contado ('+fmt(d.sinMetodo.total)+') no tienen guardado cómo pagaron. Desde ahora LIVEpos lo pide en cada venta.</div>':'');
   const canales=Object.keys(d.ventas.porCanal), vends=Object.keys(d.ventas.porVendedor);
   document.getElementById('caja-ventas').innerHTML=d.ventas.n
-    ? canales.map(x=>'<div class="caja-fila"><span>'+lvEsc(x)+'</span><b>'+fmt(d.ventas.porCanal[x])+'</b></div>').join('')
+    ? canales.map(x=>'<div class="caja-fila"><span>'+canalPunto(x)+lvEsc(x)+'</span><b>'+fmt(d.ventas.porCanal[x])+'</b></div>').join('')
       +(vends.length?'<div class="caja-sub">Por vendedor</div>'+vends.sort((a,b)=>d.ventas.porVendedor[b]-d.ventas.porVendedor[a]).map(x=>'<div class="caja-fila"><span>'+lvEsc(x)+'</span><b>'+fmt(d.ventas.porVendedor[x])+'</b></div>').join(''):'')
     : '<div class="fin-vacio">No hubo ventas este día.</div>';
 
@@ -3190,7 +3299,7 @@ function rFacturas(){
   tb.innerHTML=lista.map(f=>`<tr>
     <td style="font-weight:600;color:var(--purple)">${lvEsc(f.num)}</td>
     <td><div class="crow"><div class="av">${ini(f.clienteNombre)}</div>${lvEsc(f.clienteNombre)}</div></td>
-    <td style="font-size:12px;color:var(--text2)">${lvEsc(f.canal)}</td>
+    <td style="color:var(--text2)">${canalPunto(f.canal)}${lvEsc(f.canal)}</td>
     <td style="font-size:12px;color:var(--text2)">${lvEsc(f.vendedor)}</td>
     <td style="font-size:12px;color:var(--text3)">${f.fecha}</td>
     <td>
@@ -4106,6 +4215,9 @@ function finIgnorarViejos(){ AJUSTES.gastosViejosOk=true; nubePushCfg('ajustes')
 
 
 // ── Comisiones de vendedores: % por canal (Finanzas) ──
+// Color de cada canal de venta, el mismo en todas las pantallas
+const CANAL_COLOR={'TikTok Live':'#E5308A','Tienda Física':'#2F6BFF','Mayorista':'#0B8F5A','Bazar Fotográfico':'#F59A0B'};
+function canalPunto(c){ return '<i class="m-punto" style="--m:'+(CANAL_COLOR[c]||'#8A84A0')+'"></i>'; }
 const COM_CANALES=['TikTok Live','Tienda Física','Mayorista','Bazar Fotográfico'];
 function comConf(){ const c=AJUSTES.comision&&typeof AJUSTES.comision==='object'?AJUSTES.comision:{}; return {pct:c.pct||{}, base:c.base==='cobrado'?'cobrado':'vendido'}; }
 function comCanales(){ const cs=new Set(COM_CANALES); facturas.forEach(f=>{ if(f.canal) cs.add(f.canal); }); return [...cs]; }
@@ -4189,7 +4301,7 @@ function renderAdmin(){
     document.getElementById('fin-torta').innerHTML=finTortaHTML(d);
     document.getElementById('fin-cats').innerHTML=finBarras(d.porCat,colorCat,d.tg)
       ||'<div class="fin-vacio">Sin gastos en este período.<br><button class="ab" style="margin-top:8px" onclick="finIrGasto()"><i class="ti ti-plus"></i> Registrar gasto</button></div>';
-    const cc={'TikTok Live':'#E94560','Mayorista':'#0F3460','Bazar Fotográfico':'#D4860A','Tienda Física':'#6D3B8E'};
+    const cc=CANAL_COLOR;
     document.getElementById('fin-canales').innerHTML=finBarras(d.canales,n=>cc[n]||'#6E9BC5',d.vendido)||'<div class="fin-vacio">Sin ventas en este período.</div>';
     document.getElementById('fin-lives-res').innerHTML=d.lives.length
       ? d.lives.map(L=>'<div class="lvh-mini" onclick="lvhAbrir('+jsv(L.id)+')"><span>'+(L.bazar?'Bazar · ':'Live · ')+fechaCorta(L.fecha)+' <span style="color:var(--text3)">· '+L.prendas+' prendas · '+L.clientes.size+' clientes</span></span><b>'+fmt(L.total)+'</b></div>').join('')
@@ -4442,7 +4554,7 @@ function rDashboard(){
   facturas.forEach(f=>{canales[f.canal]=(canales[f.canal]||0)+f.total;});
   document.getElementById('d-canal').innerHTML=Object.entries(canales).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:13px">${lvEsc(c)}</span><span style="font-weight:600;color:var(--purple)">${fmt(v)}</span>
+      <span style="font-size:13.5px">${canalPunto(c)}${lvEsc(c)}</span><span style="font-weight:600;color:var(--purple)">${fmt(v)}</span>
     </div>`).join('')||'<div class="empty">Sin datos</div>';
 
   // Por vendedor
@@ -4459,7 +4571,7 @@ function rDashboard(){
   document.getElementById('d-ult').innerHTML=ult.length?ult.map(f=>`<tr>
     <td style="font-weight:600;color:var(--purple)">${lvEsc(f.num)}</td>
     <td>${lvEsc(f.clienteNombre)}</td>
-    <td style="font-size:12px;color:var(--text2)">${lvEsc(f.canal)}</td>
+    <td style="color:var(--text2)">${canalPunto(f.canal)}${lvEsc(f.canal)}</td>
     <td style="font-weight:600">${fmt(f.total)}</td>
     <td style="font-weight:600;color:${f.saldo>0?'var(--red)':'var(--green)'}">${fmt(f.saldo)}</td>
     <td>${f.estado==='pagada'?'<span class="badge bg2">Pagada</span>':'<span class="badge bp2">Pendiente</span>'}</td>
@@ -4555,7 +4667,7 @@ function verFactura(id){
   if (f.abonos && f.abonos.length > 0) {
     abonosHtml = `
       <div style="margin-top:14px">
-        <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px">Historial de Abonos / Pagos</div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Historial de Abonos / Pagos</div>
         <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
           <table style="font-size:12px;margin:0">
             <thead>
@@ -4597,7 +4709,7 @@ function verFactura(id){
       ${itemsDetHTML(f)}
     </div>
     
-    <div class="total-det" style="display:flex;flex-direction:column;gap:5px;padding:12px 16px;align-items:stretch">
+    <div class="total-det ${f.estado==='pendiente'?'m-credito':metodoClase((f.abonos||[]).length?f.abonos[f.abonos.length-1].metodo:'Efectivo')}">
       <div style="display:flex;justify-content:space-between;width:100%">
         <span style="font-size:12px;color:var(--text2)">Total venta</span>
         <span style="font-weight:600">${fmt(f.total)}</span>
@@ -6640,11 +6752,11 @@ function renderBultos(){
   }).join('') : '<div style="color:var(--text3);font-size:13px;padding:10px 0">Aún no hay compras. Dale "Registrar compra" cuando llegue mercancía.</div>';
 
   cont.innerHTML=
-    '<div class="card"><div class="ct" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Disponible por precio</span><span style="font-weight:400;font-size:12px;color:var(--text3)" id="bultos-desde2">'+(d.inicio?'Ventas desde el '+new Date(d.inicio).toLocaleDateString('es-CO'):'')+'</span></div>'
+    '<div class="card"><div class="ct" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="ct-t"><i class="ti ti-tag nf-verde"></i> Disponible por precio</span><span style="font-weight:400;font-size:12px;color:var(--text3)" id="bultos-desde2">'+(d.inicio?'Ventas desde el '+new Date(d.inicio).toLocaleDateString('es-CO'):'')+'</span></div>'
     +'<div style="overflow-x:auto"><table class="bl-tabla"><thead><tr><th>Precio</th><th class="num">Entraron</th><th class="num">Vendidas</th><th>Quedan</th><th></th></tr></thead><tbody>'+filasPrecio+'</tbody></table></div>'
     +(d.fuera?'<div class="bl-nota"><i class="ti ti-info-circle"></i> '+d.fuera+' prenda'+(d.fuera!==1?'s':'')+' ('+fmt(d.fueraValor)+') se vendieron a precios que no están en ninguna compra, por ejemplo rebajas. No se descuentan de lo disponible.</div>':'')
     +'</div>'
-    +'<div class="card"><div class="ct">Compras</div>'+filasBulto
+    +'<div class="card"><div class="ct"><i class="ti ti-truck-loading nf-azul"></i> Compras</div>'+filasBulto
     +(lista.length?'<div class="bl-nota" style="margin-top:10px"><i class="ti ti-info-circle"></i> Las ventas se descuentan por precio, empezando por las compras más antiguas. Las cifras de cada compra son un estimado; lo disponible por precio es exacto.</div>':'')
     +'</div>';
 }
@@ -7174,7 +7286,7 @@ nubeIniciar();
       <div class="ficha-stats" id="ficha-stats"></div>
       <div class="ficha-cols">
         <div>
-          <div class="ct" style="margin-bottom:8px">Datos de la clienta</div>
+          <div class="ct" style="margin-bottom:8px"><i class="ti ti-user nf-azul"></i> Datos de la clienta</div>
           <input type="hidden" id="edit-cli-id">
           <div class="fg"><div><label>Nombre completo *</label><input id="edit-cli-nom" placeholder="Nombre y apellido"></div>
             <div><label>WhatsApp</label><input id="edit-cli-tel" inputmode="tel" placeholder="300 000 0000"></div></div>
@@ -7192,7 +7304,7 @@ nubeIniciar();
           <label class="desp-pend" style="margin:6px 0 0"><input type="checkbox" id="edit-cli-acepta"> Acepta recibir mensajes de promociones y lives</label>
         </div>
         <div>
-          <div class="ct" style="margin-bottom:8px">Historial de compras</div>
+          <div class="ct" style="margin-bottom:8px"><i class="ti ti-shopping-bag nf-rosa"></i> Historial de compras</div>
           <div id="ficha-hist" class="ficha-hist"></div>
         </div>
       </div>
