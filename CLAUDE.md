@@ -18,13 +18,14 @@ LIVEpos es un punto de venta para tiendas de ropa (sobre todo de segunda mano) q
 ## Reglas de Firebase (`firestore.rules`)
 - El repositorio tiene el marcador `PEGA_AQUI_TU_UID` en lugar del UID real del administrador. **No lo reemplaces** en el repositorio.
 - Las reglas no se publican solas: Alejandro las pega a mano en la consola de Firebase. Si cambian, avísale y mándale el archivo.
-- Vendedor y bodega no pueden tocar el dinero de las facturas (total, saldo, estado, abonos, items). Marca, ajustes y gastos son solo para dueño y admin.
+- Los permisos se revisan también en las reglas (`puede(t, 'permiso')`). De base, vendedor y bodega no tocan el dinero de las facturas (total, saldo, estado, abonos, items). La marca (cuentas de pago) es solo del dueño; ajustes y gastos, de quien tenga Finanzas.
 
 ## Cómo está hecho
 - Toda la app está en un solo archivo: `index.html` (HTML + CSS + JavaScript, Firebase compat 10.12.2).
 - La landing comercial está en `sitio/index.html`. El botón de demo va al WhatsApp de ventas 316 499 4360.
 - Datos en Firestore: `tiendas/{tienda}/{clientes, facturas, live, gastos, comprobantes, config/*}` y `usuarios/{uid}` (una cuenta puede tener varias tiendas en `tiendas`).
-- Roles: dueño, admin, vendedor, bodega (`ROLES` en `index.html`).
+- Roles: dueño, admin, vendedor, bodega (`ROLES` en `index.html`). Cada rol trae permisos de base (`PERM_ROL`) y el dueño los ajusta por persona en la pantalla Usuarios; quedan en `usuarios/{uid}.permisos[tienda] = {rol, lista}`. Para revisar un permiso usa `usuarioPuede('cobrar')`, nunca el nombre del rol. `PERM_ROL` y `base()` de `firestore.rules` deben ser iguales.
+- La lista de vendedores sale de los usuarios activos (`AJUSTES.equipo`) y de quienes vendieron en los últimos 60 días.
 
 ## Cuidados que no se negocian
 - Escapa todo texto que venga de usuarios con `lvEsc()`; en los `onclick` usa `jsv()` o `jss()`. La prueba de seguridad (`04-seguridad`) lo verifica.

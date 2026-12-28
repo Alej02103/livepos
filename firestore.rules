@@ -14,19 +14,37 @@ service cloud.firestore {
       return logueado() && exists(perfilDoc()) && perfil().tienda == t && perfil().activo == true && tiendaActiva(t);
     }
     function rolEn(t, roles) { return miembro(t) && perfil().rol in roles; }
-    function jefe(t) { return rolEn(t, ['dueno', 'admin']); }
+    // Permisos de cada rol. Son los mismos de PERM_ROL en index.html (la prueba 13 revisa que coincidan).
+    function base(rol) {
+      let porRol = {
+        'admin': ['facturar', 'live', 'facturas', 'cartera', 'cobrar', 'editar', 'borrar', 'caja', 'aprobarCaja', 'clientes', 'despachos', 'inventario', 'dashboard', 'finanzas'],
+        'vendedor': ['facturar', 'live', 'facturas', 'caja'],
+        'bodega': ['despachos']
+      };
+      return porRol.get(rol, []);
+    }
+    // El dueño puede personalizar a cada persona: usuarios/{uid}.permisos = {tienda: {rol, lista}}.
+    // Solo valen en esa tienda y mientras tenga ese mismo rol; si no, aplican los del rol.
+    function permisos(t) {
+      let p = perfil();
+      let c = p.get('permisos', {}).get(t, {});
+      return c.get('rol', '') == p.rol ? c.get('lista', []) : base(p.rol);
+    }
+    function puede(t, permiso) { return miembro(t) && (perfil().rol == 'dueno' || permiso in permisos(t)); }
     // Administrador de LIVEpos: crea y suspende tiendas. Va el UID (Firebase → Authentication).
     function superadmin() { return logueado() && request.auth.uid in ['PEGA_AQUI_TU_UID']; }
-    // Campos de dinero de una factura: solo dueño y admin los cambian después de creada
-    function tocaDinero() {
-      return request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['total', 'saldo', 'estado', 'abonos', 'items', 'clienteId', 'modalidad']);
-    }
+    // ¿El cambio toca alguno de estos campos?
+    function toca(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasAny(campos); }
 
     // Perfiles: cada quien lee el suyo; el dueño administra los de su tienda.
     // 'tiendas' ({codigo: {rol, nombre}}) = tiendas a las que tiene acceso la cuenta; solo lo cambia el administrador de LIVEpos.
     match /usuarios/{uid} {
       function sinTiendas() { return !('tiendas' in request.resource.data); }
+      // El dueño solo reparte permisos de su propia tienda
+      function permisosNuevosDe(t) { return request.resource.data.get('permisos', {}).keys().hasOnly([t]); }
+      function permisosCambianEn(t) {
+        return request.resource.data.get('permisos', {}).diff(resource.data.get('permisos', {})).affectedKeys().hasOnly([t]);
+      }
       function cambiaTiendas() { return request.resource.data.diff(resource.data).affectedKeys().hasAny(['tiendas']); }
       // Pasarse a otra de sus tiendas, con el rol que tiene allá
       function cambioDeTienda() {
@@ -38,16 +56,18 @@ service cloud.firestore {
       allow list: if logueado() && (rolEn(resource.data.tienda, ['dueno']) || superadmin());
       allow create: if logueado() && request.resource.data.keys().hasAll(['tienda', 'rol']) && (
         superadmin() ||
-        (rolEn(request.resource.data.tienda, ['dueno']) && sinTiendas()) ||
+        (rolEn(request.resource.data.tienda, ['dueno']) && sinTiendas() && permisosNuevosDe(request.resource.data.tienda)) ||
         // Recuperación: el dueño registrado en la tienda puede volver a crear su propio perfil
         (request.auth.uid == uid
           && request.resource.data.rol == 'dueno'
           && request.resource.data.activo == true
           && sinTiendas()
+          && permisosNuevosDe(request.resource.data.tienda)
           && get(/databases/$(database)/documents/tiendas/$(request.resource.data.tienda)).data.owner == request.auth.uid)
       );
       allow update: if superadmin() || cambioDeTienda() || (rolEn(resource.data.tienda, ['dueno'])
-        && request.resource.data.tienda == resource.data.tienda && !cambiaTiendas());
+        && request.resource.data.tienda == resource.data.tienda && !cambiaTiendas()
+        && permisosCambianEn(resource.data.tienda));
       allow delete: if rolEn(resource.data.tienda, ['dueno']);
     }
 
@@ -71,37 +91,43 @@ service cloud.firestore {
 
       match /clientes/{id} {
         allow read, create, update: if miembro(t);
-        allow delete: if jefe(t);
+        allow delete: if puede(t, 'borrar');
       }
-      // Vendedor y bodega crean facturas y actualizan despacho, pero no tocan el dinero
+      // Crear, cobrar, corregir y borrar son permisos aparte. Sin ellos, solo se actualiza el despacho y los datos sin dinero.
       match /facturas/{id} {
-        allow read, create: if miembro(t);
-        allow update: if jefe(t) || (miembro(t) && !tocaDinero());
-        allow delete: if jefe(t);
+        allow read: if miembro(t);
+        allow create: if puede(t, 'facturar') || puede(t, 'live') || puede(t, 'editar');
+        allow update: if miembro(t)
+          && (!toca(['items', 'total', 'clienteId', 'modalidad']) || puede(t, 'editar'))
+          && (!toca(['abonos']) || puede(t, 'cobrar'))
+          && (!toca(['saldo', 'estado']) || puede(t, 'cobrar') || puede(t, 'editar'));
+        // Al pasar la única prenda a la 2ª opción, la factura vacía y sin pagos se elimina
+        allow delete: if puede(t, 'borrar')
+          || (puede(t, 'editar') && resource.data.get('items', []).size() <= 1 && resource.data.get('abonos', []).size() == 0);
       }
       match /live/{id} {
         allow read, write: if miembro(t);
       }
-      // Historial de cambios: todo el equipo lo escribe (a su nombre); solo dueño y admin lo leen; nadie lo edita ni lo borra
+      // Historial de cambios: todo el equipo lo escribe (a su nombre); lo lee quien puede corregir facturas; nadie lo edita ni lo borra
       match /auditoria/{id} {
-        allow read: if jefe(t) || superadmin();
+        allow read: if puede(t, 'editar') || superadmin();
         allow create: if miembro(t)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['col', 'facturaId', 'num', 'accion', 'uid', 'quien', 'rol', 'ts'])
           && request.resource.data.accion is string && request.resource.data.accion.size() < 600;
         allow update, delete: if false;
       }
-      // Cierre de caja (uno por día): cualquiera del equipo cuenta y cierra a su nombre.
-      // Dueño o admin aprueban (el admin no aprueba el suyo); solo el dueño reabre. Nadie lo borra.
+      // Cierre de caja (uno por día): quien tiene permiso cuenta y cierra a su nombre.
+      // Aprueba el dueño o quien tenga permiso (nunca el suyo); solo el dueño reabre. Nadie lo borra.
       match /cierres/{dia} {
         function nuevo() { return request.resource.data; }
         function cambia() { return nuevo().diff(resource.data).affectedKeys(); }
         function cierraYo() { return nuevo().estado == 'cerrado' && nuevo().cerradoPor.uid == request.auth.uid && nuevo().fecha == dia; }
         allow read: if miembro(t) || superadmin();
-        allow create: if miembro(t) && cierraYo();
+        allow create: if puede(t, 'caja') && cierraYo();
         allow update: if
           // aprobar
-          (jefe(t) && resource.data.estado == 'cerrado' && nuevo().estado == 'aprobado'
+          (puede(t, 'aprobarCaja') && resource.data.estado == 'cerrado' && nuevo().estado == 'aprobado'
             && (rolEn(t, ['dueno']) || resource.data.cerradoPor.uid != request.auth.uid)
             && nuevo().aprobadoPor.uid == request.auth.uid
             && cambia().hasOnly(['estado', 'aprobadoPor', 'aprobadoTs', 'historial']))
@@ -110,24 +136,27 @@ service cloud.firestore {
             && nuevo().reabiertoPor.uid == request.auth.uid
             && cambia().hasOnly(['estado', 'reabiertoPor', 'reabiertoTs', 'motivoReapertura', 'historial']))
           // volver a cerrar una caja reabierta
-          || (miembro(t) && resource.data.estado == 'reabierto' && cierraYo());
+          || (puede(t, 'caja') && resource.data.estado == 'reabierto' && cierraYo());
         allow delete: if false;
       }
-      // Capturas de pagos: todo el equipo las sube y las ve; solo dueño y admin las borran
+      // Capturas de pagos: todo el equipo las sube y las ve; solo las borra quien registra pagos
       match /comprobantes/{id} {
         allow read, create: if miembro(t);
-        allow update, delete: if jefe(t);
+        allow update, delete: if puede(t, 'cobrar');
       }
-      // Gastos con fecha y categoría: solo dueño y admin
+      // Gastos con fecha y categoría: quien tiene Finanzas. Al aprobar una caja, sus salidas entran como gasto.
       match /gastos/{id} {
-        allow read, write: if jefe(t);
+        allow read, write: if puede(t, 'finanzas');
+        allow create: if puede(t, 'aprobarCaja') && request.resource.data.cat == 'Caja menor';
       }
-      // stock, catálogo, inventario y lotes: todo el equipo los actualiza al vender.
-      // marca, ajustes (comisión, categorías) y gastos: solo dueño y admin.
+      // stock, catálogo e inventario: todo el equipo los actualiza al vender. Las compras (bultos), quien tiene Inventario.
+      // marca (cuentas de pago): solo el dueño. ajustes (comisión, categorías) y gastos: quien tiene Finanzas.
       match /config/{doc} {
         allow read: if miembro(t) || superadmin();
-        allow write: if superadmin() || jefe(t)
-          || (miembro(t) && !(doc in ['marca', 'ajustes', 'gastos']));
+        allow write: if superadmin() || rolEn(t, ['dueno'])
+          || (doc in ['ajustes', 'gastos'] && puede(t, 'finanzas'))
+          || (doc == 'bultos' && puede(t, 'inventario'))
+          || (miembro(t) && !(doc in ['marca', 'ajustes', 'gastos', 'bultos']));
       }
     }
   }

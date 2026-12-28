@@ -19,7 +19,7 @@ module.exports = async ctx => {
   await sembrar(p, { docs }); await entrar(p, 'dueno');
 
   // 1. Texto malicioso en todas las pantallas
-  const pantallas = ['nueva', 'live', 'bazar', 'facturas', 'cartera', 'clientes', 'despachos', 'dashboard', 'admin', 'usuarios'];
+  const pantallas = ['nueva', 'live', 'bazar', 'facturas', 'cartera', 'clientes', 'despachos', 'dashboard', 'admin', 'usuarios', 'equipo'];
   for (const pg of pantallas) { await p.evaluate(x => go(x), pg); await p.waitForTimeout(120); }
   await p.evaluate(() => { finSetTab('gastos'); finSetTab('lives'); lvhToggle(livesTodos()[0] && livesTodos()[0].id); finSetTab('resumen'); });
   await p.evaluate(() => { go('cartera'); carToggle(carGrupos()[0] && carGrupos()[0].k); });

@@ -435,6 +435,20 @@ body.dark .lv-wa{background:#0f2a1b!important;border-color:#1f5134!important;col
 .usr-row .btn{padding:5px 9px;font-size:12px}
 .usr-off{opacity:.55}
 .usr-av{width:32px;height:32px;border-radius:50%;background:var(--purple-light);color:var(--purple);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.usr-sec{font-weight:700;font-size:13px;margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.usr-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.usr-rol{text-align:left;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--text);font:inherit}
+.usr-rol b{display:block;font-size:13.5px}.usr-rol span{font-size:11.5px;color:var(--text2);line-height:1.35;display:block;margin-top:2px}
+.usr-rol.on{border-color:var(--purple);background:var(--purple-light)}
+.usr-pg{font-size:11.5px;font-weight:600;color:var(--text3);margin:12px 0 2px}
+.usr-p{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);margin:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.usr-p div{flex:1;min-width:0}.usr-p b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}.usr-p span{display:block;font-size:12px;color:var(--text2);font-weight:400}
+.usr-p input{width:22px;height:22px;flex-shrink:0;margin:0;accent-color:var(--purple);cursor:pointer}
+.usr-nota{font-size:12.5px;color:var(--text2);background:var(--bg3);border-radius:9px;padding:10px 12px;line-height:1.45}
+#usr-msg{font-size:13px;min-height:18px;margin:12px 0 8px}
+.usr-pie{display:flex;gap:8px;flex-wrap:wrap}
+.usr-dif{font-size:11.5px;color:var(--text2);margin-top:2px}
+#perm-aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:120;align-items:center;gap:12px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:13.5px;width:max-content;max-width:calc(100vw - 24px)}
 .usr-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 
 /* ── Marca de la tienda ── */
@@ -1015,19 +1029,20 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <button class="nav g-live" onclick="go('live')" id="nav-live"><i class="ti ti-brand-tiktok"></i><span>Modo Live</span></button>
     <button class="nav g-bazar" onclick="go('bazar')" id="nav-bazar"><i class="ti ti-camera"></i><span>Bazar</span></button>
     <button class="nav g-ventas" onclick="go('facturas')" id="nav-facturas"><i class="ti ti-file-invoice"></i><span>Facturas</span></button>
-    <button class="nav g-ventas" onclick="go('cartera')" id="nav-cartera" data-roles="dueno,admin"><i class="ti ti-report-money"></i><span>Cartera</span></button>
-    <button class="nav g-ventas" onclick="go('caja')" id="nav-caja" data-roles="dueno,admin,vendedor"><i class="ti ti-cash-register"></i><span>Cierre de caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
+    <button class="nav g-ventas" onclick="go('cartera')" id="nav-cartera"><i class="ti ti-report-money"></i><span>Cartera</span></button>
+    <button class="nav g-ventas" onclick="go('caja')" id="nav-caja"><i class="ti ti-cash-register"></i><span>Cierre de caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
     <div class="nav-label">Clientes</div>
-    <button class="nav g-clientes" onclick="go('clientes')" id="nav-clientes" data-roles="dueno,admin" data-roles="dueno,admin,vendedor"><i class="ti ti-users"></i><span>Clientes</span></button>
+    <button class="nav g-clientes" onclick="go('clientes')" id="nav-clientes"><i class="ti ti-users"></i><span>Clientes</span></button>
     <div class="nav-label">Operación</div>
-    <button class="nav g-oper" onclick="go('despachos')" id="nav-despachos" data-roles="dueno,admin,bodega"><i class="ti ti-truck-delivery"></i><span>Despachos</span></button>
-    <button class="nav g-oper" onclick="go('inventario')" id="nav-inventario" data-roles="dueno,admin"><i class="ti ti-box"></i><span>Inventario</span></button>
-    <button class="nav g-oper" onclick="go('bultos')" id="nav-bultos" data-roles="dueno,admin" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
+    <button class="nav g-oper" onclick="go('despachos')" id="nav-despachos"><i class="ti ti-truck-delivery"></i><span>Despachos</span></button>
+    <button class="nav g-oper" onclick="go('inventario')" id="nav-inventario"><i class="ti ti-box"></i><span>Inventario</span></button>
+    <button class="nav g-oper" onclick="go('bultos')" id="nav-bultos" style="display:none"><i class="ti ti-packages"></i><span>Inventario</span></button>
     <button class="nav g-oper" onclick="go('catalogo')" id="nav-catalogo" style="display:none"><i class="ti ti-settings"></i><span>Catálogo</span></button>
-    <button class="nav g-oper" onclick="go('dashboard')" id="nav-dashboard" data-roles="dueno,admin"><i class="ti ti-chart-bar"></i><span>Dashboard</span></button>
+    <button class="nav g-oper" onclick="go('dashboard')" id="nav-dashboard"><i class="ti ti-chart-bar"></i><span>Dashboard</span></button>
     <div class="nav-label">Administración</div>
-    <button class="nav g-admin" onclick="go('admin')" id="nav-admin" data-roles="dueno,admin"><i class="ti ti-report-analytics"></i><span>Finanzas</span></button>
-    <button class="nav g-admin" onclick="go('usuarios')" id="nav-usuarios" data-roles="dueno"><i class="ti ti-building-store"></i><span>Mi tienda</span></button>
+    <button class="nav g-admin" onclick="go('admin')" id="nav-admin"><i class="ti ti-report-analytics"></i><span>Finanzas</span></button>
+    <button class="nav g-admin" onclick="go('usuarios')" id="nav-usuarios"><i class="ti ti-building-store"></i><span>Mi tienda</span></button>
+    <button class="nav g-admin" onclick="go('equipo')" id="nav-equipo"><i class="ti ti-users-group"></i><span>Usuarios</span></button>
     <button class="nav g-admin" onclick="go('plataforma')" id="nav-plataforma" style="display:none"><i class="ti ti-building-community"></i><span>Tiendas</span></button>
     <button class="nav nav-salir" onclick="cerrarSesion()"><i class="ti ti-logout"></i><span>Salir</span></button>
   </div>
@@ -1035,7 +1050,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <div class="sb-tools">
       <button class="sb-tool" id="btn-export" onclick="exportarDatos()" title="Descargar una copia de todos los datos"><i class="ti ti-download"></i><span>Exportar</span></button>
       <label class="sb-tool" id="btn-import" title="Cargar una copia de datos (reemplaza todo)"><i class="ti ti-upload"></i><span>Importar</span><input type="file" accept=".json" onchange="importarDatos(this)" style="display:none"></label>
-      <button class="sb-tool sb-tool-del" id="btn-reset" onclick="abrirReset()" data-roles="dueno" style="display:none" title="Borrar todo y empezar de cero"><i class="ti ti-refresh-alert"></i><span>Reiniciar</span></button>
+      <button class="sb-tool sb-tool-del" id="btn-reset" onclick="abrirReset()" style="display:none" title="Borrar todo y empezar de cero"><i class="ti ti-refresh-alert"></i><span>Reiniciar</span></button>
     </div>
     <div id="nube-estado" class="nube-estado"></div>
     <div id="sidebar-user-block" class="sb-user" style="display:none">
@@ -1100,7 +1115,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
         </div>
         <div class="fg">
           <div><label>Vendedor</label>
-            <select id="f2"><option>Santiago V.</option><option>Santiago U.</option><option>Camilo</option><option>Kevin</option><option>Maryi</option><option>Paula</option></select>
+            <select id="f2"></select>
           </div>
           <div><label>Modalidad de pago</label>
             <select id="f3" onchange="fPagoPintar()"><option value="contado">Contado</option><option value="credito">Crédito / Fiado</option></select>
@@ -1159,9 +1174,7 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
     <span id="live-count" style="font-size:13px;color:var(--text2)">0 prendas</span>
   </div>
   <div class="topbar-actions">
-    <select id="lv-vend-global" title="Vendedor del live" style="font-size:12px;width:auto;padding:6px 8px">
-      <option>Santiago V.</option><option>Santiago U.</option><option>Camilo</option><option>Kevin</option><option>Maryi</option><option selected>Paula</option>
-    </select>
+    <select id="lv-vend-global" title="Vendedor del live" style="font-size:12px;width:auto;padding:6px 8px"></select>
     <button class="btn bs" id="btn-lv-hist" onclick="go('admin');finSetTab('lives')" title="Ver los lives guardados por fecha" style="display:none"><i class="ti ti-history"></i> <span id="lv-hist-txt">Lives anteriores</span></button>
     <label class="btn bs" id="btn-lv-excel" title="Cargar las prendas desde un Excel con Descripción, Código, Precio y Cliente" style="margin:0;cursor:pointer"><i class="ti ti-file-spreadsheet"></i> Cargar Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="lvImportarArchivo(this)" style="display:none"></label>
     <button class="btn bs" onclick="limpiarLive()" title="Borrar todo lo anotado"><i class="ti ti-trash"></i> Borrar todo</button>
@@ -1611,7 +1624,6 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
 <!-- USUARIOS -->
 <div class="topbar" id="tb-usuarios" style="display:none">
   <div class="topbar-title"><i class="ti ti-building-store" style="color:var(--purple)"></i> Mi tienda</div>
-  <div class="topbar-actions"><button class="btn bp" onclick="usrNuevo()"><i class="ti ti-user-plus"></i> Nuevo usuario</button></div>
 </div>
 <div class="page" id="page-usuarios" style="padding-top:16px">
   <div class="card" id="marca-card">
@@ -1636,22 +1648,6 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
         <div id="marca-msg" style="font-size:12px;min-height:16px"></div>
         <div style="font-size:11px;color:var(--text3);line-height:1.5">El logo aparece en el menú, en la pantalla de ingreso, en las facturas, en la foto del resumen del live y en los mensajes de WhatsApp. Funciona mejor una imagen cuadrada.</div>
       </div>
-    </div>
-  </div>
-  <div class="card" id="usr-form-card" style="display:none">
-    <div class="ct">Nuevo usuario</div>
-    <div class="usr-form">
-      <div><label for="usr-nombre">Nombre</label><input id="usr-nombre" placeholder="Ej: Paula"></div>
-      <div><label for="usr-email">Correo</label><input id="usr-email" type="email" placeholder="paula@gmail.com" autocomplete="off"></div>
-      <div><label for="usr-clave">Contraseña inicial</label><input id="usr-clave" type="text" placeholder="Mínimo 8, con letras y números" autocomplete="off"></div>
-      <div><label for="usr-rol">Rol</label>
-        <select id="usr-rol"><option value="vendedor">Vendedor</option><option value="admin">Admin</option><option value="bodega">Bodega</option><option value="dueno">Dueño</option></select>
-      </div>
-    </div>
-    <div id="usr-msg" style="font-size:12px;min-height:16px;margin:10px 0"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn bp" id="usr-crear-btn" onclick="usrCrear()"><i class="ti ti-user-plus"></i> Crear usuario</button>
-      <button class="btn bs" onclick="usrCancelar()">Cancelar</button>
     </div>
   </div>
   <div class="card" id="cobros-card">
@@ -1686,17 +1682,20 @@ body.dark .g-bazar{--gc:#F2A93B;--gcl:#2D2010;--gcm:#F5B65A;--gcd:#F2A93B;--gct:
       <span id="modo-msg" style="font-size:12px"></span>
     </div>
   </div>
+</div>
+
+<!-- USUARIOS Y PERMISOS -->
+<div class="topbar" id="tb-equipo" style="display:none">
+  <div class="topbar-title"><i class="ti ti-users-group" style="color:var(--purple)"></i> Usuarios</div>
+  <div class="topbar-actions"><button class="btn bp" id="usr-nuevo" onclick="usrAbrir()"><i class="ti ti-user-plus"></i> Nuevo usuario</button></div>
+</div>
+<div class="page" id="page-equipo" style="padding-top:16px">
   <div class="card">
     <div class="ct">Personas con acceso</div>
     <div id="usr-lista"></div>
   </div>
-  <div class="card" style="font-size:12px;color:var(--text2);line-height:1.6">
-    <div class="ct">Qué puede hacer cada rol</div>
-    <div><b>Dueño:</b> todo, incluido Financiero, Usuarios y restablecer el sistema.</div>
-    <div><b>Admin:</b> ventas, live, facturas, cartera, clientes, inventario, despachos y dashboard.</div>
-    <div><b>Vendedor:</b> nueva factura, modo live y facturas.</div>
-    <div><b>Bodega:</b> solo despachos.</div>
-    <div style="margin-top:8px;color:var(--text3)">Para que alguien deje de entrar, desactívalo. Con "Clave" le llega un correo para crear una contraseña nueva.</div>
+  <div class="card" style="font-size:12.5px;color:var(--text2);line-height:1.6">
+    Cada persona entra con su propio correo, así queda registrado quién vendió, quién cobró y quién cerró la caja. Para que alguien deje de entrar, abre su ficha y desactívalo: sus ventas no se borran.
   </div>
 </div>
 
@@ -1982,7 +1981,7 @@ function getGrupoColor(g){
   const idx = Object.keys(CATS).indexOf(g);
   return GCOL_PALETTE[idx % GCOL_PALETTE.length];
 }
-const GRUPO_PAG={"nueva": "ventas", "facturas": "ventas", "cartera": "ventas", "caja": "ventas", "live": "live", "bazar": "bazar", "clientes": "clientes", "despachos": "oper", "inventario": "oper", "bultos": "oper", "catalogo": "oper", "dashboard": "oper", "admin": "admin", "usuarios": "admin", "plataforma": "admin"};
+const GRUPO_PAG={"nueva": "ventas", "facturas": "ventas", "cartera": "ventas", "caja": "ventas", "live": "live", "bazar": "bazar", "clientes": "clientes", "despachos": "oper", "inventario": "oper", "bultos": "oper", "catalogo": "oper", "dashboard": "oper", "admin": "admin", "usuarios": "admin", "equipo": "admin", "plataforma": "admin"};
 // Menú contraído (solo íconos) en computador; se recuerda en este equipo
 function toggleNavMin(){
   const on=!document.body.classList.contains('nav-min');
@@ -1993,7 +1992,7 @@ function toggleNavMin(){
   try{ if(localStorage.getItem('ov_nav_min')) document.body.classList.add('nav-min'); }catch(e){}
   document.querySelectorAll('.sidebar .nav').forEach(b=>{ const t=b.querySelector('span'); if(t && !b.title) b.title=t.textContent; });
 })();
-const PAGES=["nueva","live","facturas","cartera","caja","clientes","inventario","bultos","catalogo","despachos","dashboard","admin","usuarios","plataforma"];
+const PAGES=["nueva","live","facturas","cartera","caja","clientes","inventario","bultos","catalogo","despachos","dashboard","admin","usuarios","equipo","plataforma"];
 
 // PERSISTENCIA localStorage
 function save(){
@@ -2418,6 +2417,7 @@ function goInner(p){
   if(p==='dashboard')rDashboard();
   if(p==='nueva')initF();
   if(p==='usuarios')renderUsuarios();
+  if(p==='equipo')renderEquipo();
   if(p==='bultos')renderBultos();
   if(p==='plataforma')renderPlataforma();
 }
@@ -2495,7 +2495,7 @@ function cajaPorAprobar(){ return Object.keys(cierres).filter(k=>cierres[k] && c
 function cajaPuedeAprobar(c){
   if(!usuarioActual || !c || c.estado!=='cerrado') return false;
   if(usuarioActual.rol==='dueno') return true;
-  return usuarioActual.rol==='admin' && (c.cerradoPor||{}).uid!==usuarioActual.uid;
+  return usuarioPuede('aprobarCaja') && (c.cerradoPor||{}).uid!==usuarioActual.uid;
 }
 
 function cajaMover(n){ cajaDia=isoDe(new Date(dateDeISO(cajaDia||hoyISO()).getTime()+n*864e5+36e5)); cajaBorrador=null; renderCaja(); }
@@ -2504,7 +2504,7 @@ function cajaIr(iso){ cajaDia=iso; cajaBorrador=null; if(paginaActual()!=='caja'
 function renderCaja(){
   if(!cajaDia) cajaDia=hoyISO();
   const iso=cajaDia, hoy=hoyISO(), c=cierreDe(iso), d=cajaDatos(iso);
-  const jefe=usuarioPuede('dinero');
+  const jefe=usuarioPuede('aprobarCaja');
   document.getElementById('caja-fecha').value=iso;
   document.getElementById('caja-lbl').textContent=(iso===hoy?'Hoy, ':'')+cajaFechaLarga(iso);
   const est=document.getElementById('caja-estado');
@@ -2696,7 +2696,7 @@ function cajaResumenHTML(c, d){
   if(c.estado==='aprobado') h+='<div class="caja-nota grn"><i class="ti ti-circle-check"></i> Aprobada por '+lvEsc((c.aprobadoPor||{}).nombre||'')+' · '+lvEsc(fechaHoraCorta(c.aprobadoTs))+'</div>';
   h+='<div class="caja-acc">';
   if(cajaPuedeAprobar(c)) h+='<button class="btn bp" id="caja-aprobar" onclick="cajaAprobar()"><i class="ti ti-circle-check"></i> Aprobar cierre</button>';
-  else if(c.estado==='cerrado' && usuarioPuede('dinero')) h+='<span class="caja-ayuda">Tú hiciste este cierre: lo aprueba el dueño u otro admin.</span>';
+  else if(c.estado==='cerrado' && usuarioPuede('aprobarCaja')) h+='<span class="caja-ayuda">Tú hiciste este cierre: lo aprueba el dueño u otra persona con permiso.</span>';
   h+='<button class="btn bs" onclick="cajaWhatsApp()"><i class="ti ti-brand-whatsapp"></i> Enviar resumen</button>';
   if(usuarioActual && usuarioActual.rol==='dueno') h+='<button class="btn bs" id="caja-reabrir" onclick="cajaReabrir()"><i class="ti ti-lock-open"></i> Reabrir</button>';
   h+='</div><div id="caja-msg" class="caja-msg"></div>';
@@ -2718,7 +2718,7 @@ async function cajaAprobar(){
 function cajaPasarGastos(c){
   if(!(c.salidas||[]).length) return;
   const cat='Caja menor';
-  if(!catsActivas().includes(cat)){ AJUSTES.catGastos=catsActivas().concat([cat]); nubePushCfg('ajustes'); }
+  if(!catsActivas().includes(cat) && usuarioPuede('finanzas')){ AJUSTES.catGastos=catsActivas().concat([cat]); nubePushCfg('ajustes'); }
   c.salidas.forEach((x,i)=>{
     const id='caja-'+c.fecha+'-'+(c.version||1)+'-'+i;
     if(gastos.some(g=>String(g.id)===id)) return;
@@ -2765,7 +2765,7 @@ function cajaGuardarLocal(){ try{ localStorage.setItem('lp_cierres', JSON.string
 // Número en el menú: días sin cerrar y (para dueño/admin) cierres por aprobar
 function cajaBadge(){
   const b=document.getElementById('nav-caja-n'); if(!b || !usuarioActual) return;
-  const n=cajaDiasSinCerrar().length+(usuarioPuede('dinero')?cajaPorAprobar().filter(k=>cajaPuedeAprobar(cierres[k])).length:0);
+  const n=cajaDiasSinCerrar().length+(usuarioPuede('aprobarCaja')?cajaPorAprobar().filter(k=>cajaPuedeAprobar(cierres[k])).length:0);
   b.textContent=n; b.style.display=n?'':'none';
 }
 function nubeEscucharCierres(listo){
@@ -2892,6 +2892,7 @@ function limpiarCliente(){
 
 // ── NUEVA FACTURA ─────────────────────────────────────────────────
 function initF(){
+  pintarVendedores();
   ic=0;
   document.getElementById('ic').innerHTML='';
   document.getElementById('fobs').value='';
@@ -3033,7 +3034,8 @@ function crearFactura(){
     obs:document.getElementById('fobs').value
   });
   save();
-  go('facturas');
+  if(tieneAcceso('facturas')) go('facturas');
+  else { alert('Listo: quedó guardada la factura '+facturas[0].num+' por '+fmt(total)+'.'); goInner('nueva'); }
 }
 
 // ── RENDER FACTURAS ───────────────────────────────────────────────
@@ -3109,7 +3111,7 @@ function rFacturas(){
     <td><div class="acc">
       <button class="ab ab-pri" onclick="verFactura(${jsv(f.id)})" title="Ver el detalle de la factura"><i class="ti ti-eye"></i> Ver</button>
       <button class="ab ab-wa" onclick="enviarWhatsApp(${jsv(f.id)})" title="Enviar la factura por WhatsApp"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
-      ${usuarioPuede('borrarFactura')?`<button class="ab ab-ico ab-del" onclick="delF(${jsv(f.id)})" title="Eliminar factura" aria-label="Eliminar factura"><i class="ti ti-trash"></i></button>`:''}
+      ${usuarioPuede('borrar')?`<button class="ab ab-ico ab-del" onclick="delF(${jsv(f.id)})" title="Eliminar factura" aria-label="Eliminar factura"><i class="ti ti-trash"></i></button>`:''}
     </div></td></tr>`).join('');
 }
 
@@ -3119,7 +3121,7 @@ function pagada(id){
 }
 
 function delF(id){
-  if(!usuarioPuede('borrarFactura')){ alert('Solo el dueño o el administrador pueden eliminar facturas.'); return; }
+  if(!usuarioPuede('borrar')){ alert('No tienes permiso para eliminar facturas.'); return; }
   const fx=facturas.find(f=>String(f.id)===String(id)), dc=fx&&facturaConCajaCerrada(fx);
   if(dc){ alert('Esta factura tiene pagos del '+cajaFechaLarga(dc)+', y la caja de ese día ya está cerrada. Para borrarla, el dueño reabre ese día en Cierre de caja.'); return; }
   if(confirm('¿Eliminar esta factura?')){nubePermitirBorrar('facturas',id);facturas=facturas.filter(f=>String(f.id)!==String(id));save();rFacturas();}
@@ -3178,7 +3180,7 @@ function rCartera(){
         +'<div style="font-size:11.5px;color:var(--text3)">Total '+fmt(f.total)+(ab?' · abonó '+fmt(ab):'')+((f.items||[]).some(it=>it.alt)?' · <span style="color:var(--amber)">2ª opción: '+lvEsc([...new Set(f.items.filter(it=>it.alt).map(it=>it.alt))].join(', '))+'</span>':'')+'</div></div>'
         +'<b style="color:var(--red);white-space:nowrap">'+fmt(f.saldo)+'</b>'
         +'<div class="acc"><button class="ab ab-ico" onclick="verFactura('+jsv(f.id)+')" title="Ver factura"><i class="ti ti-eye"></i></button>'
-        +'<button class="ab" onclick="abrirAbonar('+jsv(f.id)+')" title="Abono solo a esta factura"><i class="ti ti-coins"></i> Abonar</button></div></div>';
+        +(usuarioPuede('cobrar')?'<button class="ab" onclick="abrirAbonar('+jsv(f.id)+')" title="Abono solo a esta factura"><i class="ti ti-coins"></i> Abonar</button>':'')+'</div></div>';
     }).join('');
     return '<div class="car-card'+(abierta?' open':'')+(c.dias>15?' car-vieja':'')+'">'
       +'<div class="car-top" onclick="carToggle('+jss(c.k)+')">'
@@ -3188,7 +3190,7 @@ function rCartera(){
       +'<div style="margin-top:4px">'+carChipDias(c.dias)+'</div></div>'
       +'<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Debe</div><div class="car-saldo">'+fmt(c.saldo)+'</div></div></div>'
       +'<div class="car-acc acc">'
-      +'<button class="ab ab-pri" onclick="abrirAbonarCliente('+jss(c.k)+')" title="Registrar lo que pagó; se reparte entre sus facturas, de la más vieja a la más nueva"><i class="ti ti-coins"></i> Registrar pago</button>'
+      +(usuarioPuede('cobrar')?'<button class="ab ab-pri" onclick="abrirAbonarCliente('+jss(c.k)+')" title="Registrar lo que pagó; se reparte entre sus facturas, de la más vieja a la más nueva"><i class="ti ti-coins"></i> Registrar pago</button>':'')
       +'<button class="ab ab-wa" onclick="cobrarWhatsApp('+jss(c.k)+')" title="Enviarle el saldo de todas sus facturas"><i class="ti ti-brand-whatsapp"></i> Cobrar</button>'
       +'<button class="ab" onclick="carToggle('+jss(c.k)+')"><i class="ti ti-chevron-'+(abierta?'up':'down')+'"></i> '+(abierta?'Ocultar':'Ver facturas')+'</button></div>'
       +'<div class="car-det">'+det+'</div></div>';
@@ -3198,7 +3200,7 @@ function carToggle(k){ carAbierta=carAbierta===k?null:k; rCartera(); }
 function carGrupo(k){ return carGrupos().find(c=>c.k===k); }
 // Un solo pago para todas sus facturas: se abona de la más vieja a la más nueva
 function abrirAbonarCliente(k){
-  if(!usuarioPuede('dinero')) return;
+  if(!usuarioPuede('cobrar')) return;
   if(cajaBloqueada(today())){ alert(cajaMsgBloqueo(today())); return; }
   const c=carGrupo(k); if(!c) return;
   if(c.facs.length===1) return abrirAbonar(c.facs[0].id);
@@ -3358,7 +3360,7 @@ function rClientes(){
     +'<div class="crm-num crm-ult"><b>'+(st.ultima?crmHace(st.dias):'—')+'</b><span>última compra</span></div>'
     +'<div class="acc" onclick="event.stopPropagation()">'
     +'<button class="ab ab-wa ab-ico" onclick="crmMensaje('+jsv(c.id)+')" title="Escribirle por WhatsApp"><i class="ti ti-brand-whatsapp"></i></button>'
-    +'<button class="ab ab-ico ab-del" onclick="delC('+jsv(c.id)+')" title="Eliminar clienta" aria-label="Eliminar"><i class="ti ti-trash"></i></button></div></div>'
+    +(usuarioPuede('borrar')?'<button class="ab ab-ico ab-del" onclick="delC('+jsv(c.id)+')" title="Eliminar clienta" aria-label="Eliminar"><i class="ti ti-trash"></i></button>':'')+'</div></div>'
   ).join('') : '<div class="fin-vacio">Ninguna clienta en este filtro.</div>';
   const tot=lista.reduce((s,x)=>s+x.st.total,0);
   document.getElementById('crm-pie').textContent=lista.length+' clienta'+(lista.length!==1?'s':'')+' · han comprado '+fmt(tot)+' en total';
@@ -3419,7 +3421,7 @@ function crmExportar(){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
-function delC(id){const n=facturas.filter(f=>f.clienteId==id).length; if(confirm('¿Eliminar esta clienta?'+(n?'\n\nTiene '+n+' factura(s): las facturas no se borran, pero ya no aparecerá en Clientes.':''))){nubePermitirBorrar('clientes',id);clientes=clientes.filter(c=>c.id!=id);save();rClientes();}}
+function delC(id){if(!usuarioPuede('borrar')){alert('No tienes permiso para eliminar clientas.');return;}const n=facturas.filter(f=>f.clienteId==id).length; if(confirm('¿Eliminar esta clienta?'+(n?'\n\nTiene '+n+' factura(s): las facturas no se borran, pero ya no aparecerá en Clientes.':''))){nubePermitirBorrar('clientes',id);clientes=clientes.filter(c=>c.id!=id);save();rClientes();}}
 
 // ── RENDER INVENTARIO ─────────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════
@@ -4176,7 +4178,7 @@ function ptTextoAcceso(t, clave){
   return ['¡Hola '+(t.ownerNombre||'')+'! Tu tienda *'+t.nombre+'* ya está lista en LIVEpos 🎉','',
     '👉 Entra aquí: '+ptLink(),'📧 Correo: '+t.ownerEmail].concat(clave?['🔑 Clave temporal: '+clave]:[]).concat(['',
     'Te llegó un correo para crear tu propia clave (revisa también spam).',
-    'Al entrar, ve a *Mi tienda* para subir tu logo, tus cuentas de pago y crear a tu equipo.']).join('\n');
+    'Al entrar, ve a *Mi tienda* para subir tu logo, y tus cuentas de pago, y a *Usuarios* para crear a tu equipo.']).join('\n');
 }
 async function ptCrear(){
   const nombre=document.getElementById('pt-nombre').value.trim();
@@ -4379,7 +4381,7 @@ function itemsDetHTML(f){
   const precioTxt=it=>(it.obsequio||!(+it.pre))?'<span style="color:var(--green);font-weight:600">🎁 Obsequio</span>':fmt(it.pre);
   const altTxt=(it,i)=>String(it.alt||'').trim()
     ? '<div class="alt-row"><i class="ti ti-arrow-forward-up"></i> 2ª opción: <b>'+lvEsc(it.alt)+'</b>'
-      +(f.estado==='pendiente'&&usuarioPuede('dinero')?' <button class="ab" style="height:26px;font-size:11.5px" onclick="pasarASegunda('+jsv(f.id)+','+i+')" title="La primera clienta no la pagó: pasar la prenda a la 2ª opción">Pasar a '+lvEsc(String(it.alt).split(' ')[0])+'</button>':'')+'</div>' : '';
+      +(f.estado==='pendiente'&&usuarioPuede('editar')?' <button class="ab" style="height:26px;font-size:11.5px" onclick="pasarASegunda('+jsv(f.id)+','+i+')" title="La primera clienta no la pagó: pasar la prenda a la 2ª opción">Pasar a '+lvEsc(String(it.alt).split(' ')[0])+'</button>':'')+'</div>' : '';
   const conGrupo=items.some(it=>it.grp||it.cat);
   const td=(v,st)=>'<td style="'+(st||'font-size:12px')+'">'+v+'</td>';
   const cola=it=>td(precioTxt(it),'text-align:right;font-size:12px')+td(it.can,'text-align:center;font-size:12px')+td(fmt(it.sub),'text-align:right;font-weight:600');
@@ -4399,7 +4401,7 @@ function itemsDetHTML(f){
 
 // La primera clienta no pagó: la prenda pasa a la 2ª opción (a su factura de ese mismo live, o a una nueva)
 function pasarASegunda(fid, idx){
-  if(!usuarioPuede('dinero')){ alert('Solo el dueño o el administrador pueden pasar prendas a la 2ª opción.'); return; }
+  if(!usuarioPuede('editar')){ alert('No tienes permiso para pasar prendas a la 2ª opción.'); return; }
   const f=facturas.find(x=>String(x.id)===String(fid)); if(!f) return;
   const it=(f.items||[])[idx]; if(!it || !String(it.alt||'').trim()) return;
   const alt=String(it.alt).trim().replace(/\s+/g,' ');
@@ -4523,7 +4525,7 @@ function verFactura(id){
     <div id="det-historial"></div>
     ${f.obs?`<div class="obs-det"><strong>Observaciones:</strong> ${lvEsc(f.obs)}</div>`:''}
     <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
-      ${f.estado==='pendiente' && usuarioPuede('dinero')
+      ${f.estado==='pendiente' && usuarioPuede('cobrar')
         ?`<div style="display:flex;gap:8px;width:100%">
             <button class="btn bp" style="flex:1;justify-content:center;padding:9px" onclick="abrirAbonarDesdeDetalle(${jsv(f.id)})"><i class="ti ti-coins"></i> Registrar Abono</button>
             <button class="btn bg-btn" style="flex:1;justify-content:center;padding:9px" onclick="liquidarFacturaDesdeDetalle(${jsv(f.id)})"><i class="ti ti-check"></i> Liquidar Saldo</button>
@@ -4545,13 +4547,13 @@ function cerrarModal(){
 }
 
 function abrirAbonarDesdeDetalle(id) {
-  if(!usuarioPuede('dinero')) return;
+  if(!usuarioPuede('cobrar')) return;
   cerrarModal();
   abrirAbonar(id);
 }
 
 function liquidarFacturaDesdeDetalle(id) {
-  if(!usuarioPuede('dinero')) return;
+  if(!usuarioPuede('cobrar')) return;
   liquidarFactura(id);
 }
 
@@ -4666,8 +4668,8 @@ function lvUid(){ let t=Date.now(); if(t<=lvLastId) t=lvLastId+1; lvLastId=t; re
 function lvKey(n){ return String(n||'').trim().replace(/\s+/g,' ').toLowerCase(); }
 function lvEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 // Valor seguro como argumento de JavaScript dentro de un atributo onclick="…": números tal cual, texto entre comillas y escapado
-// Acciones que mueven dinero o borran (abonos, liquidar, pasar a 2ª opción, eliminar facturas): solo dueño y administrador
-function usuarioPuede(accion){ const r=usuarioActual&&usuarioActual.rol; return r==='dueno'||r==='admin'; }
+// ¿La persona tiene este permiso? (lista en PERMISOS; el dueño siempre puede)
+function usuarioPuede(p){ return !!usuarioActual && (usuarioActual.rol==='dueno' || (usuarioActual.permisos||[]).includes(p)); }
 function jss(v){ return lvEsc(JSON.stringify(String(v==null?'':v))); }
 function jsv(v){ return (typeof v==='number' && isFinite(v)) || /^\d{1,16}$/.test(String(v)) ? String(Number(v)) : lvEsc(JSON.stringify(String(v==null?'':v))); }
 function lvParsePrecio(v){
@@ -5278,12 +5280,7 @@ function compartirFotoLive(){
 function rLive(){
   lvBindOnce();
   const bh=document.getElementById('btn-lv-hist'); if(bh) bh.style.display=(usuarioActual && tieneAcceso('admin'))?'':'none';
-  const sel=document.getElementById('lv-vend-global');
-  if(sel && usuarioActual && !sel.dataset.set){
-    const o=Array.from(sel.options).find(o=>o.text.toLowerCase()===String(usuarioActual.nombre||'').toLowerCase());
-    if(o) sel.value=o.text;
-    sel.dataset.set='1';
-  }
+  pintarVendedores();
   lvActualizarDatalist();
   document.getElementById('live-captura').style.display='block';
   document.getElementById('live-cierre').style.display='none';
@@ -5345,7 +5342,7 @@ function guardarEditCliente(){
 
 // ── FUNCIONES DE ABONOS ───────────────────────────────────────────
 function abrirAbonar(id, liquidar) {
-  if(!usuarioPuede('dinero')) return;
+  if(!usuarioPuede('cobrar')) return;
   if(cajaBloqueada(today())){ alert(cajaMsgBloqueo(today())); return; }
   const f = facturas.find(x=>String(x.id)===String(id));
   if(!f) return;
@@ -5424,7 +5421,7 @@ function guardarAbono() {
 }
 
 function liquidarFactura(id) {
-  if(!usuarioPuede('dinero')) return;
+  if(!usuarioPuede('cobrar')) return;
   const f = facturas.find(x=>String(x.id)===String(id));
   if(f && f.saldo>0) abrirAbonar(f.id, true);
 }
@@ -5562,11 +5559,56 @@ const TIENDA_ID = 'otravida';
 const TIENDA_NOMBRE = 'Otra Vida, Moda Circular';
 
 const ROLES = {
-  dueno:    {etiqueta:'👑 Dueño',    nombre:'Dueño',    pages:['nueva','live','bazar','facturas','cartera','caja','clientes','inventario','bultos','catalogo','despachos','dashboard','admin','usuarios']},
-  admin:    {etiqueta:'⚙️ Admin',    nombre:'Admin',    pages:['nueva','live','bazar','facturas','cartera','caja','clientes','inventario','bultos','despachos','dashboard','admin']},
-  vendedor: {etiqueta:'🛍️ Vendedor', nombre:'Vendedor', pages:['nueva','live','bazar','facturas','caja']},
-  bodega:   {etiqueta:'📦 Bodega',   nombre:'Bodega',   pages:['despachos']}
+  dueno:    {nombre:'Dueño',    txt:'Ve y hace todo'},
+  admin:    {nombre:'Admin',    txt:'Maneja ventas, pagos y finanzas'},
+  vendedor: {nombre:'Vendedor', txt:'Factura y cierra la caja'},
+  bodega:   {nombre:'Bodega',   txt:'Empaca y despacha'}
 };
+// Permisos que el dueño prende o apaga por persona. `pide`: otro permiso sin el que no sirve.
+// Si cambias los de cada rol (PERM_ROL), cambia también base() en firestore.rules: la prueba 13 lo revisa.
+const PERMISOS = [
+  {g:'Ventas', p:[
+    {k:'facturar', n:'Nueva factura', d:'Vender en tienda física y mayorista', pages:['nueva']},
+    {k:'live',     n:'Modo Live y Bazar', d:'Anotar y facturar lo del live y del bazar', pages:['live','bazar']},
+    {k:'facturas', n:'Ver facturas', d:'Consultarlas y enviarlas por WhatsApp', pages:['facturas']},
+    {k:'cartera',  n:'Cartera', d:'Ver quién debe y enviar cobros', pages:['cartera']},
+    {k:'cobrar',   n:'Registrar pagos', d:'Abonos y liquidar facturas pendientes', pide:'facturas'},
+    {k:'editar',   n:'Pasar prendas a la 2ª opción', d:'También ve el historial de cambios de cada factura', pide:'facturas'},
+    {k:'borrar',   n:'Eliminar facturas y clientas', d:'Queda registrado quién las borró', pide:'facturas'}]},
+  {g:'Caja', p:[
+    {k:'caja',        n:'Cierre de caja', d:'Contar el efectivo y cerrar el día', pages:['caja']},
+    {k:'aprobarCaja', n:'Aprobar cierres', d:'Solo los que hizo otra persona', pide:'caja'}]},
+  {g:'Operación', p:[
+    {k:'clientes',   n:'Clientes', d:'Ver y editar los datos de las clientas', pages:['clientes']},
+    {k:'despachos',  n:'Despachos', d:'Empacar, enviar y poner guías', pages:['despachos']},
+    {k:'inventario', n:'Inventario', d:'Registrar compras y ver lo disponible', pages:['inventario','bultos']},
+    {k:'dashboard',  n:'Dashboard', d:'Totales de ventas y resultados', pages:['dashboard']}]},
+  {g:'Administración', p:[
+    {k:'finanzas', n:'Finanzas', d:'Gastos, ganancias y comisiones', pages:['admin']}]}
+];
+const PERM_LISTA = PERMISOS.flatMap(g=>g.p);
+const PERM_ROL = {
+  admin:['facturar','live','facturas','cartera','cobrar','editar','borrar','caja','aprobarCaja','clientes','despachos','inventario','dashboard','finanzas'],
+  vendedor:['facturar','live','facturas','caja'],
+  bodega:['despachos']
+};
+function permLimpios(l){
+  const x=new Set((l||[]).filter(k=>PERM_LISTA.some(p=>p.k===k)));
+  PERM_LISTA.forEach(p=>{ if(p.pide && x.has(p.k)) x.add(p.pide); });
+  return PERM_LISTA.map(p=>p.k).filter(k=>x.has(k));
+}
+// Permisos de una cuenta en una tienda. Los personalizados valen solo para el rol con que se guardaron.
+function permisosDe(p, tienda){
+  const rol=ROLES[p&&p.rol]?p.rol:'vendedor';
+  if(rol==='dueno') return PERM_LISTA.map(x=>x.k);
+  const c=((p.permisos||{})[tienda])||null;
+  return permLimpios(c && c.rol===rol && Array.isArray(c.lista) ? c.lista : PERM_ROL[rol]);
+}
+function paginasDe(rol, permisos){
+  const s=new Set(PERM_LISTA.filter(p=>permisos.includes(p.k)).flatMap(p=>p.pages||[]));
+  if(rol==='dueno') ['catalogo','usuarios','equipo'].forEach(x=>s.add(x));
+  return ['nueva','live','bazar','facturas','cartera','caja','clientes','inventario','bultos','catalogo','despachos','dashboard','admin','usuarios','equipo'].filter(x=>s.has(x));
+}
 let usuarioActual = null;
 
 const Nube = {
@@ -5700,7 +5742,7 @@ function auditar(lista){
   });
 }
 async function cargarHistorial(fid){
-  const el=document.getElementById('det-historial'); if(!el || !Nube.activo || !usuarioPuede('dinero')) return;
+  const el=document.getElementById('det-historial'); if(!el || !Nube.activo || !usuarioPuede('editar')) return;
   try{
     const qs=await Nube.ref.collection('auditoria').where('facturaId','==',String(fid)).get();
     const regs=qs.docs.map(d=>d.data()).sort((a,b)=>(a.ts||0)-(b.ts||0));
@@ -5898,7 +5940,7 @@ function lvPatchDom(){
 
 function nubeEscuchar(){
   return new Promise((resolve,reject)=>{
-    const gestor = usuarioActual.rol==='dueno' || usuarioActual.rol==='admin';
+    const gestor = usuarioPuede('finanzas');
     const tareas=[];
     let faltan=0, terminado=false;
     const listo=()=>{ faltan--; if(faltan===0 && !terminado){ terminado=true; resolve(); } };
@@ -6023,6 +6065,8 @@ function nubeDesconectar(){
   Nube.sync={clientes:{},facturas:{},live:{},gastos:{}}; Nube.gastosSinPermiso=false; Nube.cfg={}; Nube.cargados=new Set(); Nube.creadas=new Set();
   clientes=[]; facturas=[]; fc=1; stock={}; invStock=[]; CATS={}; GCOL={}; filasLive=[]; liveFiltro=''; cierreLive={}; bultos=[]; gastos=[]; gPend={}; AJUSTES={modoInv:'ventas',alertaMin:5,inicioBultos:0};
   DATOS_LOCALES.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  const pa=document.getElementById('perm-aviso'); if(pa) pa.style.display='none';
+  usrCerrar(); usrLista=[];
   nubeEstado();
 }
 
@@ -6098,7 +6142,8 @@ async function nubeEntrar(user){
     }
     Nube.tiendaDoc=tiendaDoc;
     const rol=ROLES[p.rol]?p.rol:'vendedor';
-    usuarioActual={nombre:p.nombre||user.email, rol, pages:ROLES[rol].pages.slice(), username:user.email, uid:user.uid, tienda:p.tienda||TIENDA_ID, tiendas:mapaTiendas(p)};
+    const tid=p.tienda||TIENDA_ID, permisos=permisosDe(p, tid);
+    usuarioActual={nombre:p.nombre||user.email, rol, permisos, pages:paginasDe(rol, permisos), username:user.email, uid:user.uid, tienda:p.tienda||TIENDA_ID, tiendas:mapaTiendas(p)};
     Nube.t=usuarioActual.tienda;
     Nube.ref=Nube.db.collection('tiendas').doc(Nube.t);
     loginEstado('cargando','Cargando los datos de la tienda…');
@@ -6106,6 +6151,7 @@ async function nubeEntrar(user){
     Nube.activo=true;
     nubeEstado();
     aplicarUsuarioUI();
+    permVigilar(user, p);
   }catch(e){
     console.error(e);
     nubeDesconectar();
@@ -6138,8 +6184,7 @@ function aplicarUsuarioUI(){
   // Solo se muestran las secciones a las que el rol tiene acceso
   document.querySelectorAll('.nav[id^="nav-"]').forEach(btn=>{
     const pg=btn.id.slice(4); if(pg==='catalogo') return;
-    const roles=btn.getAttribute('data-roles');
-    btn.style.display=(u.pages.includes(pg) && (!roles || roles.split(',').includes(u.rol)))?'flex':'none';
+    btn.style.display=u.pages.includes(pg)?'flex':'none';
   });
   actualizarNavLabels();
   const resetBtn=document.getElementById('btn-reset');
@@ -6149,6 +6194,7 @@ function aplicarUsuarioUI(){
   if(bExp) bExp.style.display=u.rol==='dueno'?'flex':'none';
   if(bImp) bImp.style.display=u.rol==='dueno'?'flex':'none';
   aplicarModoUI();
+  pintarVendedores();
   pintarBotonTiendas();
   goInner(u.pages[0]||'nueva');
   ptDetectar();
@@ -6197,86 +6243,180 @@ function go(p){
   goInner(p);
 }
 
-// ── Usuarios (solo dueño) ──
-let usrLista=[];
-async function renderUsuarios(){
+function renderUsuarios(){
   pintarMarcaForm();
   pintarModoForm();
   const mm=document.getElementById('modo-msg'); if(mm) mm.textContent='';
-  const cont=document.getElementById('usr-lista'); if(!cont) return;
-  cont.innerHTML='<div style="color:var(--text3);font-size:13px;padding:8px 0">Cargando…</div>';
+}
+
+// ── Vendedores en Nueva factura y Live: el equipo activo (lo guarda el dueño en Usuarios) y quienes han vendido
+// en los últimos 60 días sin tener cuenta. Al entrar queda elegida la persona que inició sesión.
+const VEND_OTRAVIDA=['Santiago V.','Santiago U.','Camilo','Kevin','Maryi','Paula'];
+function listaVendedores(){
+  const eq=AJUSTES.equipo||{}, k=x=>String(x||'').trim().toLowerCase(), off=new Set((eq.off||[]).map(k)), vis=new Set(), out=[];
+  const yo=(usuarioActual&&usuarioActual.nombre)||'';
+  const add=n=>{ n=String(n||'').trim(); if(!n || vis.has(k(n)) || (off.has(k(n)) && k(n)!==k(yo))) return; vis.add(k(n)); out.push(n); };
+  add(yo); (eq.on||[]).forEach(add);
+  if(usuarioActual && usuarioActual.tienda===TIENDA_ID) VEND_OTRAVIDA.forEach(add);
+  const desde=Date.now()-60*864e5;
+  facturas.forEach(f=>{ if(facTs(f)>desde) add(f.vendedor); });
+  return out.sort((a,b)=>a.localeCompare(b,'es'));
+}
+function pintarVendedores(){
+  if(!usuarioActual) return;
+  const l=listaVendedores(), h=l.map(n=>'<option>'+lvEsc(n)+'</option>').join(''), de=usuarioActual.uid+'|'+usuarioActual.tienda;
+  ['f2','lv-vend-global'].forEach(i=>{
+    const s=document.getElementById(i); if(!s) return;
+    const antes=s.dataset.de===de ? s.value : usuarioActual.nombre;
+    if(s.dataset.h!==h){ s.innerHTML=h; s.dataset.h=h; }
+    s.value = l.includes(antes) ? antes : (l.find(n=>n.toLowerCase()===usuarioActual.nombre.trim().toLowerCase())||l[0]||'');
+    s.dataset.de=de;
+  });
+}
+
+// ── Cambios de permisos mientras la persona está adentro ──
+function permFirma(p, t){ return JSON.stringify([p.rol, p.activo!==false, permisosDe(p,t)]); }
+function permVigilar(user, p){
+  const t=usuarioActual.tienda, inicial=permFirma(p,t);
+  Nube.unsubs.push(Nube.db.collection('usuarios').doc(user.uid).onSnapshot(ds=>{
+    if(!usuarioActual || !ds.exists) return;
+    const n=ds.data(); if((n.tienda||TIENDA_ID)!==t) return;
+    if(n.activo===false){ nubeDesconectar(); usuarioActual=null; loginEstado('aviso','Tu usuario ('+user.email+') está desactivado. Habla con el dueño de la tienda.'); return; }
+    // No se recarga de una para no borrar una factura a medio escribir
+    document.getElementById('perm-aviso').style.display=permFirma(n,t)===inicial?'none':'flex';
+  }, e=>console.warn('LIVEpos permisos:',e)));
+}
+function permRecargar(){
+  if(Nube.pendientes>0){ alert('Espera un momento: se están guardando cambios en la nube.'); return; }
+  const user=Nube.auth.currentUser; nubeDesconectar(); usuarioActual=null; nubeEntrar(user);
+}
+
+// ── Usuarios, roles y permisos (solo dueño) ──
+let usrLista=[], usrEd=null;   // usrEd = {uid, rol, permisos} de la ficha abierta (uid vacío = persona nueva)
+async function renderEquipo(){
+  const cont=document.getElementById('usr-lista');
+  if(!usrLista.length) cont.innerHTML='<div style="color:var(--text3);font-size:13px;padding:8px 0">Cargando…</div>';
   try{
-    const qs=await Nube.db.collection('usuarios').where('tienda','==',Nube.t).get();
-    usrLista=[]; qs.forEach(d=>usrLista.push(Object.assign({uid:d.id},d.data())));
+    const t=Nube.t, qs=await Nube.db.collection('usuarios').where('tienda','==',t).get();
+    if(Nube.t!==t) return;
+    usrLista=[]; qs.forEach(d=>usrLista.push(Object.assign({},d.data(),{uid:d.id})));
     const orden={dueno:0,admin:1,vendedor:2,bodega:3};
-    usrLista.sort((a,b)=>(orden[a.rol]??9)-(orden[b.rol]??9) || String(a.nombre).localeCompare(String(b.nombre),'es'));
+    usrLista.sort((a,b)=>((a.activo===false)-(b.activo===false)) || (orden[a.rol]??9)-(orden[b.rol]??9) || String(a.nombre).localeCompare(String(b.nombre),'es'));
+    usrPublicarEquipo();
     cont.innerHTML=usrLista.map(u=>{
-      const yo=u.uid===usuarioActual.uid;
-      const activo=u.activo!==false;
-      const opts=Object.keys(ROLES).map(r=>'<option value="'+r+'"'+(r===u.rol?' selected':'')+'>'+ROLES[r].nombre+'</option>').join('');
+      const activo=u.activo!==false, rol=ROLES[u.rol]?u.rol:'vendedor';
       return '<div class="usr-row'+(activo?'':' usr-off')+'">'
         +'<div class="usr-av">'+lvEsc(String(u.nombre||'?').slice(0,2).toUpperCase())+'</div>'
-        +'<div style="min-width:0;flex:1"><div style="font-weight:600;font-size:13px">'+lvEsc(u.nombre||'')+(yo?' <span style="color:var(--text3);font-weight:400">(tú)</span>':'')+'</div>'
-        +'<div style="font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis">'+lvEsc(u.email||'')+'</div></div>'
-        +(yo?'<span class="role-badge role-dueno">Dueño</span>'
-          :'<select data-uid="'+u.uid+'" onchange="usrCambiarRol(this.dataset.uid,this.value)" style="width:auto;font-size:12px;padding:5px 8px">'+opts+'</select>'
-          +'<button class="btn bs" data-uid="'+u.uid+'" onclick="usrActivar(this.dataset.uid,'+(activo?'false':'true')+')" title="'+(activo?'Quitar acceso':'Devolver acceso')+'">'
-            +(activo?'<i class="ti ti-user-off"></i> Desactivar':'<i class="ti ti-user-check"></i> Activar')+'</button>'
-          +'<button class="btn bs" data-email="'+lvEsc(u.email||'')+'" onclick="usrResetClave(this.dataset.email)" title="Le llega un correo para crear una contraseña nueva"><i class="ti ti-key"></i> Clave</button>')
-        +'</div>';
-    }).join('') || '<div style="color:var(--text3);font-size:13px">Aún no hay usuarios.</div>';
+        +'<div style="min-width:0;flex:1"><div style="font-weight:600;font-size:13.5px">'+lvEsc(u.nombre||'')+(u.uid===usuarioActual.uid?' <span style="color:var(--text3);font-weight:400">(tú)</span>':'')+'</div>'
+        +'<div style="font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis">'+lvEsc(u.email||'')+'</div>'+usrDiferencias(u)+'</div>'
+        +'<span class="role-badge role-'+rol+'">'+(activo?ROLES[rol].nombre:'Sin acceso')+'</span>'
+        +'<button class="btn bs" data-uid="'+lvEsc(u.uid)+'" onclick="usrAbrir(this.dataset.uid)"><i class="ti ti-pencil"></i> Editar</button></div>';
+    }).join('');
   }catch(e){
     console.error(e);
-    cont.innerHTML='<div style="color:var(--red);font-size:13px">No se pudo cargar la lista ('+((e&&e.code)||'error')+').</div>';
+    cont.innerHTML='<div style="color:var(--red);font-size:13px">No se pudo cargar la lista ('+lvEsc((e&&e.code)||'error')+').</div>';
   }
 }
-function usrMsg(t, ok){ const el=document.getElementById('usr-msg'); if(!el) return; el.textContent=t; el.style.color=ok?'var(--green)':'var(--red)'; }
-function usrNuevo(){
-  const c=document.getElementById('usr-form-card'); c.style.display='block';
-  ['usr-nombre','usr-email','usr-clave'].forEach(i=>{ document.getElementById(i).value=''; });
-  document.getElementById('usr-rol').value='vendedor'; usrMsg('');
-  document.getElementById('usr-nombre').focus();
+// En qué se aparta del rol: "Además: Registrar pagos · Sin: Modo Live y Bazar"
+function usrDiferencias(u){
+  if(!PERM_ROL[u.rol]) return '';
+  const t=permisosDe(u,Nube.t), b=PERM_ROL[u.rol], n=l=>l.map(k=>PERM_LISTA.find(p=>p.k===k).n).join(', ');
+  const mas=t.filter(k=>!b.includes(k)), menos=b.filter(k=>!t.includes(k));
+  const x=[mas.length?'Además: '+n(mas):'', menos.length?'Sin: '+n(menos):''].filter(Boolean).join(' · ');
+  return x?'<div class="usr-dif">'+x+'</div>':'';
 }
-function usrCancelar(){ document.getElementById('usr-form-card').style.display='none'; }
-async function usrCrear(){
-  const nombre=document.getElementById('usr-nombre').value.trim();
-  const email=document.getElementById('usr-email').value.trim().toLowerCase();
-  const clave=document.getElementById('usr-clave').value;
-  const rol=document.getElementById('usr-rol').value;
-  if(!nombre||!email||!clave){ usrMsg('Completa nombre, correo y contraseña.'); return; }
-  if(clave.length<8 || !/[a-zA-Z]/.test(clave) || !/\d/.test(clave)){ usrMsg('La contraseña debe tener al menos 8 caracteres, con letras y números.'); return; }
-  const btn=document.getElementById('usr-crear-btn'); btn.disabled=true; btn.textContent='Creando…';
+// El equipo no puede leer las cuentas de los demás: los nombres para "Vendedor" se dejan en los ajustes de la tienda
+function usrPublicarEquipo(){
+  const vende=u=>permisosDe(u,Nube.t).some(k=>k==='facturar'||k==='live');
+  const n=f=>usrLista.filter(f).map(u=>String(u.nombre||'').trim()).filter(Boolean).sort();
+  const on=n(u=>u.activo!==false && vende(u)), eq={on, off:n(u=>u.activo===false).filter(x=>!on.includes(x))};
+  if(nubeStable(AJUSTES.equipo||null)===nubeStable(eq)) return;
+  AJUSTES.equipo=eq; nubePushCfg('ajustes'); pintarVendedores();
+}
+function usrMsg(t, ok){ const el=document.getElementById('usr-msg'); el.textContent=t; el.style.color=ok?'var(--green)':'var(--red)'; }
+function usrAbrir(uid){
+  const u=uid?usrLista.find(x=>x.uid===uid):null; if(uid && !u) return;
+  const yo=!!u && u.uid===usuarioActual.uid, el=i=>document.getElementById(i);
+  const rol=u?(ROLES[u.rol]?u.rol:'vendedor'):'vendedor';
+  usrEd={uid:u?u.uid:'', yo, rol, permisos:u?permisosDe(u,Nube.t):PERM_ROL.vendedor.slice()};
+  el('usr-titulo').textContent=u?(u.nombre||u.email):'Nuevo usuario';
+  el('usr-nombre').value=u?(u.nombre||''):''; el('usr-email').value=u?(u.email||''):''; el('usr-clave').value='';
+  el('usr-email').readOnly=!!u; el('usr-clave-caja').style.display=u?'none':'';
+  el('usr-guardar').disabled=false; el('usr-guardar').innerHTML=u?'<i class="ti ti-check"></i> Guardar':'<i class="ti ti-user-plus"></i> Crear usuario';
+  el('usr-reset').style.display=u?'':'none';
+  el('usr-activar').style.display=u&&!yo?'':'none';
+  if(u) el('usr-activar').innerHTML=u.activo!==false?'<i class="ti ti-user-off"></i> Desactivar':'<i class="ti ti-user-check"></i> Activar';
+  usrMsg(''); usrPintar();
+  el('modal-usr').classList.remove('hidden');
+  if(!u) el('usr-nombre').focus();
+}
+function usrCerrar(){ usrEd=null; const m=document.getElementById('modal-usr'); if(m) m.classList.add('hidden'); }
+function usrPintar(){
+  const e=usrEd, dueno=e.rol==='dueno';
+  document.getElementById('usr-roles').innerHTML=Object.keys(ROLES).filter(r=>!e.yo||r===e.rol).map(r=>'<button type="button" class="usr-rol'+(r===e.rol?' on':'')+'" data-r="'+r+'" aria-pressed="'+(r===e.rol)+'" onclick="usrElegirRol(this.dataset.r)"><b>'+ROLES[r].nombre+'</b><span>'+ROLES[r].txt+'</span></button>').join('');
+  document.getElementById('usr-perm-base').style.display=!dueno && e.permisos.join()!==permLimpios(PERM_ROL[e.rol]).join()?'':'none';
+  document.getElementById('usr-perms').innerHTML=dueno
+    ? '<div class="usr-nota">'+(e.yo?'Eres el dueño: tienes todos los permisos. Tu propio rol no se cambia desde aquí.':'El dueño tiene todos los permisos, incluidos crear usuarios, cambiar las cuentas de pago y reabrir la caja.')+'</div>'
+    : PERMISOS.map(g=>'<div class="usr-pg">'+g.g+'</div>'+g.p.map(p=>'<label class="usr-p"><div><b>'+p.n+'</b><span>'+p.d+'</span></div><input type="checkbox" data-p="'+p.k+'"'+(e.permisos.includes(p.k)?' checked':'')+' onchange="usrPerm(this.dataset.p,this.checked)"></label>').join('')).join('');
+}
+function usrElegirRol(r){ if(!usrEd || usrEd.yo) return; usrEd.rol=r; usrEd.permisos=(PERM_ROL[r]||[]).slice(); usrMsg(''); usrPintar(); }
+function usrPermBase(){ usrEd.permisos=PERM_ROL[usrEd.rol].slice(); usrPintar(); }
+function usrPerm(k, on){
+  let l=usrEd.permisos.filter(x=>x!==k);
+  if(on) l.push(k); else l=l.filter(x=>PERM_LISTA.find(p=>p.k===x).pide!==k);   // sin "Ver facturas" tampoco se cobra ni se borra
+  usrEd.permisos=permLimpios(l); usrPintar();
+  const c=document.querySelector('#usr-perms [data-p="'+k+'"]'); if(c) c.focus();
+}
+async function usrGuardar(){
+  const e=usrEd; if(!e) return;
+  const nombre=document.getElementById('usr-nombre').value.trim(), email=document.getElementById('usr-email').value.trim().toLowerCase(), clave=document.getElementById('usr-clave').value;
+  const antes=e.uid?usrLista.find(u=>u.uid===e.uid):null;
+  if(!nombre || (!e.uid && (!email||!clave))){ usrMsg(e.uid?'Escribe el nombre.':'Completa nombre, correo y contraseña.'); return; }
+  if(!e.uid && (clave.length<8 || !/[a-zA-Z]/.test(clave) || !/\d/.test(clave))){ usrMsg('La contraseña debe tener al menos 8 caracteres, con letras y números.'); return; }
+  if(usrLista.some(u=>u.uid!==e.uid && u.activo!==false && String(u.nombre||'').trim().toLowerCase()===nombre.toLowerCase())){ usrMsg('Ya hay alguien con ese nombre. Agrégale el apellido para no mezclar sus ventas.'); return; }
+  if(e.rol!=='dueno' && !e.permisos.length){ usrMsg('Déjale al menos un permiso, o desactívalo si no debe entrar.'); return; }
+  if(e.rol==='dueno' && !e.yo && !(antes&&antes.rol==='dueno') && !confirm('¿Darle a '+nombre+' el rol de dueño?\n\nPodrá ver todo, crear usuarios, cambiar las cuentas de pago y reabrir la caja.')) return;
+  // Se guardan solo si se apartan del rol
+  const permisos=Object.assign({}, antes&&antes.permisos); delete permisos[Nube.t];
+  if(e.rol!=='dueno' && e.permisos.join()!==permLimpios(PERM_ROL[e.rol]).join()) permisos[Nube.t]={rol:e.rol, lista:e.permisos.slice()};
+  const btn=document.getElementById('usr-guardar'), h=btn.innerHTML; btn.disabled=true; btn.textContent='Guardando…';
   try{
-    // Se crea con una conexión aparte para no cerrar la sesión del dueño
-    const sec=firebase.apps.find(a=>a.name==='crear-usuarios') || firebase.initializeApp(firebaseConfig,'crear-usuarios');
-    const secAuth=sec.auth();
-    try{ await secAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); }catch(e){}
-    const cred=await secAuth.createUserWithEmailAndPassword(email, clave);
-    const uid=cred.user.uid;
-    await secAuth.signOut();
-    await Nube.db.collection('usuarios').doc(uid).set({nombre, email, rol, tienda:Nube.t, activo:true, creado:Date.now(), creadoPor:usuarioActual.uid});
-    usrMsg('Listo. '+nombre+' ya puede entrar con '+email+' y la contraseña que escribiste.', true);
-    ['usr-nombre','usr-email','usr-clave'].forEach(i=>{ document.getElementById(i).value=''; });
-    renderUsuarios();
-  }catch(e){
-    console.error(e);
-    usrMsg(e&&/email-already-in-use/.test(e.code||'')
+    if(e.uid){
+      const d={nombre}; if(!e.yo){ d.rol=e.rol; d.permisos=permisos; }
+      await Nube.db.collection('usuarios').doc(e.uid).update(d);
+      if(e.yo){ usuarioActual.nombre=nombre; document.getElementById('sidebar-username').textContent=nombre; document.getElementById('sidebar-avatar').textContent=nombre.slice(0,2).toUpperCase(); }
+      usrCerrar();
+    }else{
+      // Se crea con una conexión aparte para no cerrar la sesión del dueño
+      const sec=firebase.apps.find(a=>a.name==='crear-usuarios') || firebase.initializeApp(firebaseConfig,'crear-usuarios');
+      const secAuth=sec.auth();
+      try{ await secAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); }catch(x){}
+      const cred=await secAuth.createUserWithEmailAndPassword(email, clave), uid=cred.user.uid;
+      await secAuth.signOut();
+      await Nube.db.collection('usuarios').doc(uid).set({nombre, email, rol:e.rol, permisos, tienda:Nube.t, activo:true, creado:Date.now(), creadoPor:usuarioActual.uid});
+      usrCerrar();
+      alert('Listo. '+nombre+' ya puede entrar con '+email+' y la contraseña que escribiste.');
+    }
+    renderEquipo();
+  }catch(x){
+    console.error(x);
+    usrMsg(/email-already-in-use/.test((x&&x.code)||'')
       ? 'Ese correo ya tiene cuenta. Si es alguien de la lista, actívalo. Si no aparece, bórralo en Firebase → Authentication y créalo de nuevo aquí.'
-      : nubeMsgAuth(e));
-  }finally{ btn.disabled=false; btn.textContent='Crear usuario'; }
+      : x&&x.code==='permission-denied' ? 'Firebase no dejó guardar. Revisa que las reglas nuevas estén publicadas.' : nubeMsgAuth(x));
+    btn.disabled=false; btn.innerHTML=h;
+  }
 }
-async function usrCambiarRol(uid, rol){
-  try{ await Nube.db.collection('usuarios').doc(uid).update({rol}); renderUsuarios(); }
-  catch(e){ alert('No se pudo cambiar el rol ('+(e.code||'error')+').'); renderUsuarios(); }
+async function usrActivar(){
+  const u=usrEd&&usrLista.find(x=>x.uid===usrEd.uid); if(!u || usrEd.yo) return;
+  const activo=u.activo===false;
+  if(!activo && !confirm('¿Quitarle el acceso a '+u.nombre+'? Sale de LIVEpos de inmediato. Sus ventas no se borran y lo puedes activar de nuevo.')) return;
+  try{ await Nube.db.collection('usuarios').doc(u.uid).update({activo}); usrCerrar(); renderEquipo(); }
+  catch(e){ usrMsg('No se pudo cambiar el acceso ('+((e&&e.code)||'error')+').'); }
 }
-async function usrActivar(uid, activo){
-  try{ await Nube.db.collection('usuarios').doc(uid).update({activo}); renderUsuarios(); }
-  catch(e){ alert('No se pudo cambiar el acceso ('+(e.code||'error')+').'); }
-}
-async function usrResetClave(email){
-  if(!email) return;
-  try{ await Nube.auth.sendPasswordResetEmail(email); alert('Le enviamos a '+email+' un correo para crear una contraseña nueva.'); }
-  catch(e){ alert(nubeMsgAuth(e)); }
+async function usrResetClave(){
+  const u=usrEd&&usrLista.find(x=>x.uid===usrEd.uid); if(!u || !u.email) return;
+  try{ await Nube.auth.sendPasswordResetEmail(u.email); usrMsg('Le llegó a '+u.email+' un correo para crear una contraseña nueva.', true); }
+  catch(e){ usrMsg(nubeMsgAuth(e)); }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -6293,6 +6433,7 @@ function modoInv(){ return 'bultos'; }
 function setAjustes(v){
   AJUSTES = Object.assign({modoInv:'ventas', alertaMin:5, inicioBultos:0}, (v && typeof v==='object') ? v : {});
   aplicarModoUI();
+  pintarVendedores();
 }
 function aplicarModoUI(){
   const m=modoInv();
@@ -6300,8 +6441,7 @@ function aplicarModoUI(){
   const sc=document.getElementById('stock-card'); if(sc) sc.style.display = m==='ventas' ? 'none' : '';
   const sct=document.getElementById('stock-card-t'); if(sct) sct.textContent = m==='bultos' ? 'Disponible por precio' : 'Stock rápido';
   if(usuarioActual){
-    const rol=usuarioActual.rol;
-    const permitido=id=>{ const b=document.getElementById(id); return !!b && b.getAttribute('data-roles').split(',').includes(rol); };
+    const permitido=id=>tieneAcceso(id.slice(4));
     const inv=document.getElementById('nav-inventario'), bul=document.getElementById('nav-bultos');
     if(inv) inv.style.display = (m==='completo' && permitido('nav-inventario')) ? 'flex' : 'none';
     if(bul) bul.style.display = (m==='bultos' && permitido('nav-bultos')) ? 'flex' : 'none';
@@ -6659,7 +6799,7 @@ async function verComprobante(cid){
 function cerrarComprobante(){ document.getElementById('modal-comp').classList.add('hidden'); }
 let compPendiente=null;
 function subirComprobanteAbono(fid, idx){
-  if(!usuarioPuede('dinero')) return;
+  if(!usuarioPuede('cobrar')) return;
   compPendiente={fid, idx};
   const inp=document.getElementById('comp-file-tardio'); inp.value=''; inp.click();
 }
@@ -6679,7 +6819,7 @@ async function comprobanteTardio(input){
 function celdaComprobante(f, ab, i){
   if(ab.comprobanteId) return '<button class="btn bs comp-btn" onclick="verComprobante('+jsv(ab.comprobanteId)+')"><i class="ti ti-receipt"></i> Ver</button>';
   if(esEfectivo(ab.metodo)) return '<span style="color:var(--text3);font-size:11px">Efectivo</span>';
-  if(!usuarioPuede('dinero')) return '<span style="color:var(--text3);font-size:11px">Sin captura</span>';
+  if(!usuarioPuede('cobrar')) return '<span style="color:var(--text3);font-size:11px">Sin captura</span>';
   return '<button class="btn bs comp-btn comp-falta" onclick="subirComprobanteAbono('+jsv(f.id)+','+i+')" title="Subir la captura del pago"><i class="ti ti-upload"></i> Subir</button>';
 }
 
@@ -6886,6 +7026,34 @@ nubeIniciar();
 </script>
 
 <!-- MODAL DETALLE FACTURA -->
+<div class="modal-ov hidden" id="modal-usr" onclick="if(event.target===this)usrCerrar()">
+  <div class="modal-box" style="max-width:600px" role="dialog" aria-modal="true" aria-labelledby="usr-titulo">
+    <div class="modal-head">
+      <div class="modal-head-num" id="usr-titulo" style="font-size:16px"></div>
+      <button class="ab ab-ico" onclick="usrCerrar()" title="Cerrar" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="usr-form">
+        <div><label for="usr-nombre">Nombre</label><input id="usr-nombre" placeholder="Ej: Paula" maxlength="60"></div>
+        <div><label for="usr-email">Correo</label><input id="usr-email" type="email" placeholder="paula@gmail.com" autocomplete="off"></div>
+        <div id="usr-clave-caja"><label for="usr-clave">Contraseña inicial</label><input id="usr-clave" type="text" placeholder="Mínimo 8, con letras y números" autocomplete="off"></div>
+      </div>
+      <div class="usr-sec">Rol</div>
+      <div class="usr-roles" id="usr-roles"></div>
+      <div id="usr-perm-caja">
+        <div class="usr-sec">Permisos <button class="ab" id="usr-perm-base" onclick="usrPermBase()"><i class="ti ti-rotate"></i> Volver a los del rol</button></div>
+        <div id="usr-perms"></div>
+      </div>
+      <div id="usr-msg" role="status"></div>
+      <div class="usr-pie">
+        <button class="btn bp" id="usr-guardar" onclick="usrGuardar()"></button>
+        <button class="btn bs" id="usr-reset" onclick="usrResetClave()"><i class="ti ti-key"></i> Cambiar clave</button>
+        <button class="btn bs" id="usr-activar" onclick="usrActivar()"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="perm-aviso" style="display:none" role="status"><span>El dueño cambió tus permisos.</span><button class="btn bp" onclick="permRecargar()">Actualizar</button></div>
 <div class="modal-ov hidden" id="modal-det" onclick="if(event.target===this)cerrarModal()">
   <div class="modal-box">
     <div class="modal-head">

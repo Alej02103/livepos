@@ -27,8 +27,8 @@ module.exports = async ctx => {
   await p.waitForTimeout(300);
   ok((await nube(p, 'tiendas/demo/auditoria/')).some(x => /^Eliminó la factura de Ana/.test(x.accion)), 'borrar una factura queda registrado con lo que debía');
 
-  await p.evaluate(() => go('usuarios'));
-  const msg = await p.evaluate(() => { document.getElementById('usr-nombre').value = 'Pepa'; document.getElementById('usr-email').value = 'pepa@t.com'; document.getElementById('usr-clave').value = 'abc123'; usrCrear(); return document.getElementById('usr-msg').textContent; });
+  await p.evaluate(() => go('equipo'));
+  const msg = await p.evaluate(() => { usrAbrir(); document.getElementById('usr-nombre').value = 'Pepa'; document.getElementById('usr-email').value = 'pepa@t.com'; document.getElementById('usr-clave').value = 'abc123'; usrGuardar(); return document.getElementById('usr-msg').textContent; });
   ok(/al menos 8 caracteres/.test(msg), 'las contraseñas nuevas piden mínimo 8 caracteres con letras y números');
 
   await p.evaluate(() => localStorage.setItem('lp_ultimo_uso', String(Date.now() - 13 * 3600e3)));

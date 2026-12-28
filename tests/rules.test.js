@@ -126,6 +126,44 @@ async function caso(nombre, fn) {
   await caso('otra tienda no ve los cierres', () => assertFails(cz('otra').get()));
   await caso('bodega lee pero no cierra con nombre ajeno', () => assertFails(cz('bodega', '2026-12-24').set(cierre('vende', { fecha: '2026-12-24' }))));
 
+  // Permisos personalizados por persona
+  const sinReglas = f => env.withSecurityRulesDisabled(c => f(c.firestore()));
+  const persona = (uid, rol, permisos) => sinReglas(d => d.doc('usuarios/' + uid).set({ nombre: uid, rol, tienda: 'demo', activo: true, permisos }));
+  await sinReglas(async d => {
+    const f = (id, extra) => d.doc('tiendas/demo/facturas/' + id).set(Object.assign({ id, total: 50000, saldo: 50000, estado: 'pendiente', abonos: [], items: [{ pre: 50000 }], clienteId: 7 }, extra));
+    await f('50'); await f('51', { items: [{ pre: 1 }, { pre: 2 }] }); await f('52'); await f('53', { abonos: [{ valor: 1 }] });
+    await d.doc('tiendas/demo/cierres/2026-11-01').set(cierre('dueno', { fecha: '2026-11-01' }));
+  });
+  const fz = (uid, id) => db(uid).doc('tiendas/demo/facturas/' + id);
+  await persona('pCobra', 'vendedor', { demo: { rol: 'vendedor', lista: ['facturas', 'cobrar'] } });
+  await caso('vendedora con "Registrar pagos" sí registra un abono', () => assertSucceeds(fz('pCobra', '50').update({ saldo: 40000, abonos: [{ valor: 10000 }] })));
+  await caso('pero no cambia las prendas ni el total', () => assertFails(fz('pCobra', '50').update({ items: [], total: 0 })));
+  await caso('ni borra facturas', () => assertFails(fz('pCobra', '52').delete()));
+  await caso('y sin "Nueva factura" no factura', () => assertFails(fz('pCobra', '60').set({ id: 60, total: 1 })));
+  await caso('y sin "Cierre de caja" no cierra', () => assertFails(cz('pCobra', '2026-11-02').set(cierre('pCobra', { fecha: '2026-11-02' }))));
+  await persona('pEdita', 'vendedor', { demo: { rol: 'vendedor', lista: ['facturas', 'editar'] } });
+  await caso('con "2ª opción" cambia prendas y total', () => assertSucceeds(fz('pEdita', '51').update({ items: [{ pre: 2 }], total: 2, saldo: 2 })));
+  await caso('con "2ª opción" no agrega abonos', () => assertFails(fz('pEdita', '51').update({ abonos: [{ valor: 2 }] })));
+  await caso('con "2ª opción" se elimina la factura que quedó vacía', () => assertSucceeds(fz('pEdita', '52').delete()));
+  await caso('pero no una que ya tiene pagos', () => assertFails(fz('pEdita', '53').delete()));
+  await persona('pAdmin', 'admin', { demo: { rol: 'admin', lista: ['facturas', 'caja', 'aprobarCaja'] } });
+  await caso('un admin sin Finanzas no ve gastos', () => assertFails(db('pAdmin').doc('tiendas/demo/gastos/1').get()));
+  await caso('un admin sin Finanzas no cambia los ajustes', () => assertFails(db('pAdmin').doc('tiendas/demo/config/ajustes').set({ json: '{}' })));
+  await caso('con "Aprobar cierres" aprueba', () => assertSucceeds(cz('pAdmin', '2026-11-01').update({ estado: 'aprobado', aprobadoPor: { uid: 'pAdmin' }, aprobadoTs: 1 })));
+  await caso('y las salidas de la caja entran como gasto', () => assertSucceeds(db('pAdmin').doc('tiendas/demo/gastos/caja-1').set({ cat: 'Caja menor', valor: 5000 })));
+  await caso('pero no registra otros gastos', () => assertFails(db('pAdmin').doc('tiendas/demo/gastos/x').set({ cat: 'Arriendo', valor: 5000 })));
+  await caso('ni un admin completo cambia las cuentas de pago', () => assertFails(db('admin').doc('tiendas/demo/config/marca').set({ json: '{}' })));
+  await persona('pViejo', 'vendedor', { demo: { rol: 'admin', lista: ['borrar', 'finanzas'] } });
+  await caso('los permisos guardados para otro rol no valen', () => assertFails(db('pViejo').doc('tiendas/demo/gastos/1').get()));
+  await persona('pOtra', 'vendedor', { otra: { rol: 'vendedor', lista: ['finanzas'] } });
+  await caso('los permisos de otra tienda no valen aquí', () => assertFails(db('pOtra').doc('tiendas/demo/gastos/1').get()));
+  await caso('nadie se da permisos a sí mismo', () => assertFails(db('pCobra').doc('usuarios/pCobra').update({ permisos: { demo: { rol: 'vendedor', lista: ['finanzas'] } } })));
+  await caso('un admin no reparte permisos', () => assertFails(db('admin').doc('usuarios/pCobra').update({ permisos: {} })));
+  await caso('el dueño le cambia los permisos a su equipo', () => assertSucceeds(db('dueno').doc('usuarios/pCobra').update({ rol: 'vendedor', permisos: { demo: { rol: 'vendedor', lista: ['caja'] } } })));
+  await caso('el dueño le quita los permisos personalizados', () => assertSucceeds(db('dueno').doc('usuarios/pCobra').update({ permisos: {} })));
+  await caso('el dueño no reparte permisos de otra tienda', () => assertFails(db('dueno').doc('usuarios/pCobra').update({ permisos: { otra: { rol: 'vendedor', lista: ['finanzas'] } } })));
+  await caso('el dueño crea a alguien con permisos propios', () => assertSucceeds(db('dueno').doc('usuarios/nuevo5').set({ tienda: 'demo', rol: 'vendedor', activo: true, permisos: { demo: { rol: 'vendedor', lista: ['caja'] } } })));
+
   await env.cleanup();
   console.log('\n' + pasan + ' correctas · ' + fallan + ' fallidas');
   process.exit(fallan ? 1 : 0);
