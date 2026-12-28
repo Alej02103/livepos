@@ -5377,7 +5377,8 @@ function rLive(){
   document.getElementById('live-captura').style.display='block';
   document.getElementById('live-cierre').style.display='none';
   rLiveTabla();
-  setTimeout(()=>lvFocusCelda(document.querySelector('#lv-tabla .lv-new'),'ref'),50);
+  // si ya empezó a escribir, no se le mueve el cursor
+  setTimeout(()=>{ const a=document.activeElement; if(!(a && a.closest && a.closest('#lv-tabla'))) lvFocusCelda(document.querySelector('#lv-tabla .lv-new'),'ref'); },50);
 }
 
 // ── CLIENTES EDIT ────────────────────────────────────────────────

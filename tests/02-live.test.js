@@ -48,5 +48,12 @@ module.exports = async ctx => {
   await p.click('#btn-facturar-todos'); await p.waitForTimeout(300);
   const rosa = (await nube(p, 'tiendas/demo/facturas/')).find(x => x.clienteNombre === 'Rosa');
   ok(rosa && rosa.canal === 'Bazar Fotográfico' && /-bazar$/.test(rosa.liveId), 'factura del bazar con su canal y fecha');
+  // Al abrir el live, si la persona ya empezó a escribir, el cursor no salta a otra fila
+  ok(await p.evaluate(async () => {
+    go('facturas'); go('live');
+    const e = document.querySelector('#lv-tabla .lv-new input[data-f="ref"]'); e.focus(); e.value = 'Bl'; e.dispatchEvent(new Event('input', { bubbles: true }));
+    const antes = document.activeElement; await new Promise(r => setTimeout(r, 120));
+    return document.activeElement === antes && antes.value === 'Bl';
+  }), 'al empezar a escribir rápido, el cursor se queda en la misma prenda');
   ok(!p._errs.length, 'sin errores de JavaScript ' + p._errs.join(' | '));
 };
