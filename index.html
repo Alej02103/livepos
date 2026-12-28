@@ -135,6 +135,11 @@ body, .sidebar, .topbar, .card, .met, .btn, input, select, textarea, .modal-box,
 .mod-tabs button{min-height:40px;padding:0 16px;flex:0 0 auto}
 .mod-tabs button.on i{color:var(--gc)!important}
 @media(max-width:768px){.mod-tabs{width:100%}.mod-tabs button{flex:1 0 auto;padding:0 11px}.sidebar .nav{min-width:64px!important}.mod-tabs:has(button:nth-child(4)) i{display:none}.sidebar .nav-badge{position:absolute;top:3px;right:8px;margin:0;padding:1px 5px}}
+.dev-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}.modal-body .desp-tab.on{background:#6B3FA0;color:#fff}
+.desp-it em{font-style:normal;color:var(--amber)}
+.m-saldo{--m:#7A4FE0;--mt:#fff}.nf-ticket.m-saldo{--m:#7A4FE0;--mt:#fff}
+.dev-lin{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.lv-vende{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text2);margin:0}
 /* NUEVA FACTURA */
 .nf{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 .nf-sec{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px 20px;margin-bottom:14px}
@@ -1266,6 +1271,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
           <div style="flex:1;min-width:0"><b id="cli-sel-name"></b><span id="cli-sel-info"></span></div>
           <button class="ab" onclick="limpiarCliente()">Cambiar</button>
         </div>
+        <div class="caja-nota grn" id="nf-favor" style="display:none"></div>
         <input type="hidden" id="f0">
             <div class="mf" id="mf">
               <div class="mft"><i class="ti ti-user-plus"></i> Cliente rápido</div>
@@ -1349,7 +1355,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
     <span id="live-count" style="font-size:13px;color:var(--text2)">0 prendas</span>
   </div>
   <div class="topbar-actions">
-    <select id="lv-vend-global" title="Vendedor del live" style="font-size:12px;width:auto;padding:6px 8px"></select>
+    <label class="lv-vende">Vende <select id="lv-vend-global" title="Quién vende en el live" style="width:auto" onchange="lvVendeGuardar()"></select></label>
     <button class="btn bs" id="btn-lv-hist" onclick="go('admin');finSetTab('lives')" title="Ver los lives guardados por fecha" style="display:none"><i class="ti ti-history"></i> <span id="lv-hist-txt">Lives anteriores</span></button>
     <label class="btn bs" id="btn-lv-excel" title="Cargar las prendas desde un Excel con Descripción, Código, Precio y Cliente" style="margin:0;cursor:pointer"><i class="ti ti-file-spreadsheet"></i> Cargar Excel<input type="file" accept=".xlsx,.xls,.csv" onchange="lvImportarArchivo(this)" style="display:none"></label>
     <button class="btn bs" onclick="limpiarLive()" title="Borrar todo lo anotado"><i class="ti ti-trash"></i> Borrar todo</button>
@@ -1390,6 +1396,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
         <div style="font-size:16px;font-weight:700" id="lv-cierre-tit">Cierre del live</div>
         <div id="lv-cierre-info" style="font-size:12px;color:var(--text3)"></div>
         <label class="lv-fecha-w" title="Con esta fecha queda guardado el live en Finanzas → Lives"><span id="lv-fecha-lbl">Fecha del live</span> <input type="date" id="lv-fecha"></label>
+        <label class="lv-fecha-w" title="Quien factura el live. Su porcentaje se configura en Finanzas → Comisiones"><span>Factura</span> <select id="lv-fact" style="width:auto"></select></label>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn bs" onclick="volverCaptura()"><i class="ti ti-arrow-left"></i> Volver a la hoja</button>
@@ -1433,6 +1440,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
       <button class="desp-tab on" data-e="" onclick="fxEstado(this)">Todas</button>
       <button class="desp-tab" data-e="pendiente" onclick="fxEstado(this)">Con saldo</button>
       <button class="desp-tab" data-e="pagada" onclick="fxEstado(this)">Pagadas</button>
+      <button class="desp-tab" data-e="devuelta" onclick="fxEstado(this)">Devoluciones</button>
       <button class="desp-tab" data-e="vencida" onclick="fxEstado(this)" title="Apartados que pasaron el plazo para pagar"><i class="ti ti-alarm"></i> Vencidas <span class="desp-n" id="fx-n-venc"></span></button>
     </div>
     <select id="fx-canal" onchange="rFacturas()" style="width:auto" title="Filtrar por canal de venta"><option value="">Todos los canales</option></select>
@@ -1688,6 +1696,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
     <button class="desp-tab" id="desp-tab-listo" onclick="setDespTab('listo')"><i class="ti ti-package"></i> Listos para recoger <span class="desp-n">0</span></button>
     <button class="desp-tab" id="desp-tab-despachado" onclick="setDespTab('despachado')"><i class="ti ti-truck-delivery"></i> Despachados <span class="desp-n">0</span></button>
     <button class="desp-tab" id="desp-tab-entregado" onclick="setDespTab('entregado')"><i class="ti ti-home-check"></i> Entregados <span class="desp-n">0</span></button>
+    <button class="desp-tab" id="desp-tab-desempacar" onclick="setDespTab('desempacar')"><i class="ti ti-package-off"></i> Por desempacar <span class="desp-n">0</span></button>
   </div>
   <label id="desp-pend-wrap" class="desp-pend"><input type="checkbox" onchange="despIncluirPend=this.checked;renderDespachos()"> Mostrar también pedidos que aún deben plata</label>
 
@@ -1948,6 +1957,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
       <div id="com-config" class="g-cats-panel" style="display:none">
         <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Porcentaje de comisión por canal. Se calcula sobre lo vendido en el período (o sobre lo cobrado, si lo eliges).</div>
         <div id="com-pcts" class="com-pcts"></div>
+        <label class="com-pct" style="margin-top:12px"><span>A quien factura el live <span style="font-weight:400;color:var(--text2)">(aparte de lo del vendedor)</span></span><span class="com-in"><input type="number" id="com-fact" min="0" max="100" step="0.5" inputmode="decimal" placeholder="0" onchange="comGuardar()"> %</span></label>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px">
           <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:0"><input type="radio" name="com-base" value="vendido" style="width:auto" onchange="comGuardar()"> Sobre lo vendido</label>
           <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:0"><input type="radio" name="com-base" value="cobrado" style="width:auto" onchange="comGuardar()"> Sobre lo cobrado</label>
@@ -2297,6 +2307,7 @@ const ETAPAS = {
 };
 function etapaDe(f){ return f.etapa || (f.despachado ? 'despachado' : (f.canal==='Tienda Física' ? 'entregado' : 'bodega')); }
 function chipEtapa(f){
+  if(facVacia(f)) return f.desempacar && !f.desempacado ? '<span class="et-chip et-listo"><i class="ti ti-package-off"></i> Por desempacar</span>' : '';
   if(f.canal==='Tienda Física') return '<span class="et-chip et-entregado"><i class="ti ti-shopping-bag-check"></i> Se lo llevó</span>';
   if(f.estado!=='pagada' && !f.etapa) return '';
   const e=ETAPAS[etapaDe(f)];
@@ -2311,7 +2322,7 @@ function setDespTab(tab){ despTab=tab; renderDespachos(); }
 // Pedidos agrupados: en bodega por cliente (junta todas sus compras); después, por envío
 function gruposDesp(etapa){
   // Las ventas en tienda física no se despachan: la clienta se lleva la ropa
-  const lista=facturas.filter(f=>f.canal!=='Tienda Física' && etapaDe(f)===etapa && (etapa!=='bodega' || f.estado==='pagada' || despIncluirPend));
+  const lista=facturas.filter(f=>f.canal!=='Tienda Física' && !facVacia(f) && etapaDe(f)===etapa && (etapa!=='bodega' || f.estado==='pagada' || despIncluirPend));
   const g=new Map();
   lista.forEach(f=>{
     const k = etapa==='bodega' ? 'c'+f.clienteId : 'e'+(f.envioId||f.id);
@@ -2338,6 +2349,7 @@ function renderDespachos(){
     b.classList.toggle('on', e===despTab);
     const n=b.querySelector('.desp-n'); if(n) n.textContent=conteo[e];
   });
+  { const b=document.getElementById('desp-tab-desempacar'); b.classList.toggle('on',despTab==='desempacar'); b.querySelector('.desp-n').textContent=porDesempacar().length+noPagoVencidas().length; }
   const pend=document.getElementById('desp-pend-wrap'); if(pend) pend.style.display = despTab==='bodega' ? '' : 'none';
 
   // Búsqueda en todas las etapas: guía, clienta, teléfono o número de factura
@@ -2362,6 +2374,7 @@ function renderDespachos(){
     return;
   }
   { const tabs=document.querySelector('#page-despachos .desp-tabs'); if(tabs) tabs.style.opacity=''; }
+  if(despTab==='desempacar'){ el.innerHTML=desempacarHTML(); return; }
   const grupos=gruposDesp(despTab);
   if(!grupos.length){
     const vacio={
@@ -2666,7 +2679,7 @@ function cajaFechaLarga(iso){ return dateDeISO(iso).toLocaleDateString('es-CO',{
 function cajaFechaCorta(iso){ return dateDeISO(iso).toLocaleDateString('es-CO',{weekday:'short', day:'numeric', month:'short'}); }
 // ¿Esta factura tiene pagos de un día con caja cerrada?
 function facturaConCajaCerrada(f){
-  const ab=(f.abonos||[]).find(a=>cajaBloqueada(a.fecha));
+  const ab=(f.abonos||[]).find(a=>!esSaldoFavor(a.metodo) && cajaBloqueada(a.fecha));
   if(ab) return cajaISO(ab.fecha);
   if(f.modalidad==='contado' && f.estado==='pagada' && !(f.abonos||[]).length && cajaBloqueada(facISO(f))) return facISO(f);
   return null;
@@ -2678,7 +2691,7 @@ function cajaDatos(iso){
   const ventas={n:0, total:0, porCanal:{}, porVendedor:{}};
   facturas.forEach(f=>{
     (f.abonos||[]).forEach(a=>{
-      if(cajaISO(a.fecha)!==iso) return;
+      if(cajaISO(a.fecha)!==iso || esSaldoFavor(a.metodo)) return;   // el saldo a favor no mueve plata
       const v=Number(a.valor)||0, m=a.metodo||'Sin medio';
       pagos.push({f, a});
       const x=porMet[m]||(porMet[m]={n:0, total:0}); x.n++; x.total+=v;
@@ -2708,7 +2721,7 @@ function cajaBaseAnterior(iso){
 function cajaDiasSinCerrar(){
   const hoy=hoyISO(), desde=isoDe(new Date(dateDeISO(hoy).getTime()-14*864e5)), dias=new Set();
   facturas.forEach(f=>{
-    (f.abonos||[]).forEach(a=>{ const d=cajaISO(a.fecha); if(d && d<hoy && d>=desde) dias.add(d); });
+    (f.abonos||[]).forEach(a=>{ const d=cajaISO(a.fecha); if(!esSaldoFavor(a.metodo) && d && d<hoy && d>=desde) dias.add(d); });
     const d=facISO(f); if(d && d<hoy && d>=desde && f.modalidad==='contado' && (Number(f.total)||0)>0) dias.add(d);
   });
   Object.keys(cierres).forEach(d=>{ if(d<hoy && d>=desde && (cierres[d]||{}).estado==='abierto') dias.add(d); });   // abierta y nunca cerrada
@@ -2863,7 +2876,7 @@ function cajaFormHTML(iso, d, c){
   if(!b) cajaSalidas=[];
   const abierta=!!c && c.estado==='abierto';
   const base=abierta?Number(c.base)||0:b?b.base:c?Number(c.base)||0:prev?prev.valor:0;
-  const transf=Object.keys(d.porMet).filter(m=>!esEfectivo(m));
+  const transf=Object.keys(d.porMet).filter(m=>!esEfectivo(m) && d.porMet[m].total>0);
   let h='<div class="card caja-conteo"><div class="ct"><i class="ti ti-cash-register"></i> Cerrar la caja del '+lvEsc(cajaFechaLarga(iso))+'</div>';
   if(c && c.estado==='reabierto') h+='<div class="caja-nota red"><i class="ti ti-lock-open"></i> '+lvEsc((c.reabiertoPor||{}).nombre||'El dueño')+' la reabrió: '+lvEsc(c.motivoReapertura||'')+'. Cuenta de nuevo y vuelve a cerrarla.</div>';
   h+='<div class="caja-paso"><div class="caja-paso-t">1. Base con que abrió la caja</div>'
@@ -3104,12 +3117,12 @@ function fPagoPintar(){
 function nfSeg(id){ const v=document.getElementById(id).value; document.querySelectorAll('#'+id+'-seg button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
 function nfElegir(id, v){ document.getElementById(id).value=v; fPagoPintar(); }
 // Botones de medios de pago, con el color de cada banco (Nueva factura y Registrar abono)
-function metodoClase(m){ const c={efectivo:'efectivo',nequi:'nequi',bancolombia:'bancolombia',daviplata:'daviplata'}[String(m||'').trim().toLowerCase()]; return 'm-'+(c||'transferencia'); }
-function metodoIcono(m){ return esEfectivo(m)?'ti-cash':/nequi|daviplata/i.test(m)?'ti-device-mobile':m==='Transferencia'?'ti-transfer':'ti-building-bank'; }
-function metodosPintar(cont, actual, fn){
+function metodoClase(m){ const c={'saldo a favor':'saldo',efectivo:'efectivo',nequi:'nequi',bancolombia:'bancolombia',daviplata:'daviplata'}[String(m||'').trim().toLowerCase()]; return 'm-'+(c||'transferencia'); }
+function metodoIcono(m){ return esEfectivo(m)?'ti-cash':esSaldoFavor(m)?'ti-wallet':/nequi|daviplata/i.test(m)?'ti-device-mobile':m==='Transferencia'?'ti-transfer':'ti-building-bank'; }
+function metodosPintar(cont, actual, fn, extra){
   const foco=cont.contains(document.activeElement) ? document.activeElement.dataset.m : '';
   cont.classList.toggle('elegido', !!actual);
-  cont.innerHTML=METODOS_PAGO.map(m=>'<button type="button" class="banco '+metodoClase(m)+(m===actual?' on':'')+'" data-m="'+m+'" aria-pressed="'+(m===actual)+'" onclick="'+fn+'(this.dataset.m)"><i class="ti '+metodoIcono(m)+'"></i>'+(m==='Transferencia'?'Otra transferencia':m)+'</button>').join('');
+  cont.innerHTML=METODOS_PAGO.concat(extra||[]).map(m=>'<button type="button" class="banco '+metodoClase(m)+(m===actual?' on':'')+'" data-m="'+m+'" aria-pressed="'+(m===actual)+'" onclick="'+fn+'(this.dataset.m)"><i class="ti '+metodoIcono(m)+'"></i>'+(m==='Transferencia'?'Otra transferencia':m)+'</button>').join('');
   if(foco){ const b=cont.querySelector('[data-m="'+foco+'"]'); if(b) b.focus(); }
 }
 // Recibo de la derecha: prendas, total y medio de pago mientras se escribe
@@ -3123,10 +3136,15 @@ function nfTicket(){
   document.getElementById('nf-lineas').innerHTML=lin.join('')||'<div class="nf-nada">Las prendas aparecen aquí cuando les pones precio.</div>';
   document.getElementById('nf-n').textContent=n?'Total, '+n+' prenda'+(n!==1?'s':''):'Total';
   document.getElementById('rt').textContent=fmt(total);
+  const cid=v('f0'), sf=cid?saldoFavor(cid):0, favor=nfUsaFavor?Math.min(sf,total):0, bruto=total;
+  const nf=document.getElementById('nf-favor'); nf.style.display=sf?'':'none';
+  if(sf) nf.innerHTML='<label style="display:flex;gap:9px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" style="width:20px;height:20px;padding:0" '+(nfUsaFavor?'checked':'')+' onchange="nfUsaFavor=this.checked;nfTicket()"><span>Tiene <b>'+fmt(sf)+'</b> a favor. Usarlo en esta compra</span></label>';
+  if(favor){ document.getElementById('nf-lineas').innerHTML+='<div class="nf-lin" style="color:var(--green)"><span>Saldo a favor</span><span>-'+fmt(favor)+'</span></div>'; total-=favor; document.getElementById('rt').textContent=fmt(total); }
   const fiado=v('f3')==='credito', m=v('f-metodo'), nom=x=>x==='Transferencia'?'Otra transferencia':x;
   const mixto=document.getElementById('f-mixto').style.display!=='none', v2=mixto?lvParsePrecio(v('f-monto2')):0, m2=v('f-metodo2');
-  document.getElementById('nf-ticket').className='nf-ticket'+(fiado?' m-credito':m?' '+metodoClase(m):'');
-  document.getElementById('nf-medio').textContent=fiado?'Queda debiendo':!m?'Falta elegir cómo pagó':v2>0&&v2<total&&m2!==m?nom(m)+' '+fmt(total-v2)+' y '+nom(m2)+' '+fmt(v2):'Paga con '+(esEfectivo(m)?'efectivo':m==='Transferencia'?'otra transferencia':m);
+  const cubierto=favor>0 && !total && bruto>0;
+  document.getElementById('nf-ticket').className='nf-ticket'+(cubierto?' m-saldo':fiado?' m-credito':m?' '+metodoClase(m):'');
+  document.getElementById('nf-medio').textContent=cubierto?'Queda paga con su saldo a favor':fiado?'Queda debiendo':!m?'Falta elegir cómo pagó':v2>0&&v2<total&&m2!==m?nom(m)+' '+fmt(total-v2)+' y '+nom(m2)+' '+fmt(v2):'Paga con '+(esEfectivo(m)?'efectivo':m==='Transferencia'?'otra transferencia':m);
 }
 function fElegirMetodo(m){ document.getElementById('f-metodo').value=m; fPagoPintar(); }
 function fMixto(on){ document.getElementById('f-mixto').style.display=on?'flex':'none'; document.getElementById('f-mixto-btn').style.display=on?'none':''; if(!on) document.getElementById('f-monto2').value=''; nfTicket(); }
@@ -3218,9 +3236,12 @@ function seleccionarCliente(id){
   document.getElementById('cli-sel-name').textContent=c.nombre;
   document.getElementById('cli-sel-info').textContent=[c.telefono,c.cedula,c.canal].filter(Boolean).join(' · ');
   document.getElementById('cli-buscar').style.display='none';
+  nfUsaFavor=saldoFavor(c.id)>0; nfTicket();
 }
 
+let nfUsaFavor=false;   // gasta el saldo a favor de la clienta en esta factura
 function limpiarCliente(){
+  nfUsaFavor=false; setTimeout(nfTicket,0);
   document.getElementById('f0').value='';
   document.getElementById('cli-selected').style.display='none';
   document.getElementById('cli-buscar').style.display='';
@@ -3237,7 +3258,7 @@ function initF(){
   document.getElementById('mf').classList.remove('vis');
   updStockQ();
   // Reset cliente search
-  document.getElementById('f0').value='';
+  document.getElementById('f0').value=''; nfUsaFavor=false;
   document.getElementById('cli-search').value='';
   document.getElementById('cli-buscar').style.display='';
   document.getElementById('cli-results').style.display='none';
@@ -3335,23 +3356,25 @@ function crearFactura(){
   });
 
   const total=items.reduce((s,it)=>s+it.sub,0);
+  const favor=nfUsaFavor?Math.min(saldoFavor(cid),total):0, porPagar=total-favor;
   const mod=document.getElementById('f3').value;
   const pagosContado=[];
-  if(mod==='contado' && total>0){
+  if(mod==='contado' && porPagar>0){
     if(cajaBloqueada(today())) return alert(cajaMsgBloqueo(today())+'\n\nSi es una venta fiada, cámbiala a Crédito.');
     const m1=document.getElementById('f-metodo').value;
     if(!m1) return alert('Elige cómo pagó: efectivo, Nequi o la transferencia.');
     const mixto=document.getElementById('f-mixto').style.display!=='none';
     const v2=mixto?lvParsePrecio(document.getElementById('f-monto2').value):0;
     const m2=document.getElementById('f-metodo2').value;
-    if(mixto && (!v2 || v2>=total)) return alert('Escribe cuánto pagó con el segundo medio (menos que el total de '+fmt(total)+').');
+    if(mixto && (!v2 || v2>=porPagar)) return alert('Escribe cuánto pagó con el segundo medio (menos que '+fmt(porPagar)+').');
     if(mixto && m2===m1) return alert('Elige un segundo medio diferente al primero.');
     const por=(usuarioActual&&usuarioActual.nombre)||'';
-    pagosContado.push({id:nubeUid(), fecha:today(), valor:total-v2, metodo:m1, nota:'Pago de contado', por});
+    pagosContado.push({id:nubeUid(), fecha:today(), valor:porPagar-v2, metodo:m1, nota:'Pago de contado', por});
     if(v2) pagosContado.push({id:nubeUid(), fecha:today(), valor:v2, metodo:m2, nota:'Pago de contado', por});
   }
-  const estado=mod==='contado'?'pagada':'pendiente';
-  const saldo=estado==='pagada'?0:total;
+  if(favor) pagosContado.unshift({id:nubeUid(), fecha:today(), valor:favor, metodo:SALDO_FAVOR, nota:'Saldo a favor de una devolución', por:(usuarioActual&&usuarioActual.nombre)||''});
+  const estado=mod==='contado'||!porPagar?'pagada':'pendiente';
+  const saldo=estado==='pagada'?0:porPagar;
 
   facturas.unshift({
     id:Date.now(),num:'F-'+String(fc++).padStart(4,'0'),
@@ -3400,11 +3423,12 @@ function darMasTiempo(id){
   save(); verFactura(f.id); try{ rFacturas(); }catch(e){}
 }
 function rFacturas(){
-  const pag=facturas.filter(f=>f.estado==='pagada').length;
+  const vivas=facturas.filter(f=>!facVacia(f));
+  const pag=vivas.filter(f=>f.estado==='pagada').length;
   const pen=facturas.filter(f=>f.estado==='pendiente').length;
   // Cartera sumando los saldos pendientes exactos de las facturas crédito
   const vend=facturas.reduce((s,f)=>s+(Number(f.total)||0),0);
-  document.getElementById('m0').textContent=facturas.length;
+  document.getElementById('m0').textContent=vivas.length;
   document.getElementById('m1').textContent=pag;
   document.getElementById('m2').textContent=pen;
   document.getElementById('m3').textContent=fmt(vend);
@@ -3423,7 +3447,7 @@ function rFacturas(){
   const av=document.getElementById('fx-vencidas');
   if(av){ av.style.display=venc.length?'flex':'none'; av.querySelector('b').textContent=venc.length+' apartado'+(venc.length!==1?'s':'')+' sin pagar'; av.querySelector('span').textContent='Pasó el plazo de pago. Dales más tiempo o pasa las prendas a la 2ª opción.'; }
   const nv=document.getElementById('fx-n-venc'); if(nv) nv.textContent=venc.length?venc.length:'';
-  const lista=facturas.filter(f=>(!fxFiltroEstado || (fxFiltroEstado==='vencida' ? plazoVencido(f) : f.estado===fxFiltroEstado)) && (!canalF || (f.canal||'Sin canal')===canalF)
+  const lista=facturas.filter(f=>(!fxFiltroEstado || (fxFiltroEstado==='vencida' ? plazoVencido(f) : fxFiltroEstado==='devuelta' ? (f.devoluciones||[]).length : f.estado===fxFiltroEstado && !facVacia(f))) && (!canalF || (f.canal||'Sin canal')===canalF)
     && (!q || lvSinAcento(f.clienteNombre).includes(q) || lvSinAcento(f.num).includes(q)));
   const pie=document.getElementById('fx-pie');
   if(pie) pie.textContent=(canalF||fxFiltroEstado||q) ? lista.length+' factura'+(lista.length!==1?'s':'')+' · '+fmt(lista.reduce((s,f)=>s+(Number(f.total)||0),0))+(lista.some(f=>f.saldo>0)?' · por cobrar '+fmt(lista.reduce((s,f)=>s+(f.estado==='pendiente'?Number(f.saldo)||0:0),0)):'') : '';
@@ -3438,9 +3462,7 @@ function rFacturas(){
       <span style="font-weight:600">${fmt(f.total)}</span>
       ${f.estado==='pendiente' && f.saldo < f.total ? `<div style="font-size:11px;color:var(--red)">Pendiente: ${fmt(f.saldo)}</div>` : ''}
     </td>
-    <td>${f.estado==='pagada'
-      ?'<span class="badge bg2"><span class="dot dg"></span> Pagada</span>'
-      :'<span class="badge bp2"><span class="dot dp"></span> Pendiente</span>'}${chipPlazo(f)?'<div style="margin-top:4px">'+chipPlazo(f)+'</div>':''}${chipEtapa(f)?'<div style="margin-top:4px">'+chipEtapa(f)+'</div>':''}</td>
+    <td>${facEstadoBadge(f)}${chipPlazo(f)?'<div style="margin-top:4px">'+chipPlazo(f)+'</div>':''}${chipEtapa(f)?'<div style="margin-top:4px">'+chipEtapa(f)+'</div>':''}</td>
     <td><div class="acc">
       <button class="ab ab-pri" onclick="verFactura(${jsv(f.id)})" title="Ver el detalle de la factura"><i class="ti ti-eye"></i> Ver</button>
       <button class="ab ab-wa" onclick="enviarWhatsApp(${jsv(f.id)})" title="Enviar la factura por WhatsApp"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
@@ -3491,7 +3513,7 @@ function rCartera(){
   const totalDeuda=gs.reduce((s,c)=>s+c.saldo,0);
   const vieja=facturas.filter(f=>f.estado==='pendiente' && diasDesde(f)>15);
   const hoyTxt=today();
-  const cobradoHoy=facturas.reduce((s,f)=>s+(f.abonos||[]).filter(a=>a.fecha===hoyTxt).reduce((t,a)=>t+(Number(a.valor)||0),0),0);
+  const cobradoHoy=facturas.reduce((s,f)=>s+(f.abonos||[]).filter(a=>a.fecha===hoyTxt && !esSaldoFavor(a.metodo)).reduce((t,a)=>t+(Number(a.valor)||0),0),0);
   document.getElementById('c0').textContent=fmt(totalDeuda);
   document.getElementById('c1').textContent=gs.length;
   document.getElementById('c2').textContent=fmt(vieja.reduce((s,f)=>s+(Number(f.saldo)||0),0));
@@ -3559,6 +3581,7 @@ function guardarAbonoCliente(){
   if(monto>deuda){ alert('El pago no puede superar lo que debe ('+fmt(deuda)+')'); return; }
   const metodo=document.getElementById('abono-metodo').value;
   if(!metodo){ document.getElementById('abono-err').textContent='Elige cómo pagó: efectivo o la transferencia.'; return; }
+  const malF=abonoFavorMal(metodo,monto); if(malF){ document.getElementById('abono-err').textContent=malF; return; }
   const fechaPago=document.getElementById('abono-fecha').value;
   if(cajaBloqueada(fechaPago)){ document.getElementById('abono-err').textContent=cajaMsgBloqueo(fechaPago); return; }
   const notaUser=document.getElementById('abono-nota').value.trim();
@@ -3610,6 +3633,7 @@ function crmIsoAbono(t){ const p=String(t||'').split('/'); return p.length===3 ?
 function crmStats(){
   const m={}, hoy=hoyISO();
   facturas.forEach(f=>{
+    if(facVacia(f)) return;
     const k=String(f.clienteId); const st=m[k]||(m[k]=Object.assign(crmVacio(),{livesSet:new Set(),pagos:[]}));
     const i=facISO(f);
     st.compras++; st.total+=Number(f.total)||0; st.deuda+=f.estado==='pendiente'?Math.max(0,Number(f.saldo)||0):0;
@@ -3644,6 +3668,8 @@ const CRM_SEGS={vip:['VIP','ti-crown','crm-vip'], frecuente:['Frecuente','ti-rep
 function crmBadges(c,st){
   const sg=CRM_SEGS[crmSegmento(st)];
   let h='<span class="crm-badge '+sg[2]+'"><i class="ti '+sg[1]+'"></i> '+sg[0]+'</span>';
+  const np=vecesNoPago(c.id); if(np) h+='<span class="crm-badge crm-debe"><i class="ti ti-package-off"></i> No pagó '+np+(np===1?' vez':' veces')+'</span>';
+  const sf=saldoFavor(c.id); if(sf) h+='<span class="crm-badge crm-frec"><i class="ti ti-wallet"></i> A favor '+fmt(sf)+'</span>';
   if(st.deuda>0) h+='<span class="crm-badge crm-debe">Debe '+fmt(st.deuda)+'</span>';
   if(crmCumpleMes(c.cumple)===new Date().getMonth()+1) h+='<span class="crm-badge crm-cumple">🎂 Cumple este mes</span>';
   return h;
@@ -4240,7 +4266,7 @@ function liveIdDe(f){ if(f.liveId) return String(f.liveId); if(f.obs==='Live Tik
 function livesTodos(){
   const m={};
   facturas.forEach(f=>{
-    const id=liveIdDe(f); if(!id) return;
+    const id=liveIdDe(f); if(!id || facVacia(f)) return;
     const L=m[id]||(m[id]={id, fecha:id.slice(0,10), bazar:/-bazar$/.test(id), facs:[], total:0, saldo:0, prendas:0, clientes:new Set(), vend:new Set()});
     L.facs.push(f); L.total+=Number(f.total)||0; L.saldo+=Math.max(0,Number(f.saldo)||0);
     L.prendas+=(f.items||[]).reduce((s,it)=>s+(Number(it.can)||1),0);
@@ -4252,7 +4278,7 @@ function livesTodos(){
 // ── Datos del período ──
 function finDatos(rg){
   const enR=i=>i && i>=rg.desde && i<=rg.hasta;
-  const fs=facturas.filter(f=>enR(facISO(f)));
+  const fs=facturas.filter(f=>enR(facISO(f)) && !facVacia(f));
   const vendido=fs.reduce((s,f)=>s+(Number(f.total)||0),0);
   const porCobrar=fs.reduce((s,f)=>s+Math.max(0,Number(f.saldo)||0),0);
   const canales={}; fs.forEach(f=>{ const c=f.canal||'Sin canal'; canales[c]=(canales[c]||0)+(Number(f.total)||0); });
@@ -4351,39 +4377,41 @@ function finIgnorarViejos(){ AJUSTES.gastosViejosOk=true; nubePushCfg('ajustes')
 const CANAL_COLOR={'TikTok Live':'#E5308A','Tienda Física':'#2F6BFF','Mayorista':'#0B8F5A','Bazar Fotográfico':'#F59A0B'};
 function canalPunto(c){ return '<i class="m-punto" style="--m:'+(CANAL_COLOR[c]||'#8A84A0')+'"></i>'; }
 const COM_CANALES=['TikTok Live','Tienda Física','Mayorista','Bazar Fotográfico'];
-function comConf(){ const c=AJUSTES.comision&&typeof AJUSTES.comision==='object'?AJUSTES.comision:{}; return {pct:c.pct||{}, base:c.base==='cobrado'?'cobrado':'vendido'}; }
+function comConf(){ const c=AJUSTES.comision&&typeof AJUSTES.comision==='object'?AJUSTES.comision:{}; return {pct:c.pct||{}, fact:Number(c.fact)||0, base:c.base==='cobrado'?'cobrado':'vendido'}; }
 function comCanales(){ const cs=new Set(COM_CANALES); facturas.forEach(f=>{ if(f.canal) cs.add(f.canal); }); return [...cs]; }
 function comToggleConfig(){ const el=document.getElementById('com-config'); el.style.display=el.style.display==='none'?'':'none'; comPintarConfig(); }
 function comPintarConfig(){
   const c=comConf();
   document.getElementById('com-pcts').innerHTML=comCanales().map(k=>'<label class="com-pct"><span>'+lvEsc(k)+'</span><span class="com-in"><input type="number" min="0" max="100" step="0.5" inputmode="decimal" data-canal="'+lvEsc(k)+'" value="'+(c.pct[k]??'')+'" placeholder="0" onchange="comGuardar()"> %</span></label>').join('');
+  document.getElementById('com-fact').value=c.fact||'';
   document.querySelectorAll('input[name="com-base"]').forEach(r=>{ r.checked=r.value===c.base; });
 }
 function comGuardar(){
   const pct={};
   document.querySelectorAll('#com-pcts input[data-canal]').forEach(i=>{ const v=parseFloat(String(i.value).replace(',','.')); if(v>0) pct[i.dataset.canal]=Math.min(100,v); });
   const base=(document.querySelector('input[name="com-base"]:checked')||{}).value||'vendido';
-  AJUSTES.comision={pct, base}; nubePushCfg('ajustes');
+  const fact=Math.min(100,Math.max(0,parseFloat(String(document.getElementById('com-fact').value).replace(',','.'))||0));
+  AJUSTES.comision={pct, base, fact}; nubePushCfg('ajustes');
   const m=document.getElementById('com-msg'); if(m){ m.textContent='Guardado'; setTimeout(()=>{ m.textContent=''; },1500); }
   comPintarTabla(finDatos(finRango()));
 }
 function comCalcular(d){
   const c=comConf(); const por={};
+  const suma=(v,base,pct,canal)=>{ const x=por[v]||(por[v]={vendedor:v, base:0, com:0, canales:{}}); x.base+=base; x.com+=base*pct/100; x.canales[canal]=(x.canales[canal]||0)+base; };
   d.fs.forEach(f=>{
-    const pct=Number(c.pct[f.canal||''])||0; if(!pct) return;
     const base=c.base==='cobrado' ? (Number(f.total)||0)-Math.max(0,Number(f.saldo)||0) : (Number(f.total)||0);
-    const v=f.vendedor||'Sin vendedor';
-    const x=por[v]||(por[v]={vendedor:v, base:0, com:0, canales:{}});
-    x.base+=base; x.com+=base*pct/100; x.canales[f.canal]=(x.canales[f.canal]||0)+base;
+    const pct=Number(c.pct[f.canal||''])||0; if(pct) suma(f.vendedor||'Sin vendedor', base, pct, f.canal);
+    // Quien factura el live gana su parte solo si no es la misma persona que vendió
+    if(c.fact && f.canal==='TikTok Live' && f.facturador && f.facturador!==f.vendedor) suma(f.facturador, base, c.fact, 'Facturó live');
   });
   return Object.values(por).filter(x=>x.com>0).sort((a,b)=>b.com-a.com);
 }
 function comPintarTabla(d){
   const el=document.getElementById('com-tabla'); if(!el) return;
   const c=comConf();
-  if(!Object.keys(c.pct).length){ el.innerHTML='<div class="fin-vacio" style="padding:8px 0">Aún no hay porcentajes. Dale "Configurar %" para poner la comisión de cada canal.</div>'; return; }
+  if(!Object.keys(c.pct).length && !c.fact){ el.innerHTML='<div class="fin-vacio" style="padding:8px 0">Aún no hay porcentajes. Dale "Configurar %" para poner la comisión de cada canal.</div>'; return; }
   const filas=comCalcular(d);
-  const pcts=Object.entries(c.pct).map(([k,v])=>k+' '+v+'%').join(' · ');
+  const pcts=Object.entries(c.pct).map(([k,v])=>k+' '+v+'%').concat(c.fact?['Facturar el live '+c.fact+'%']:[]).join(' · ');
   if(!filas.length){ el.innerHTML='<div style="font-size:12px;color:var(--text3)">'+lvEsc(pcts)+'</div><div class="fin-vacio" style="padding:8px 0">Sin ventas con comisión en este período.</div>'; return; }
   const tot=filas.reduce((s,x)=>s+x.com,0);
   const yaGasto=gastos.some(g=>g.cat==='Comisiones' && g.comPeriodo===finRango().desde+'_'+finRango().hasta);
@@ -4706,8 +4734,127 @@ function rDashboard(){
     <td style="color:var(--text2)">${canalPunto(f.canal)}${lvEsc(f.canal)}</td>
     <td style="font-weight:600">${fmt(f.total)}</td>
     <td style="font-weight:600;color:${f.saldo>0?'var(--red)':'var(--green)'}">${fmt(f.saldo)}</td>
-    <td>${f.estado==='pagada'?'<span class="badge bg2">Pagada</span>':'<span class="badge bp2">Pendiente</span>'}</td>
+    <td>${facEstadoBadge(f)}</td>
   </tr>`).join(''):'<tr><td colspan="6" class="empty">Sin facturas.</td></tr>';
+}
+
+// ── CAMBIOS Y DEVOLUCIONES ────────────────────────────────────────
+// La prenda sale de la factura (baja el total y vuelve a lo disponible) y queda anotada en f.devoluciones.
+// Si la clienta ya había pagado de más, la diferencia queda como un pago negativo: en dinero (sale de la caja
+// de hoy) o como "Saldo a favor", que no toca la caja y se gasta en otra compra.
+const SALDO_FAVOR='Saldo a favor';
+const DEV_MOTIVOS=['No le quedó','Cambio de opinión','Defecto','Otro'];
+function esSaldoFavor(m){ return m===SALDO_FAVOR; }
+function facVacia(f){ return !(f.items||[]).length && !!(f.devoluciones||[]).length; }   // todo lo devolvieron o nunca lo pagaron
+function facNoPago(f){ return (f.devoluciones||[]).some(d=>d.motivo==='No pagó'); }
+function saldoFavor(cid){ return Math.max(0,-facturas.filter(f=>String(f.clienteId)===String(cid)).reduce((s,f)=>s+(f.abonos||[]).filter(a=>esSaldoFavor(a.metodo)).reduce((t,a)=>t+(Number(a.valor)||0),0),0)); }
+function vecesNoPago(cid){ return facturas.filter(f=>String(f.clienteId)===String(cid) && facNoPago(f)).length; }
+function facEstadoBadge(f){
+  if(facVacia(f)) return '<span class="badge" style="background:var(--bg3);color:var(--text2)">'+(facNoPago(f)?'No pagó':'Devuelta')+'</span>';
+  return f.estado==='pagada'?'<span class="badge bg2"><span class="dot dg"></span> Pagada</span>':'<span class="badge bp2"><span class="dot dp"></span> Pendiente</span>';
+}
+// sel: [{i, q}] = posición de la prenda y cuántas. salida: 'dinero' | 'saldo' (solo si había pagado de más)
+function devCalcular(f, sel){
+  const u=it=>(Number(it.sub)||0)/(Number(it.can)||1);
+  const valor=sel.reduce((s,x)=>s+u(f.items[x.i])*x.q,0), total=Math.max(0,(Number(f.total)||0)-valor);
+  const pagado=(Number(f.total)||0)-Math.max(0,Number(f.saldo)||0);
+  return {valor, total, pagado, sobra:Math.max(0,pagado-total), saldo:Math.max(0,total-pagado)};
+}
+function devAplicar(f, sel, o){
+  const c=devCalcular(f,sel), por=(usuarioActual&&usuarioActual.nombre)||'', fuera=[], quedan=[];
+  f.items.forEach((it,i)=>{
+    const x=sel.find(y=>y.i===i), can=Number(it.can)||1, q=x?Math.min(can,x.q):0, u=(Number(it.sub)||0)/can;
+    if(q) fuera.push(Object.assign({}, it, {can:q, sub:u*q}));
+    if(can-q) quedan.push(q?Object.assign({}, it, {can:can-q, sub:u*(can-q)}):it);
+  });
+  f.devoluciones=(f.devoluciones||[]).concat([Object.assign({id:nubeUid(), fecha:today(), ts:Date.now(), por, motivo:o.motivo, nota:o.nota||'', items:fuera, valor:c.valor, vuelve:o.vuelve!==false}, c.sobra?{devuelto:c.sobra, metodo:o.salida==='dinero'?o.metodo:SALDO_FAVOR}:{})]);
+  f.items=quedan; f.total=c.total; f.saldo=c.saldo; f.estado=c.saldo>0?'pendiente':'pagada';
+  if(c.sobra) f.abonos=(f.abonos||[]).concat([{id:nubeUid(), fecha:today(), valor:-c.sobra, metodo:o.salida==='dinero'?o.metodo:SALDO_FAVOR, nota:'Devolución: '+o.motivo, por}]);
+  return c;
+}
+let devAct=null;   // {fid, sel:{i:q}, motivo, vuelve, salida, metodo}
+function devAbrir(fid){
+  if(!usuarioPuede('devolver')) return;
+  const f=facturas.find(x=>String(x.id)===String(fid)); if(!f || !(f.items||[]).length) return;
+  devAct={fid:f.id, sel:f.items.length===1?{0:1}:{}, motivo:'', vuelve:true, salida:'', metodo:'', nota:''};
+  cerrarModal(); devPintar(); document.getElementById('modal-dev').classList.remove('hidden');
+}
+function devCerrar(){ devAct=null; document.getElementById('modal-dev').classList.add('hidden'); }
+function devSel(){ return Object.keys(devAct.sel).filter(i=>devAct.sel[i]>0).map(i=>({i:Number(i), q:devAct.sel[i]})); }
+function devPoner(k, v){ devAct[k]=v; if(k==='motivo') devAct.vuelve=v!=='Defecto'; if(k==='salida' && v!=='dinero') devAct.metodo=''; devPintar(); }
+function devMarcar(i, q){ if(q) devAct.sel[i]=q; else delete devAct.sel[i]; devPintar(); }
+function devPintar(){
+  const f=facturas.find(x=>String(x.id)===String(devAct.fid)); if(!f){ devCerrar(); return; }
+  const sel=devSel(), c=devCalcular(f,sel), chip=(k,v,t,ic)=>'<button type="button" class="desp-tab'+(devAct[k]===v?' on':'')+'" aria-pressed="'+(devAct[k]===v)+'" data-v="'+lvEsc(v)+'" onclick="devPoner(\''+k+'\',this.dataset.v)">'+(ic?'<i class="ti '+ic+'"></i> ':'')+t+'</button>';
+  document.getElementById('dev-titulo').textContent='Cambio o devolución';
+  let h='<div class="caja-ayuda" style="margin-bottom:10px">'+lvEsc(f.num)+', '+lvEsc(f.clienteNombre)+'</div><div class="nf-l">¿Qué devuelve?</div>';
+  h+=f.items.map((it,i)=>{ const can=Number(it.can)||1, q=devAct.sel[i]||0;
+    return '<label class="usr-p"><div><b>'+lvEsc(nombrePrenda(it))+'</b><span>'+(it.cod?'Código '+lvEsc(it.cod)+', ':'')+fmt(it.pre)+'</span></div>'
+      +(can>1?'<select aria-label="Cuántas" style="width:auto" onchange="devMarcar('+i+',Number(this.value))">'+Array.from({length:can+1},(_,n)=>'<option value="'+n+'"'+(n===q?' selected':'')+'>'+n+' de '+can+'</option>').join('')+'</select>'
+        :'<input type="checkbox" data-i="'+i+'"'+(q?' checked':'')+' onchange="devMarcar('+i+',this.checked?1:0)">')+'</label>'; }).join('');
+  h+='<div class="nf-l" style="margin-top:14px">¿Por qué?</div><div class="dev-chips" id="dev-motivos">'+DEV_MOTIVOS.map(m=>chip('motivo',m,m)).join('')+'</div>';
+  h+='<label class="usr-p" style="border:none"><div><b>La prenda vuelve a la venta</b><span>Quítalo si llegó dañada y no se puede vender</span></div><input type="checkbox" id="dev-vuelve"'+(devAct.vuelve?' checked':'')+' onchange="devPoner(\'vuelve\',this.checked)"></label>';
+  if(sel.length && c.sobra>0){
+    h+='<div class="nf-l" style="margin-top:8px">Hay '+fmt(c.sobra)+' de la clienta. ¿Qué hacemos?</div><div class="dev-chips" id="dev-salidas">'
+      +(tieneAcceso('nueva')?chip('salida','cambio','Se lleva otra prenda','ti-replace'):'')+chip('salida','saldo','Queda a su favor','ti-wallet')+chip('salida','dinero','Devolver el dinero','ti-cash')+'</div>';
+    if(devAct.salida==='dinero') h+='<div class="nf-l" style="margin-top:12px">¿Por dónde se le devuelve?</div><div class="bancos" id="dev-metodos"></div><div class="caja-ayuda">Queda como salida en la caja de hoy.</div>';
+    else if(devAct.salida==='cambio') h+='<div class="caja-ayuda" style="margin-top:8px">Se abre una factura nueva para ella con esos '+fmt(c.sobra)+' ya puestos. Si la otra vale más, paga la diferencia.</div>';
+    else if(devAct.salida==='saldo') h+='<div class="caja-ayuda" style="margin-top:8px">LIVEpos se lo recuerda al facturarle otra vez.</div>';
+  }else if(sel.length) h+='<div class="caja-nota">Se quitan '+fmt(c.valor)+' de la factura. '+(c.saldo?'Queda debiendo '+fmt(c.saldo)+'.':'No queda debiendo nada.')+'</div>';
+  h+='<div id="dev-msg" class="caja-msg" role="status"></div><button class="btn bp" id="dev-ok" style="width:100%;justify-content:center;padding:13px" onclick="devGuardar()"><i class="ti ti-check"></i> '+(devAct.salida==='cambio'?'Recibir y facturar la otra':'Registrar devolución')+'</button>';
+  document.getElementById('dev-body').innerHTML=h;
+  const m=document.getElementById('dev-metodos'); if(m) metodosPintar(m, devAct.metodo, 'devMetodo');
+}
+function devMetodo(m){ devPoner('metodo', m); }
+function devGuardar(){
+  const f=facturas.find(x=>String(x.id)===String(devAct.fid)), sel=devSel(), msg=t=>{ document.getElementById('dev-msg').textContent=t; };
+  if(!usuarioPuede('devolver') || !f) return;
+  if(!sel.length){ msg('Marca la prenda que devuelve.'); return; }
+  if(!devAct.motivo){ msg('Elige por qué la devuelve.'); return; }
+  const c=devCalcular(f,sel);
+  if(c.sobra>0){
+    if(!devAct.salida){ msg('Elige qué hacemos con los '+fmt(c.sobra)+' de la clienta.'); return; }
+    if(devAct.salida==='dinero' && !devAct.metodo){ msg('Elige por dónde se le devuelve el dinero.'); return; }
+    if(devAct.salida==='dinero' && cajaBloqueada(today())){ msg(cajaMsgBloqueo(today())+' Mientras tanto puedes dejarlo a su favor.'); return; }
+  }
+  const o=Object.assign({}, devAct), cid=f.clienteId;
+  devAplicar(f, sel, o); save(); devCerrar();
+  try{ rFacturas(); rCartera(); rDashboard(); }catch(e){}
+  if(c.sobra>0 && o.salida==='cambio'){ go('nueva'); const cl=clientes.find(x=>String(x.id)===String(cid)); if(cl) seleccionarCliente(cl.id); return; }
+  verFactura(f.id);
+}
+// ── Apartados que no pagaron: se liberan las prendas y quedan en la lista de Por desempacar ──
+function noPagoVencidas(){ return facturas.filter(f=>f.canal!=='Tienda Física' && (f.items||[]).length && plazoVencido(f)); }
+function porDesempacar(){ return facturas.filter(f=>f.desempacar && !f.desempacado); }
+function conSegunda(f){ return (f.items||[]).some(it=>String(it.alt||'').trim()); }
+function liberarNoPago(f){ devAplicar(f, f.items.map((it,i)=>({i, q:Number(it.can)||1})), {motivo:'No pagó'}); f.desempacar=true; }
+function liberarUna(id){
+  const f=facturas.find(x=>String(x.id)===String(id)); if(!f || !usuarioPuede('devolver') || (f.abonos||[]).length) return;
+  if(!confirm('¿'+f.clienteNombre+' no pagó? Sus '+f.items.length+' prendas vuelven a lo disponible y se quita la deuda de '+fmt(f.saldo)+'.'+(conSegunda(f)?'\n\nOjo: tiene prendas con 2ª opción. Si las vas a pasar, cancela y hazlo desde la factura.':''))) return;
+  liberarNoPago(f); save(); renderDespachos();
+}
+function liberarTodas(){
+  if(!usuarioPuede('devolver')) return;
+  const l=noPagoVencidas().filter(f=>!conSegunda(f)); if(!l.length) return;
+  if(!confirm('¿Liberar '+l.length+' apartado(s) que no pagaron? Las prendas vuelven a lo disponible y se quitan '+fmt(l.reduce((s,f)=>s+(Number(f.saldo)||0),0))+' de deudas.')) return;
+  l.forEach(liberarNoPago); save(); renderDespachos();
+}
+function desempacarListo(id){ const f=facturas.find(x=>String(x.id)===String(id)); if(!f) return; f.desempacado=today(); save(); renderDespachos(); }
+function plazoUnDiaMas(id){ const f=facturas.find(x=>String(x.id)===String(id)); if(!f) return; darMasTiempo(id); cerrarModal(); renderDespachos(); }
+function desempacarHTML(){
+  const venc=noPagoVencidas(), sacar=porDesempacar(), puede=usuarioPuede('devolver'), solo=venc.filter(f=>!conSegunda(f));
+  const prendas=l=>l.map(it=>'<span class="desp-it">'+(it.cod?'<b>'+lvEsc(it.cod)+'</b> ':'')+lvEsc(nombrePrenda(it))+(String(it.alt||'').trim()?' <em>2ª: '+lvEsc(it.alt)+'</em>':'')+'</span>').join('');
+  const card=(f,items,val,acc)=>'<div class="desp-card"><div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><div style="font-weight:700;font-size:15px">'+lvEsc(f.clienteNombre)+'</div><div class="caja-ayuda">'+lvEsc(f.num)+', '+lvEsc(f.fecha)+'</div></div><b style="white-space:nowrap">'+fmt(val)+'</b></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin:9px 0">'+prendas(items)+'</div><div class="acc" style="justify-content:flex-start">'+acc+'</div></div>';
+  let h='<div class="ct" style="margin-top:6px"><i class="ti ti-package-off nf-rosa"></i> Para desempacar</div>';
+  h+=sacar.length?sacar.map(f=>{ const its=(f.devoluciones||[]).filter(d=>d.motivo==='No pagó').flatMap(d=>d.items||[]); return card(f,its,its.reduce((s,x)=>s+(Number(x.sub)||0),0),'<button class="btn bp" data-id="'+lvEsc(f.id)+'" onclick="desempacarListo(this.dataset.id)"><i class="ti ti-check"></i> Ya volvió a la tienda</button>'); }).join('')
+    :'<div class="caja-ayuda" style="margin-bottom:14px">No hay bolsas por desempacar.</div>';
+  h+='<div class="ct" style="margin-top:20px"><i class="ti ti-alarm nf-ambar"></i> Pasó el plazo y no han pagado</div>';
+  if(!venc.length) return h+'<div class="caja-ayuda">Nadie está vencido.</div>';
+  if(puede && solo.length>1) h+='<button class="btn bs" id="desp-liberar" style="margin-bottom:10px" onclick="liberarTodas()"><i class="ti ti-package-off"></i> Liberar las '+solo.length+' sin 2ª opción</button>';
+  return h+venc.map(f=>card(f,f.items,f.saldo,
+    (puede?'<button class="btn bp" data-id="'+lvEsc(f.id)+'" onclick="liberarUna(this.dataset.id)"><i class="ti ti-package-off"></i> No pagó</button>':'')
+    +(conSegunda(f)&&usuarioPuede('editar')?'<button class="btn bs" onclick="verFactura('+jsv(f.id)+')"><i class="ti ti-arrow-forward-up"></i> Pasar a 2ª opción</button>':'')
+    +(puede?'<button class="btn bs" data-id="'+lvEsc(f.id)+'" onclick="plazoUnDiaMas(this.dataset.id)"><i class="ti ti-clock-plus"></i> 24 h más</button>':''))).join('');
 }
 
 // ── DETALLE FACTURA ───────────────────────────────────────────────
@@ -4784,9 +4931,7 @@ function verFactura(id){
   const f=facturas.find(x=>x.id===id);
   if(!f)return;
   const cli=clientes.find(c=>c.id==f.clienteId);
-  const estadoBadge=f.estado==='pagada'
-    ?'<span class="badge bg2"><span class="dot dg"></span> Pagada</span>'
-    :'<span class="badge bp2"><span class="dot dp"></span> Pendiente</span>';
+  const estadoBadge=facEstadoBadge(f);
 
   document.getElementById('modal-num').textContent=f.num;
   const mLogo=document.getElementById('modal-logo');
@@ -4833,7 +4978,7 @@ function verFactura(id){
       <div class="det-field"><div class="det-label">Cliente</div><div class="det-value">${lvEsc(f.clienteNombre)}</div></div>
       <div class="det-field"><div class="det-label">Teléfono</div><div class="det-value">${lvEsc(cli?.telefono||'—')}</div></div>
       <div class="det-field"><div class="det-label">Canal</div><div class="det-value">${lvEsc(f.canal)}</div></div>
-      <div class="det-field"><div class="det-label">Vendedor</div><div class="det-value">${lvEsc(f.vendedor)}</div></div>
+      <div class="det-field"><div class="det-label">Vendedor</div><div class="det-value">${lvEsc(f.vendedor)}${f.facturador&&f.facturador!==f.vendedor?'<div style="font-size:12px;color:var(--text2)">Facturó '+lvEsc(f.facturador)+'</div>':''}</div></div>
       <div class="det-field"><div class="det-label">Fecha</div><div class="det-value">${f.fecha}</div></div>
       <div class="det-field"><div class="det-label">Modalidad</div><div class="det-value">${f.modalidad==='contado'?'Contado':'Crédito / Fiado'}</div></div>
     </div>
@@ -4857,6 +5002,7 @@ function verFactura(id){
     </div>
     
     ${abonosHtml}
+    ${(f.devoluciones||[]).length?'<div style="margin-top:14px"><div class="nf-l">Devoluciones</div>'+f.devoluciones.map(d=>'<div class="dev-lin"><span>'+(d.items||[]).map(it=>lvEsc(nombrePrenda(it))+(it.can>1?' ×'+it.can:'')).join(', ')+'<br><span style="color:var(--text2)">'+lvEsc(d.motivo)+', '+lvEsc(d.fecha)+(d.por?', recibió '+lvEsc(d.por):'')+(d.vuelve===false?'. No vuelve a la venta':'')+'</span></span><b style="white-space:nowrap">'+fmt(d.valor)+'</b></div>').join('')+'</div>':''}
     ${cajaPlazo(f)}
     <div id="det-historial"></div>
     ${f.obs?`<div class="obs-det"><strong>Observaciones:</strong> ${lvEsc(f.obs)}</div>`:''}
@@ -4868,6 +5014,7 @@ function verFactura(id){
           </div>`
         :''
       }
+      ${usuarioPuede('devolver') && (f.items||[]).length?`<button class="btn" id="det-devolver" style="width:100%;justify-content:center;padding:9px" onclick="devAbrir(${jsv(f.id)})"><i class="ti ti-arrow-back-up"></i> Cambio o devolución</button>`:''}
       <button class="btn" style="width:100%;justify-content:center;padding:9px;background:#25D366;color:#fff;border-color:#25D366" onclick="enviarWhatsApp(${jsv(f.id)})">
         <i class="ti ti-brand-whatsapp"></i> Enviar por WhatsApp
       </button>
@@ -5333,7 +5480,7 @@ function rLiveResumen(){
   if(q) grupos=grupos.filter(x=>x.key.includes(q));
   const item=(g,warn)=>'<div class="lv-cli'+(warn?' lv-cli-warn':'')+(liveFiltro===g.key?' on':'')+'" data-k="'+lvEsc(g.key)+'" title="Ver solo sus prendas">'
     +'<div style="min-width:0"><div class="lv-cli-nom">'+(warn?'<i class="ti ti-alert-triangle"></i> ':'')+lvEsc(g.nombre)+'</div>'
-    +'<div style="font-size:11px;color:var(--text3)">'+g.items.length+' prenda'+(g.items.length!==1?'s':'')+'</div></div>'
+    +'<div style="font-size:11px;color:var(--text3)">'+g.items.length+' prenda'+(g.items.length!==1?'s':'')+'</div>'+(n=>n?'<div style="font-size:12px;color:var(--red);font-weight:600"><i class="ti ti-package-off"></i> No pagó '+n+(n===1?' vez':' veces')+'</div>':'')((x=>x?vecesNoPago(x.id):0)(lvBuscarCliente(g.nombre)))+'</div>'
     +'<span style="font-weight:700;color:var(--purple);white-space:nowrap">'+fmt(g.total)+'</span></div>';
   let html='';
   if(sin && !q) html+=item(sin,true);
@@ -5395,7 +5542,7 @@ function lvCardHTML(g){
   return '<div class="card lv-card'+(g.fac?' lv-done':'')+'">'
     +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px">'
       +'<div style="min-width:0"><div style="font-size:15px;font-weight:700">'+lvEsc(g.nombre)+'</div>'
-      +'<div style="font-size:12px;color:var(--text3)">'+g.items.length+' prenda'+(g.items.length!==1?'s':'')+'</div></div>'+badge
+      +'<div style="font-size:12px;color:var(--text3)">'+g.items.length+' prenda'+(g.items.length!==1?'s':'')+'</div>'+(n=>n?'<div style="font-size:12px;color:var(--red);font-weight:600"><i class="ti ti-package-off"></i> No pagó '+n+(n===1?' vez':' veces')+'</div>':'')((x=>x?vecesNoPago(x.id):0)(lvBuscarCliente(g.nombre)))+'</div>'+badge
     +'</div>'
     +'<table><thead><tr><th>Descripción</th><th>Código</th><th style="text-align:right">Precio</th></tr></thead><tbody>'+filas+'</tbody>'
     +'<tfoot><tr><td colspan="2" style="text-align:right;font-weight:700;padding-top:8px">Total</td>'
@@ -5438,7 +5585,7 @@ function facturarLive(key){
   const fac={
     id:lvUid(), num:'F-'+String(fc++).padStart(4,'0'),
     clienteId:cli.id, clienteNombre:cli.nombre, clienteTel:cli.telefono||'',
-    canal:lvEsBazar()?'Bazar Fotográfico':'TikTok Live', vendedor:document.getElementById('lv-vend-global')?.value||'',
+    canal:lvEsBazar()?'Bazar Fotográfico':'TikTok Live', vendedor:document.getElementById('lv-vend-global').value, facturador:document.getElementById('lv-fact').value,
     modalidad:'credito', fecha:dateDeISO(lvFechaCierre()).toLocaleDateString('es-CO'), items, total,
     estado:total>0?'pendiente':'pagada', saldo:total, abonos:[], obs:lvEsBazar()?'Bazar':'Live TikTok', liveId:lvFechaCierre()+(lvEsBazar()?'-bazar':'')
   };
@@ -5451,6 +5598,7 @@ function facturarLive(key){
 }
 
 function facturarUnoLive(key){
+  if(lvFaltaVende()) return;
   if(!facturarLive(key)) return;
   save();
   rLiveCierre();
@@ -5458,7 +5606,7 @@ function facturarUnoLive(key){
 
 function facturarTodosLive(){
   const pend=Object.values(cierreLive).filter(g=>!g.fac);
-  if(!pend.length) return;
+  if(!pend.length || lvFaltaVende()) return;
   const total=pend.reduce((s,g)=>s+g.total,0);
   if(!confirm('Se crearán '+pend.length+' factura(s) a crédito por '+fmt(total)+'.\n\n¿Continuar?')) return;
   pend.forEach(g=>facturarLive(g.key));
@@ -5732,6 +5880,7 @@ function guardarAbono() {
   
   const metodo = document.getElementById('abono-metodo').value;
   if (!metodo) { document.getElementById('abono-err').textContent = 'Elige cómo pagó: efectivo o la transferencia.'; return; }
+  const malF = abonoFavorMal(metodo, monto); if (malF) { document.getElementById('abono-err').textContent = malF; return; }
   const nota = document.getElementById('abono-nota').value.trim() || (monto >= f.saldo ? 'Pago del saldo' : 'Abono registrado');
   const fechaPago = document.getElementById('abono-fecha').value;
   if (cajaBloqueada(fechaPago)) { document.getElementById('abono-err').textContent = cajaMsgBloqueo(fechaPago); return; }
@@ -5911,6 +6060,7 @@ const PERMISOS = [
     {k:'cartera',  n:'Por cobrar', d:'Ver quién debe y enviar cobros', pages:['cartera']},
     {k:'cobrar',   n:'Registrar pagos', d:'Abonos y liquidar facturas pendientes', pide:'facturas'},
     {k:'editar',   n:'Pasar prendas a la 2ª opción', d:'También ve el historial de cambios de cada factura', pide:'facturas'},
+    {k:'devolver', n:'Cambios y devoluciones', d:'Recibir prendas y liberar lo que no pagaron', pide:'facturas'},
     {k:'borrar',   n:'Eliminar facturas y clientas', d:'Queda registrado quién las borró', pide:'facturas'}]},
   {g:'Caja', p:[
     {k:'caja',        n:'Caja', d:'Abrirla con su base, contar el efectivo y cerrar el día', pages:['caja']},
@@ -5925,7 +6075,7 @@ const PERMISOS = [
 ];
 const PERM_LISTA = PERMISOS.flatMap(g=>g.p);
 const PERM_ROL = {
-  admin:['facturar','live','facturas','cartera','cobrar','editar','borrar','caja','aprobarCaja','clientes','despachos','inventario','dashboard','finanzas'],
+  admin:['facturar','live','facturas','cartera','cobrar','editar','devolver','borrar','caja','aprobarCaja','clientes','despachos','inventario','dashboard','finanzas'],
   vendedor:['facturar','live','facturas','caja'],
   bodega:['despachos']
 };
@@ -6050,11 +6200,13 @@ function audTexto(col, a, b){
   if(!a) return 'Creó la factura'+cli(b)+' por '+fmt(+b.total||0)+' ('+(b.items||[]).length+' prenda'+((b.items||[]).length!==1?'s':'')+')';
   if(!b) return 'Eliminó la factura'+cli(a)+' por '+fmt(+a.total||0)+(+a.saldo>0?' (debía '+fmt(+a.saldo)+')':'');
   const t=[], A=a.abonos||[], B=b.abonos||[];
-  if(B.length>A.length) B.slice(A.length).forEach(x=>t.push('Registró un abono de '+fmt(+x.valor||0)+(x.metodo?' por '+x.metodo:'')));
+  if(B.length>A.length) B.slice(A.length).forEach(x=>t.push((x.valor<0?(esSaldoFavor(x.metodo)?'Dejó a favor ':'Devolvió '):'Registró un abono de ')+fmt(Math.abs(+x.valor||0))+(x.metodo && !(x.valor<0 && esSaldoFavor(x.metodo))?' por '+x.metodo:'')));
   else if(B.length<A.length) t.push('Quitó '+(A.length-B.length)+' abono(s)');
   else if(nubeStable(A)!==nubeStable(B)) t.push('Editó los abonos');
   if(nubeStable(a.items)!==nubeStable(b.items)) t.push('Cambió las prendas ('+(a.items||[]).length+' → '+(b.items||[]).length+')');
   if(+a.total!==+b.total) t.push('Total '+fmt(+a.total||0)+' → '+fmt(+b.total||0));
+  if((b.devoluciones||[]).length>(a.devoluciones||[]).length) b.devoluciones.slice((a.devoluciones||[]).length).forEach(d=>t.push((d.motivo==='No pagó'?'No pagó: liberó ':'Devolución ('+d.motivo+') de ')+(d.items||[]).length+' prenda(s) por '+fmt(d.valor)));
+  if(!a.desempacado && b.desempacado) t.push('Desempacó las prendas');
   if(a.estado!==b.estado) t.push(b.estado==='pagada'?'Quedó pagada':'Volvió a pendiente');
   if(String(a.clienteId)!==String(b.clienteId)) t.push('Cambió la clienta: '+(a.clienteNombre||'—')+' → '+(b.clienteNombre||'—'));
   if(a.etapa!==b.etapa) t.push('Despacho: '+((ETAPAS[a.etapa]||{}).txt||a.etapa||'—')+' → '+((ETAPAS[b.etapa]||{}).txt||b.etapa||'—'));
@@ -6589,13 +6741,23 @@ function listaVendedores(){
 function pintarVendedores(){
   if(!usuarioActual) return;
   const l=listaVendedores(), h=l.map(n=>'<option>'+lvEsc(n)+'</option>').join(''), de=usuarioActual.uid+'|'+usuarioActual.tienda;
-  ['f2','lv-vend-global'].forEach(i=>{
+  ['f2','lv-fact'].forEach(i=>{
     const s=document.getElementById(i); if(!s) return;
     const antes=s.dataset.de===de ? s.value : usuarioActual.nombre;
     if(s.dataset.h!==h){ s.innerHTML=h; s.dataset.h=h; }
     s.value = l.includes(antes) ? antes : (l.find(n=>n.toLowerCase()===usuarioActual.nombre.trim().toLowerCase())||l[0]||'');
     s.dataset.de=de;
   });
+  // En el live vende una persona y factura otra: no se da por hecho que vende quien inició sesión
+  const v=document.getElementById('lv-vend-global'), hv='<option value="">Elige…</option>'+h; let g=''; try{ g=localStorage.getItem('lp_vende_'+usuarioActual.tienda)||''; }catch(e){}
+  const antes=v.dataset.de===de?v.value:g;
+  if(v.dataset.h!==hv){ v.innerHTML=hv; v.dataset.h=hv; }
+  v.value=l.includes(antes)?antes:''; v.dataset.de=de;
+}
+function lvVendeGuardar(){ try{ localStorage.setItem('lp_vende_'+usuarioActual.tienda, document.getElementById('lv-vend-global').value); }catch(e){} }
+function lvFaltaVende(){
+  const v=document.getElementById('lv-vend-global'); if(v.value) return false;
+  alert('Elige arriba, en "Vende", quién vendió en este '+(lvEsBazar()?'bazar':'live')+'. A esa persona le queda la comisión.'); v.focus(); return true;
 }
 
 // ── Cambios de permisos mientras la persona está adentro ──
@@ -6797,6 +6959,8 @@ function calcBultos(){
       if(entradas[pr]!==undefined) vendidas[pr]=(vendidas[pr]||0)+c;
       else { fuera+=c; fueraValor+=pr*c; }
     });
+    // Prendas devueltas que no vuelven a la venta: tampoco están disponibles
+    (f.devoluciones||[]).forEach(d=>{ if(d.vuelve===false) (d.items||[]).forEach(it=>{ const pr=Math.round(+it.pre||0); if(entradas[pr]!==undefined) vendidas[pr]=(vendidas[pr]||0)+(+it.can||1); }); });
   });
   // Las ventas de cada precio se asignan primero a los lotes más antiguos (estimado)
   const restante=Object.assign({}, vendidas);
@@ -7045,12 +7209,17 @@ function comprimirImagen(file, maxLado){
 function pintarMetodosAbono(){
   const cont=document.getElementById('abono-metodos'); if(!cont) return;
   const actual=document.getElementById('abono-metodo').value;
-  metodosPintar(cont, actual, 'elegirMetodoAbono');
+  const fa=abonoFacturas()[0], sf=fa?saldoFavor(fa.clienteId):0;
+  metodosPintar(cont, actual, 'elegirMetodoAbono', sf?[SALDO_FAVOR]:[]);
   const zona=document.getElementById('abono-comp-zona');
-  if(zona) zona.style.display = (actual && !esEfectivo(actual)) ? '' : 'none';
+  if(zona) zona.style.display = (actual && !esEfectivo(actual) && !esSaldoFavor(actual)) ? '' : 'none';
 }
+function abonoFacturas(){ const ids=(document.getElementById('abono-ids').value||document.getElementById('abono-fid').value||'').split(',').filter(Boolean); return facturas.filter(f=>ids.includes(String(f.id))); }
+// Con saldo a favor no se puede pagar más de lo que tiene
+function abonoFavorMal(metodo, monto){ if(!esSaldoFavor(metodo)) return ''; const f=abonoFacturas()[0], sf=f?saldoFavor(f.clienteId):0; return monto>sf?'Solo tiene '+fmt(sf)+' a favor.':''; }
 function elegirMetodoAbono(m){
   document.getElementById('abono-metodo').value=m;
+  if(esSaldoFavor(m)){ const e=document.getElementById('abono-monto'), f=abonoFacturas()[0]; if(f) e.value=Math.min(Number(e.value)||0, saldoFavor(f.clienteId)); }
   document.getElementById('abono-err').textContent='';
   pintarMetodosAbono();
 }
@@ -7136,6 +7305,7 @@ async function comprobanteTardio(input){
 }
 function celdaComprobante(f, ab, i){
   if(ab.comprobanteId) return '<button class="btn bs comp-btn" onclick="verComprobante('+jsv(ab.comprobanteId)+')"><i class="ti ti-receipt"></i> Ver</button>';
+  if(ab.valor<0 || esSaldoFavor(ab.metodo)) return '';
   if(esEfectivo(ab.metodo)) return '<span style="color:var(--text3);font-size:11px">Efectivo</span>';
   if(!usuarioPuede('cobrar')) return '<span style="color:var(--text3);font-size:11px">Sin captura</span>';
   return '<button class="btn bs comp-btn comp-falta" onclick="subirComprobanteAbono('+jsv(f.id)+','+i+')" title="Subir la captura del pago"><i class="ti ti-upload"></i> Subir</button>';
@@ -7344,6 +7514,12 @@ nubeIniciar();
 </script>
 
 <!-- MODAL DETALLE FACTURA -->
+<div class="modal-ov hidden" id="modal-dev" onclick="if(event.target===this)devCerrar()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dev-titulo">
+    <div class="modal-head"><div class="modal-head-num" id="dev-titulo"></div><button class="ab ab-ico" onclick="devCerrar()" title="Cerrar" aria-label="Cerrar"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body" id="dev-body"></div>
+  </div>
+</div>
 <div class="modal-ov hidden" id="modal-usr" onclick="if(event.target===this)usrCerrar()">
   <div class="modal-box" style="max-width:600px" role="dialog" aria-modal="true" aria-labelledby="usr-titulo">
     <div class="modal-head">
@@ -7490,7 +7666,7 @@ nubeIniciar();
       </div>
       <div style="margin-bottom:12px">
         <label>¿Cómo pagó? *</label>
-        <select id="abono-metodo" style="display:none"><option value=""></option><option>Efectivo</option><option>Nequi</option><option>Bancolombia</option><option>Daviplata</option><option>Transferencia</option></select>
+        <select id="abono-metodo" style="display:none"><option value=""></option><option>Efectivo</option><option>Nequi</option><option>Bancolombia</option><option>Daviplata</option><option>Transferencia</option><option>Saldo a favor</option></select>
         <div class="bancos" id="abono-metodos"></div>
       </div>
       <div id="abono-comp-zona" style="display:none;margin-bottom:12px">

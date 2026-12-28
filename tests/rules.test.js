@@ -157,6 +157,13 @@ async function caso(nombre, fn) {
   await caso('con "2ª opción" no agrega abonos', () => assertFails(fz('pEdita', '51').update({ abonos: [{ valor: 2 }] })));
   await caso('con "2ª opción" se elimina la factura que quedó vacía', () => assertSucceeds(fz('pEdita', '52').delete()));
   await caso('pero no una que ya tiene pagos', () => assertFails(fz('pEdita', '53').delete()));
+  await persona('pDevuelve', 'vendedor', { demo: { rol: 'vendedor', lista: ['facturas', 'devolver'] } });
+  await sinReglas(d => d.doc('tiendas/demo/facturas/70').set({ id: 70, total: 50000, saldo: 0, estado: 'pagada', abonos: [{ valor: 50000 }], items: [{ pre: 50000 }], clienteId: 7 }));
+  await caso('con "Devoluciones" no cambia el dinero sin anotar la devolución', () => assertFails(fz('pDevuelve', '70').update({ items: [], total: 0 })));
+  await caso('en una devolución el total no puede subir', () => assertFails(fz('pDevuelve', '70').update({ total: 90000, devoluciones: [{ valor: 1 }] })));
+  await caso('la vendedora sin permiso no registra devoluciones', () => assertFails(fz('vende', '70').update({ devoluciones: [{ valor: 1 }] })));
+  await caso('con el permiso registra la devolución completa', () => assertSucceeds(fz('pDevuelve', '70').update({ items: [], total: 0, saldo: 0, estado: 'pagada', abonos: [{ valor: 50000 }, { valor: -50000 }], devoluciones: [{ valor: 50000 }] })));
+  await caso('bodega marca lo que ya desempacó', () => assertSucceeds(fz('bodega', '70').update({ desempacado: '28/12/2026' })));
   await persona('pAdmin', 'admin', { demo: { rol: 'admin', lista: ['facturas', 'caja', 'aprobarCaja'] } });
   await caso('un admin sin Finanzas no ve gastos', () => assertFails(db('pAdmin').doc('tiendas/demo/gastos/1').get()));
   await caso('un admin sin Finanzas no cambia los ajustes', () => assertFails(db('pAdmin').doc('tiendas/demo/config/ajustes').set({ json: '{}' })));

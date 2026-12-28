@@ -26,6 +26,9 @@ module.exports = async ctx => {
   // cerrar y facturar
   await p.click('#btn-cerrar-live'); await p.waitForTimeout(200);
   ok(p._dialogs.some(d => /obsequio/.test(d)), 'avisa que hay obsequios');
+  await p.click('#btn-facturar-todos');
+  ok(p._dialogs.some(x => /quién vendió/.test(x)) && !(await nube(p, 'tiendas/demo/facturas/')).length, 'no factura el live sin decir quién vendió');
+  await p.selectOption('#lv-vend-global', { index: 1 });
   await p.click('#btn-facturar-todos'); await p.waitForTimeout(400);
   const f = (await nube(p, 'tiendas/demo/facturas/'))[0] || {};
   ok(f.total === 80000 && f.items && f.items.length === 3, 'factura de Ana por $80.000 con 3 prendas');

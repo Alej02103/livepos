@@ -17,7 +17,7 @@ service cloud.firestore {
     // Permisos de cada rol. Son los mismos de PERM_ROL en index.html (la prueba 13 revisa que coincidan).
     function base(rol) {
       let porRol = {
-        'admin': ['facturar', 'live', 'facturas', 'cartera', 'cobrar', 'editar', 'borrar', 'caja', 'aprobarCaja', 'clientes', 'despachos', 'inventario', 'dashboard', 'finanzas'],
+        'admin': ['facturar', 'live', 'facturas', 'cartera', 'cobrar', 'editar', 'devolver', 'borrar', 'caja', 'aprobarCaja', 'clientes', 'despachos', 'inventario', 'dashboard', 'finanzas'],
         'vendedor': ['facturar', 'live', 'facturas', 'caja'],
         'bodega': ['despachos']
       };
@@ -97,10 +97,16 @@ service cloud.firestore {
       match /facturas/{id} {
         allow read: if miembro(t);
         allow create: if puede(t, 'facturar') || puede(t, 'live') || puede(t, 'editar');
+        // Devolución: queda anotada, y el total solo puede bajar
+        function devuelve() {
+          return puede(t, 'devolver') && toca(['devoluciones']) && !toca(['clienteId', 'modalidad'])
+            && request.resource.data.total <= resource.data.total;
+        }
         allow update: if miembro(t)
-          && (!toca(['items', 'total', 'clienteId', 'modalidad']) || puede(t, 'editar'))
-          && (!toca(['abonos']) || puede(t, 'cobrar'))
-          && (!toca(['saldo', 'estado']) || puede(t, 'cobrar') || puede(t, 'editar'));
+          && (!toca(['items', 'total', 'clienteId', 'modalidad']) || puede(t, 'editar') || devuelve())
+          && (!toca(['abonos']) || puede(t, 'cobrar') || devuelve())
+          && (!toca(['saldo', 'estado']) || puede(t, 'cobrar') || puede(t, 'editar') || devuelve())
+          && (!toca(['devoluciones']) || devuelve());
         // Al pasar la única prenda a la 2ª opción, la factura vacía y sin pagos se elimina
         allow delete: if puede(t, 'borrar')
           || (puede(t, 'editar') && resource.data.get('items', []).size() <= 1 && resource.data.get('abonos', []).size() == 0);

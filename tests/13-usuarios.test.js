@@ -59,7 +59,7 @@ module.exports = async ctx => {
   // La vendedora: sale en la lista de vendedores con su nombre elegido
   const V = await nuevaPagina(ctx); await entrar(V, 'vendedor');
   const vend = await V.$$eval('#f2 option', o => o.map(x => x.text));
-  ok(await V.inputValue('#f2') === 'Paula' && await V.evaluate(() => document.getElementById('lv-vend-global').value) === 'Paula', 'al facturar queda elegida la persona que inició sesión');
+  ok(await V.inputValue('#f2') === 'Paula' && await V.evaluate(() => document.getElementById('lv-fact').value) === 'Paula', 'al facturar queda elegida la persona que inició sesión');
   ok(vend.includes('Laura') && !vend.includes('Sebas') && !vend.includes('Kevin'), 'en Vendedor sale el equipo que vende: ' + vend.join(', '));
   // Le dan un permiso mientras está adentro
   await V.evaluate(() => { document.getElementById('fobs').value = 'a medias'; });
