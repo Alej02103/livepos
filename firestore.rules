@@ -117,14 +117,15 @@ service cloud.firestore {
           && request.resource.data.accion is string && request.resource.data.accion.size() < 600;
         allow update, delete: if false;
       }
-      // Cierre de caja (uno por día): quien tiene permiso cuenta y cierra a su nombre.
+      // Caja (una por día): quien tiene permiso la abre con su base, y después cuenta y cierra, siempre a su nombre.
       // Aprueba el dueño o quien tenga permiso (nunca el suyo); solo el dueño reabre. Nadie lo borra.
       match /cierres/{dia} {
         function nuevo() { return request.resource.data; }
         function cambia() { return nuevo().diff(resource.data).affectedKeys(); }
         function cierraYo() { return nuevo().estado == 'cerrado' && nuevo().cerradoPor.uid == request.auth.uid && nuevo().fecha == dia; }
+        function abroYo() { return nuevo().estado == 'abierto' && nuevo().abiertoPor.uid == request.auth.uid && nuevo().fecha == dia && nuevo().base is number && nuevo().base >= 0; }
         allow read: if miembro(t) || superadmin();
-        allow create: if puede(t, 'caja') && cierraYo();
+        allow create: if puede(t, 'caja') && (abroYo() || cierraYo());
         allow update: if
           // aprobar
           (puede(t, 'aprobarCaja') && resource.data.estado == 'cerrado' && nuevo().estado == 'aprobado'
@@ -135,6 +136,14 @@ service cloud.firestore {
           || (rolEn(t, ['dueno']) && resource.data.estado in ['cerrado', 'aprobado'] && nuevo().estado == 'reabierto'
             && nuevo().reabiertoPor.uid == request.auth.uid
             && cambia().hasOnly(['estado', 'reabiertoPor', 'reabiertoTs', 'motivoReapertura', 'historial']))
+          // corregir la base mientras sigue abierta: queda quién lo hizo
+          || (puede(t, 'caja') && resource.data.estado == 'abierto' && nuevo().estado == 'abierto'
+            && nuevo().base is number && nuevo().base >= 0
+            && nuevo().baseCorregidaPor.uid == request.auth.uid
+            && cambia().hasOnly(['base', 'baseNota', 'baseCorregidaPor', 'historial']))
+          // cerrar una caja abierta, sin cambiar con cuánto abrió ni quién la abrió
+          || (puede(t, 'caja') && resource.data.estado == 'abierto' && cierraYo()
+            && nuevo().base == resource.data.base && nuevo().abiertoPor == resource.data.abiertoPor)
           // volver a cerrar una caja reabierta
           || (puede(t, 'caja') && resource.data.estado == 'reabierto' && cierraYo());
         allow delete: if false;

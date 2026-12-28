@@ -33,13 +33,26 @@ module.exports = async ctx => {
 
   // 2) La vendedora hace el cierre
   await entrar(p, 'vendedor');
-  ok(await p.isVisible('#nav-caja'), 'la vendedora ve "Cierre de caja"');
+  ok(await p.isVisible('#nav-caja'), 'la vendedora ve "Caja"');
   ok((await p.textContent('#nav-caja-n')).trim() === '1', 'el menú avisa que falta cerrar un día');
   await p.evaluate(() => go('caja'));
   ok((await p.textContent('#caja-avisos')).includes('Falta cerrar la caja'), 'avisa que falta cerrar la caja de ayer');
+  ok(await p.isVisible('#caja-abrir-base') && !(await p.isVisible('#caja-form')), 'si hoy no se ha abierto, empieza en Abrir');
+  await p.click('#caja-abrir-btn');
+  ok(/con cuánta plata/.test(await p.textContent('#caja-abrir-msg')), 'pide con cuánta base se empieza');
+  await p.fill('#caja-abrir-base', '100'); await p.click('#caja-abrir-btn');
+  ok(/valor completo/.test(await p.textContent('#caja-abrir-msg')), 'si escribe 100 pide el valor completo');
+  await p.fill('#caja-abrir-base', '90.000'); await p.click('#caja-abrir-btn');
+  await p.waitForSelector('#caja-abierta');
+  const ab = await nube(p, 'tiendas/demo/cierres/' + HOY);
+  ok(ab.estado === 'abierto' && ab.base === 90000 && ab.abiertoPor.uid === 'uVend', 'la caja queda abierta con su base y a nombre de quien la abrió');
+  await p.click('#caja-corregir'); await p.fill('#caja-abrir-base', '100.000'); await p.click('#caja-abrir-btn');
+  await p.waitForFunction(d => cierres[d].base === 100000, HOY);
+  ok((await nube(p, 'tiendas/demo/cierres/' + HOY)).historial.some(h => /corrigió/.test(h.accion)), 'corregir la base queda en el historial');
+  await p.click('#caja-tabs [data-v="cerrar"]');
   const kpis = await p.textContent('#caja-kpis');
   ok(kpis.includes('$50.000') && kpis.includes('$40.000'), 'muestra $50.000 en efectivo y $40.000 por transferencia');
-  await p.fill('#caja-base', '100.000');
+  ok(await p.inputValue('#caja-base') === '100.000' && await p.$eval('#caja-base', e => e.readOnly), 'al cerrar toma la base con que se abrió');
   await p.fill('#caja-sal-con', 'Bolsas'); await p.fill('#caja-sal-val', '10'); await p.click('.caja-salida-nueva button');
   await p.fill('#caja-form [data-den="100000"]', '1');
   await p.fill('#caja-form [data-den="20000"]', '1');
@@ -83,12 +96,22 @@ module.exports = async ctx => {
   await p.click('#caja-reabrir');
   await p.waitForFunction(d => cierres[d] && cierres[d].estado === 'reabierto', HOY);
   const re = await nube(p, 'tiendas/demo/cierres/' + HOY);
-  ok(re.estado === 'reabierto' && re.motivoReapertura === 'Faltó registrar un pago' && re.historial.length === 3, 'el dueño reabre con motivo y queda en el historial');
+  ok(re.estado === 'reabierto' && re.motivoReapertura === 'Faltó registrar un pago' && re.historial.length === 5, 'el dueño reabre con motivo y queda en el historial');
   ok(await p.isVisible('#caja-cerrar') && (await p.textContent('#caja-form')).includes('la reabrió'), 'reabierta, se puede volver a contar y cerrar');
   ok(!(await p.evaluate(d => cajaBloqueada(d), HOY)), 'reabierta, ya se pueden registrar pagos');
+
+  await p.click('#caja-tabs [data-v="historial"]');
+  ok(/Base \$\s?100\.000/.test(await p.textContent('#caja-hist')) && !(await p.isVisible('#caja-dia')), 'el historial muestra cada caja con su base');
 
   // Ayer: la base viene vacía porque no hubo cierre antes; el cambio de pagos después de cerrar se nota
   await p.evaluate(d => cajaIr(d), AYER);
   ok((await p.textContent('#caja-kpis')).includes('$40.000'), 'se puede cerrar un día anterior');
+  // Otro día: si la base no es la que quedó, hay que decir por qué; Nueva factura avisa que falta abrir
+  await p.evaluate(a => { const h = hoyISO(); cierres = { [a]: { fecha: a, estado: 'aprobado', baseSiguiente: 50000, efectivo: {}, base: 1 } }; cajaTab = null; cajaIr(h); }, AYER);
+  ok(await p.inputValue('#caja-abrir-base') === '50.000', 'al abrir propone lo que quedó en el último cierre');
+  await p.fill('#caja-abrir-base', '70.000'); await p.click('#caja-abrir-btn');
+  ok(/escribe por qué/.test(await p.textContent('#caja-abrir-msg')), 'si empieza con otra base, pide explicar');
+  await p.evaluate(() => go('nueva'));
+  ok(await p.isVisible('#nf-caja'), 'Nueva factura avisa si la caja de hoy no está abierta');
   ok(!p._errs.length, 'sin errores de JavaScript ' + p._errs.join(' | '));
 };

@@ -127,6 +127,11 @@ body, .sidebar, .topbar, .card, .met, .btn, input, select, textarea, .modal-box,
 .caja-hfila{display:grid;grid-template-columns:1.1fr 1.4fr 1fr 1fr;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:9px 4px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit}
 .caja-hfila:hover,.caja-hfila.on{background:var(--bg3)}
 .nav-badge{margin-left:auto;background:var(--amber);color:#fff;font-size:10.5px;font-weight:700;border-radius:10px;padding:1px 7px}
+.caja-tabs{max-width:460px;margin-bottom:14px}.caja-tabs button{min-height:40px}
+#page-caja .caja-tabs button.on i{color:var(--gc)}
+.caja-abrir input#caja-abrir-base{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:28px;font-weight:800;max-width:260px}
+.caja-abierta-b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--green);line-height:1.15}
+.caja-hfila small{display:block;font-size:12px;color:var(--text2);font-weight:400;margin-top:1px}
 /* NUEVA FACTURA */
 .nf{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 .nf-sec{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:18px 20px 20px;margin-bottom:14px}
@@ -1212,7 +1217,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
     <button class="nav g-bazar" onclick="go('bazar')" id="nav-bazar"><i class="ti ti-camera"></i><span>Bazar</span></button>
     <button class="nav g-ventas" onclick="go('facturas')" id="nav-facturas"><i class="ti ti-file-invoice"></i><span>Facturas</span></button>
     <button class="nav g-ventas" onclick="go('cartera')" id="nav-cartera"><i class="ti ti-report-money"></i><span>Cartera</span></button>
-    <button class="nav g-ventas" onclick="go('caja')" id="nav-caja"><i class="ti ti-cash-register"></i><span>Cierre de caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
+    <button class="nav g-ventas" onclick="go('caja')" id="nav-caja"><i class="ti ti-cash-register"></i><span>Caja</span><b class="nav-badge" id="nav-caja-n" style="display:none"></b></button>
     <div class="nav-label">Clientes</div>
     <button class="nav g-clientes" onclick="go('clientes')" id="nav-clientes"><i class="ti ti-users"></i><span>Clientes</span></button>
     <div class="nav-label">Operación</div>
@@ -1252,6 +1257,7 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 <!-- NUEVA FACTURA -->
 <div class="topbar" id="tb-nueva" style="display:flex"><div class="topbar-title"><i class="ti ti-plus" style="color:var(--purple)"></i> Nueva factura</div></div>
 <div class="page on" id="page-nueva" style="padding-top:16px">
+  <div class="caja-aviso amb" id="nf-caja" style="display:none"><i class="ti ti-lock"></i> <span>La caja de hoy no está abierta.</span> <button class="ab" onclick="cajaAbrirHoy()">Abrir caja</button></div>
   <div class="nf">
     <div class="nf-izq">
       <section class="nf-sec">
@@ -1465,26 +1471,37 @@ body.dark .fin-seg button.on{background:var(--border2);color:#fff!important}
 
 <!-- CLIENTES -->
 <div class="topbar" id="tb-clientes" style="display:none"><div class="topbar-title"><i class="ti ti-users" style="color:var(--purple)"></i> Clientes</div><div class="topbar-actions"><button class="btn bs" onclick="crmExportar()" title="Descargar la lista filtrada en Excel (CSV)"><i class="ti ti-download"></i> Exportar</button><button class="btn bp" onclick="showSCF()"><i class="ti ti-user-plus"></i> Nueva clienta</button></div></div>
-<div class="topbar" id="tb-caja" style="display:none"><div class="topbar-title"><i class="ti ti-cash-register"></i> Cierre de caja</div></div>
+<div class="topbar" id="tb-caja" style="display:none"><div class="topbar-title"><i class="ti ti-cash-register"></i> Caja</div></div>
 <div class="page" id="page-caja" style="padding-top:16px">
+  <div class="nf-seg caja-tabs" id="caja-tabs">
+    <button type="button" data-v="abrir" onclick="cajaVer('abrir')"><i class="ti ti-lock-open"></i> Abrir</button>
+    <button type="button" data-v="cerrar" onclick="cajaVer('cerrar')"><i class="ti ti-lock"></i> Cerrar</button>
+    <button type="button" data-v="historial" onclick="cajaVer('historial')"><i class="ti ti-history"></i> Historial</button>
+  </div>
   <div id="caja-avisos"></div>
-  <div class="fin-bar">
+  <div class="fin-bar" id="caja-dia">
     <div class="fin-nav">
-      <button class="ab ab-ico" onclick="cajaMover(-1)" title="Día anterior"><i class="ti ti-chevron-left"></i></button>
+      <button class="ab ab-ico" onclick="cajaMover(-1)" title="Día anterior" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
       <div class="fin-lbl" id="caja-lbl"></div>
-      <button class="ab ab-ico" onclick="cajaMover(1)" title="Día siguiente"><i class="ti ti-chevron-right"></i></button>
+      <button class="ab ab-ico" onclick="cajaMover(1)" title="Día siguiente" aria-label="Día siguiente"><i class="ti ti-chevron-right"></i></button>
       <input type="date" id="caja-fecha" onchange="if(this.value){cajaIr(this.value);}" title="Elegir fecha">
       <button class="ab" onclick="cajaIr(hoyISO())">Hoy</button>
     </div>
     <span class="caja-chip" id="caja-estado"></span>
   </div>
-  <div class="cgrid fin-kpis" id="caja-kpis"></div>
-  <div class="fin-grid">
-    <div class="card"><div class="ct"><i class="ti ti-wallet nf-verde"></i> Pagos recibidos por medio</div><div id="caja-metodos"></div></div>
-    <div class="card"><div class="ct"><i class="ti ti-hanger nf-rosa"></i> Ventas del día</div><div id="caja-ventas"></div></div>
+  <div id="caja-t-abrir"></div>
+  <div id="caja-t-cerrar">
+    <div class="cgrid fin-kpis" id="caja-kpis"></div>
+    <div class="fin-grid">
+      <div class="card"><div class="ct"><i class="ti ti-wallet nf-verde"></i> Pagos recibidos por medio</div><div id="caja-metodos"></div></div>
+      <div class="card"><div class="ct"><i class="ti ti-hanger nf-rosa"></i> Ventas del día</div><div id="caja-ventas"></div></div>
+    </div>
+    <div id="caja-form"></div>
   </div>
-  <div id="caja-form"></div>
-  <div class="card"><div class="ct"><i class="ti ti-history nf-violeta"></i> Cierres anteriores</div><div id="caja-hist"></div></div>
+  <div id="caja-t-historial">
+    <div class="cgrid" id="caja-hkpis"></div>
+    <div class="card"><div class="ct"><i class="ti ti-history nf-violeta"></i> Cierres anteriores</div><div id="caja-hist"></div></div>
+  </div>
 </div>
 <div class="page" id="page-clientes" style="padding-top:16px">
   <div class="card" id="scf" style="display:none">
@@ -2603,21 +2620,23 @@ function goInner(p){
 
 
 // ── CIERRE DE CAJA ────────────────────────────────────────────────
-// Un cierre por día en tiendas/{t}/cierres/{AAAA-MM-DD}. Cualquiera del equipo cuenta y cierra;
+// Una caja por día en tiendas/{t}/cierres/{AAAA-MM-DD}: abierto (con su base) → cerrado → aprobado. Quien tiene permiso la abre y la cierra;
 // dueño o admin aprueban (el admin no aprueba su propio cierre); solo el dueño reabre.
 // Con el día cerrado no se registran, cambian ni borran pagos de ese día.
 let cierres = {};
 try{ cierres = JSON.parse(localStorage.getItem('lp_cierres')||'{}')||{}; }catch(e){ cierres={}; }
+let cajaTab = null;   // 'abrir' | 'cerrar' | 'historial'; null = la que toca según el día
 let cajaDia = null, cajaSalidas = [], cajaBorrador = null;
 const CAJA_DENOM = [100000,50000,20000,10000,5000,2000,1000];
-const CAJA_EST = {cerrado:{t:'Cerrada · falta aprobar', c:'amb', i:'ti-lock'}, aprobado:{t:'Aprobada', c:'grn', i:'ti-circle-check'}, reabierto:{t:'Reabierta', c:'red', i:'ti-lock-open'}};
+const CAJA_EST = {abierto:{t:'Abierta', c:'grn', i:'ti-lock-open'}, cerrado:{t:'Cerrada · falta aprobar', c:'amb', i:'ti-lock'}, aprobado:{t:'Aprobada', c:'grn', i:'ti-circle-check'}, reabierto:{t:'Reabierta', c:'red', i:'ti-lock-open'}};
 
 function cajaISO(f){ const s=String(f||''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : crmIsoAbono(s); }
 function cierreDe(iso){ return cierres[iso] || null; }
-function cajaBloqueada(fecha){ const c=cierreDe(cajaISO(fecha)); return !!(c && (c.estado==='cerrado' || c.estado==='aprobado')); }
+function cajaEstaCerrada(c){ return !!c && (c.estado==='cerrado' || c.estado==='aprobado'); }
+function cajaBloqueada(fecha){ return cajaEstaCerrada(cierreDe(cajaISO(fecha))); }
 function cajaMsgBloqueo(fecha){
   const iso=cajaISO(fecha);
-  return 'La caja del '+cajaFechaLarga(iso)+' ya está cerrada, así que no se pueden registrar ni cambiar pagos de ese día. Si hay que corregir algo, el dueño la reabre en Cierre de caja.';
+  return 'La caja del '+cajaFechaLarga(iso)+' ya está cerrada, así que no se pueden registrar ni cambiar pagos de ese día. Si hay que corregir algo, el dueño la reabre en Caja.';
 }
 function cajaFechaLarga(iso){ return dateDeISO(iso).toLocaleDateString('es-CO',{weekday:'long', day:'numeric', month:'long'}); }
 function cajaFechaCorta(iso){ return dateDeISO(iso).toLocaleDateString('es-CO',{weekday:'short', day:'numeric', month:'short'}); }
@@ -2658,7 +2677,7 @@ function cajaHuella(pagos){ return pagos.length+'|'+pagos.reduce((s,p)=>s+(Numbe
 
 // Base con que abrió: lo que quedó en el último cierre anterior
 function cajaBaseAnterior(iso){
-  const prev=Object.keys(cierres).filter(k=>k<iso && cierres[k] && cierres[k].estado!=='reabierto').sort().pop();
+  const prev=Object.keys(cierres).filter(k=>k<iso && cajaEstaCerrada(cierres[k])).sort().pop();
   return prev ? {desde:prev, valor:Number(cierres[prev].baseSiguiente)||0} : null;
 }
 // Días con pagos o ventas que no se han cerrado (últimos 14, sin contar hoy)
@@ -2668,7 +2687,8 @@ function cajaDiasSinCerrar(){
     (f.abonos||[]).forEach(a=>{ const d=cajaISO(a.fecha); if(d && d<hoy && d>=desde) dias.add(d); });
     const d=facISO(f); if(d && d<hoy && d>=desde && f.modalidad==='contado' && (Number(f.total)||0)>0) dias.add(d);
   });
-  return [...dias].filter(d=>{ const c=cierreDe(d); return !c || c.estado==='reabierto'; }).sort();
+  Object.keys(cierres).forEach(d=>{ if(d<hoy && d>=desde && (cierres[d]||{}).estado==='abierto') dias.add(d); });   // abierta y nunca cerrada
+  return [...dias].filter(d=>!cajaEstaCerrada(cierreDe(d))).sort();
 }
 function cajaPorAprobar(){ return Object.keys(cierres).filter(k=>cierres[k] && cierres[k].estado==='cerrado').sort(); }
 function cajaPuedeAprobar(c){
@@ -2677,30 +2697,108 @@ function cajaPuedeAprobar(c){
   return usuarioPuede('aprobarCaja') && (c.cerradoPor||{}).uid!==usuarioActual.uid;
 }
 
-function cajaMover(n){ cajaDia=isoDe(new Date(dateDeISO(cajaDia||hoyISO()).getTime()+n*864e5+36e5)); cajaBorrador=null; renderCaja(); }
-function cajaIr(iso){ cajaDia=iso; cajaBorrador=null; if(paginaActual()!=='caja') go('caja'); else renderCaja(); }
+function cajaMover(n){ cajaDia=isoDe(new Date(dateDeISO(cajaDia||hoyISO()).getTime()+n*864e5+36e5)); cajaBorrador=null; cajaTab=null; renderCaja(); }
+function cajaIr(iso){ cajaDia=iso; cajaBorrador=null; cajaTab=null; if(paginaActual()!=='caja') go('caja'); else renderCaja(); }
+
+// Botones de días: los 2 más recientes y el resto con un toque
+function cajaDiasBtn(l){
+  const v=l.slice().reverse(), b=x=>'<button class="ab" onclick="cajaIr('+jss(x)+')">'+lvEsc(cajaFechaCorta(x))+'</button>';
+  return v.slice(0,2).map(b).join(' ')+(v.length>2?' <button class="ab" onclick="this.nextElementSibling.style.display=\'contents\';this.remove()">'+(v.length-2)+' más</button><span style="display:none">'+v.slice(2).map(b).join(' ')+'</span>':'');
+}
+function cajaVer(t){ cajaTab=t; cajaCorrige=false; renderCaja(); }
+// Abrir la caja de hoy desde otra pantalla
+function cajaAbrirHoy(){ cajaIr(hoyISO()); }
+function cajaSinAbrirHoy(){ return !cierreDe(hoyISO()) && !Nube.cierresSinPermiso; }
+
+// ── Abrir la caja: con cuánta base se empieza el día ──
+let cajaCorrige=false;
+function cajaAbrirHTML(iso, c){
+  const hoy=hoyISO(), prev=cajaBaseAnterior(iso);
+  if(iso>hoy) return '<div class="card fin-vacio">Este día todavía no ha llegado.</div>';
+  if(cajaEstaCerrada(c)) return '<div class="card"><div class="ct"><i class="ti ti-lock"></i> La caja de este día ya se cerró</div><div class="caja-fila"><span>Base con que abrió</span><b>'+fmt(c.base)+'</b></div>'
+    +(c.abiertoPor?'<div class="caja-fila"><span>La abrió</span><b>'+lvEsc(c.abiertoPor.nombre||'')+', '+lvEsc(fechaHoraCorta(c.abiertoTs))+'</b></div>':'')+'<div class="caja-acc"><button class="btn bs" onclick="cajaVer(\'cerrar\')">Ver el cierre</button></div></div>';
+  if(c && !cajaCorrige){
+    const quien=c.abiertoPor||{};
+    return '<div class="card"><div class="ct"><i class="ti ti-lock-open nf-verde"></i> Caja abierta</div>'
+      +'<div class="nf-l" style="margin:0">Base con que empezó</div><div class="caja-abierta-b" id="caja-abierta">'+fmt(c.base)+'</div>'
+      +(quien.nombre?'<div class="caja-ayuda">La abrió '+lvEsc(quien.nombre)+', '+lvEsc(fechaHoraCorta(c.abiertoTs))+'</div>':'')
+      +(c.baseNota?'<div class="caja-nota"><i class="ti ti-note"></i> '+lvEsc(c.baseNota)+'</div>':'')
+      +'<div class="caja-acc"><button class="btn bp" onclick="cajaVer(\'cerrar\')"><i class="ti ti-lock"></i> Contar y cerrar</button>'
+      +(c.estado==='abierto'?'<button class="btn bs" id="caja-corregir" onclick="cajaCorrige=true;renderCaja()"><i class="ti ti-pencil"></i> Corregir la base</button>':'')+'</div></div>';
+  }
+  if(!c && iso<hoy) return '<div class="card"><div class="ct"><i class="ti ti-lock"></i> Ese día no se abrió la caja</div><div class="caja-ayuda">Para cuadrarlo, escribe la base al cerrarla.</div><div class="caja-acc"><button class="btn bp" onclick="cajaVer(\'cerrar\')">Contar y cerrar</button></div></div>';
+  const v=c?c.base:prev?prev.valor:'';
+  return '<div class="card caja-abrir"><div class="ct"><i class="ti ti-lock-open nf-verde"></i> '+(c?'Corregir la base':'Abrir la caja de hoy')+'</div>'
+    +'<label class="nf-l" for="caja-abrir-base">¿Con cuánta plata empieza la caja?</label>'
+    +'<input id="caja-abrir-base" inputmode="numeric" placeholder="100.000" value="'+(v===''?'':v?lvFmtNum(v):'0')+'" oninput="cajaAbrirRevisar()">'
+    +'<div class="caja-ayuda">'+(prev?'En el cierre del '+lvEsc(cajaFechaCorta(prev.desde))+' quedaron '+fmt(prev.valor)+'. Cuéntalos antes de abrir.':'Es el efectivo que hay para dar vueltas antes de la primera venta.')+'</div>'
+    +'<div id="caja-abrir-porque" style="display:none;margin-top:12px"><label class="nf-l" for="caja-abrir-nota">¿Por qué es diferente a lo que quedó?</label><input id="caja-abrir-nota" maxlength="200" placeholder="Ej: el dueño dejó más sencillo" style="max-width:420px" value="'+lvEsc((c&&c.baseNota)||'')+'"></div>'
+    +'<div id="caja-abrir-msg" class="caja-msg" role="status"></div>'
+    +'<div class="caja-acc" style="margin-top:4px"><button class="btn bp" id="caja-abrir-btn" onclick="cajaAbrir()"><i class="ti ti-'+(c?'check':'lock-open')+'"></i> '+(c?'Guardar base':'Abrir caja')+'</button>'
+    +(c?'<button class="btn bs" onclick="cajaCorrige=false;renderCaja()">Cancelar</button>':'')+'</div></div>';
+}
+function cajaAbrirValor(){ const t=String(document.getElementById('caja-abrir-base').value).replace(/[^0-9]/g,''); return t===''?null:parseInt(t,10); }
+function cajaAbrirRevisar(){
+  const el=document.getElementById('caja-abrir-porque'); if(!el) return false;
+  const v=cajaAbrirValor(), prev=cajaBaseAnterior(cajaDia), dif=!!prev && v!==null && v!==prev.valor;
+  el.style.display=dif?'':'none'; return dif;
+}
+async function cajaAbrir(){
+  const iso=cajaDia, c=cierreDe(iso), msg=t=>{ document.getElementById('caja-abrir-msg').textContent=t; };
+  if(c ? c.estado!=='abierto' : iso!==hoyISO()) return;
+  const base=cajaAbrirValor(), dif=cajaAbrirRevisar(), nota=dif?document.getElementById('caja-abrir-nota').value.trim():'';
+  if(base===null){ msg('Escribe con cuánta plata empieza. Si no hay, escribe 0.'); return; }
+  if(base>0 && base<1000){ msg('Escribe el valor completo, por ejemplo 100.000.'); return; }
+  if(dif && nota.length<4){ msg('La base no es la que quedó en el último cierre: escribe por qué.'); document.getElementById('caja-abrir-nota').focus(); return; }
+  if(!Nube.ref){ msg('Necesitas conexión para abrir la caja.'); return; }
+  const quien={uid:usuarioActual.uid, nombre:usuarioActual.nombre||'', rol:usuarioActual.rol}, ts=Date.now();
+  const hist=(accion,n)=>((c&&c.historial)||[]).concat([{accion, quien:quien.nombre, uid:quien.uid, ts, nota:n+(nota?'. '+nota:'')}]);
+  const btn=document.getElementById('caja-abrir-btn'); btn.disabled=true;
+  try{
+    const ref=Nube.ref.collection('cierres').doc(iso);
+    if(c){
+      const upd={base, baseNota:nota, baseCorregidaPor:quien, historial:hist('corrigió la base', fmt(c.base)+' → '+fmt(base))};
+      await ref.update(upd); cierres[iso]=Object.assign({}, c, upd);
+    }else{
+      // Si otra persona la abrió hace un momento, se respeta la de ella
+      const ya=await ref.get();
+      if(ya.exists){ cierres[iso]=ya.data(); renderCaja(); return; }
+      const doc={fecha:iso, estado:'abierto', base, baseNota:nota, baseDesde:(cajaBaseAnterior(iso)||{}).desde||'', abiertoPor:quien, abiertoTs:ts, historial:hist('abrió', 'Base '+fmt(base))};
+      await ref.set(doc); cierres[iso]=doc;
+    }
+    cajaCorrige=false; cajaTab='abrir'; cajaBorrador=null; cajaGuardarLocal(); renderCaja();
+  }catch(e){
+    console.error(e); btn.disabled=false;
+    msg(e&&e.code==='permission-denied'?'No se pudo guardar: falta publicar las reglas nuevas de Firebase o no tienes permiso.':'No se pudo guardar. Revisa la conexión e intenta de nuevo.');
+  }
+}
 
 function renderCaja(){
   if(!cajaDia) cajaDia=hoyISO();
   const iso=cajaDia, hoy=hoyISO(), c=cierreDe(iso), d=cajaDatos(iso);
   const jefe=usuarioPuede('aprobarCaja');
+  const tab=cajaTab||(iso===hoy && !c?'abrir':'cerrar');
+  document.querySelectorAll('#caja-tabs button').forEach(x=>{ const on=x.dataset.v===tab; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
+  ['abrir','cerrar','historial'].forEach(x=>{ document.getElementById('caja-t-'+x).style.display=x===tab?'':'none'; });
+  document.getElementById('caja-dia').style.display=tab==='historial'?'none':'';
+  document.getElementById('caja-t-abrir').innerHTML=cajaAbrirHTML(iso,c); cajaAbrirRevisar();
   document.getElementById('caja-fecha').value=iso;
   document.getElementById('caja-lbl').textContent=(iso===hoy?'Hoy, ':'')+cajaFechaLarga(iso);
   const est=document.getElementById('caja-estado');
   const e=c&&CAJA_EST[c.estado];
   est.className='caja-chip '+(e?e.c:'pur');
-  est.innerHTML=e?'<i class="ti '+e.i+'"></i> '+e.t:(iso>hoy?'Día que no ha llegado':'<i class="ti ti-cash-register"></i> Abierta');
+  est.innerHTML=e?'<i class="ti '+e.i+'"></i> '+e.t:(iso>hoy?'Día que no ha llegado':'<i class="ti ti-lock"></i> '+(iso===hoy?'Sin abrir':'Sin cerrar'));
 
   // Avisos
   const av=[];
   if(Nube.cierresSinPermiso) av.push('<div class="caja-aviso red"><i class="ti ti-alert-triangle"></i> Falta publicar las reglas nuevas de Firebase para guardar los cierres.</div>');
   const pend=cajaDiasSinCerrar().filter(x=>x!==iso);
   if(pend.length) av.push('<div class="caja-aviso amb"><i class="ti ti-clock-exclamation"></i> Falta cerrar la caja de: '
-    +pend.map(x=>'<button class="ab" onclick="cajaIr('+jss(x)+')">'+lvEsc(cajaFechaCorta(x))+'</button>').join(' ')+'</div>');
+    +cajaDiasBtn(pend)+'</div>');
   if(jefe){
     const pa=cajaPorAprobar().filter(x=>x!==iso && cajaPuedeAprobar(cierres[x]));
     if(pa.length) av.push('<div class="caja-aviso pur"><i class="ti ti-user-check"></i> Cierres esperando tu aprobación: '
-      +pa.map(x=>'<button class="ab" onclick="cajaIr('+jss(x)+')">'+lvEsc(cajaFechaCorta(x))+'</button>').join(' ')+'</div>');
+      +cajaDiasBtn(pa)+'</div>');
   }
   document.getElementById('caja-avisos').innerHTML=av.join('');
 
@@ -2726,9 +2824,10 @@ function renderCaja(){
 
   const form=document.getElementById('caja-form');
   if(iso>hoy) form.innerHTML='<div class="card fin-vacio">Este día todavía no ha llegado.</div>';
-  else if(c && c.estado!=='reabierto') form.innerHTML=cajaResumenHTML(c, d);
+  else if(cajaEstaCerrada(c)) form.innerHTML=cajaResumenHTML(c, d);
+  else if(!c && iso===hoy) form.innerHTML='<div class="card"><div class="ct"><i class="ti ti-lock-open nf-verde"></i> Primero abre la caja</div><div class="caja-ayuda">Escribe con cuánta plata empezó el día y después la puedes cerrar.</div><div class="caja-acc"><button class="btn bp" onclick="cajaVer(\'abrir\')">Abrir caja</button></div></div>';
   else form.innerHTML=cajaFormHTML(iso, d, c);
-  if(!(c && c.estado!=='reabierto') && iso<=hoy) cajaCalcular();
+  if(iso<=hoy) cajaCalcular();
   cajaHistorial();
   cajaBadge();
 }
@@ -2738,13 +2837,14 @@ function cajaFormHTML(iso, d, c){
   const prev=cajaBaseAnterior(iso);
   const b=cajaBorrador && cajaBorrador.iso===iso ? cajaBorrador : null;
   if(!b) cajaSalidas=[];
-  const base=b?b.base:(prev?prev.valor:(Number(AJUSTES.baseCaja)||0));
+  const abierta=!!c && c.estado==='abierto';
+  const base=abierta?Number(c.base)||0:b?b.base:c?Number(c.base)||0:prev?prev.valor:0;
   const transf=Object.keys(d.porMet).filter(m=>!esEfectivo(m));
   let h='<div class="card caja-conteo"><div class="ct"><i class="ti ti-cash-register"></i> Cerrar la caja del '+lvEsc(cajaFechaLarga(iso))+'</div>';
   if(c && c.estado==='reabierto') h+='<div class="caja-nota red"><i class="ti ti-lock-open"></i> '+lvEsc((c.reabiertoPor||{}).nombre||'El dueño')+' la reabrió: '+lvEsc(c.motivoReapertura||'')+'. Cuenta de nuevo y vuelve a cerrarla.</div>';
   h+='<div class="caja-paso"><div class="caja-paso-t">1. Base con que abrió la caja</div>'
-    +'<input id="caja-base" inputmode="numeric" value="'+lvFmtNum(base)+'" '+(prev?'readonly':'')+' oninput="cajaCalcular()" placeholder="Ej: 100.000">'
-    +'<div class="caja-ayuda">'+(prev?'Es lo que quedó en la caja al cerrar el '+lvEsc(cajaFechaCorta(prev.desde))+'.':'El dinero que había en la caja antes de empezar a vender (para dar vueltas).')+'</div></div>';
+    +'<input id="caja-base" inputmode="numeric" value="'+lvFmtNum(base)+'" '+(abierta||(prev&&!c)?'readonly':'')+' oninput="cajaCalcular()" placeholder="Ej: 100.000">'
+    +'<div class="caja-ayuda">'+(abierta?'Es la que escribió '+lvEsc((c.abiertoPor||{}).nombre||'')+' al abrir. Si está mal, corrígela en Abrir.':prev&&!c?'Es lo que quedó en la caja al cerrar el '+lvEsc(cajaFechaCorta(prev.desde))+'.':'El dinero que había en la caja antes de empezar a vender (para dar vueltas).')+'</div></div>';
   h+='<div class="caja-paso"><div class="caja-paso-t">2. Cuenta el efectivo que hay en la caja</div><div class="caja-billetes">'
     +CAJA_DENOM.map(v=>'<label class="caja-bill"><span>'+fmt(v)+'</span><input type="number" min="0" inputmode="numeric" data-den="'+v+'" value="'+(b&&b.billetes[v]?b.billetes[v]:'')+'" oninput="cajaCalcular()" placeholder="0"><em id="caja-sub-'+v+'"></em></label>').join('')
     +'<label class="caja-bill"><span>Monedas</span><input id="caja-monedas" inputmode="numeric" value="'+(b&&b.monedas?lvFmtNum(b.monedas):'')+'" oninput="cajaCalcular()" placeholder="$0"><em></em></label>'
@@ -2829,6 +2929,7 @@ async function cajaCerrar(){
   const doc={
     fecha:iso, estado:'cerrado', version:(prev&&prev.version||0)+1,
     base:L.base, baseDesde:(cajaBaseAnterior(iso)||{}).desde||'',
+    ...(prev&&prev.abiertoPor?{abiertoPor:prev.abiertoPor, abiertoTs:prev.abiertoTs, baseNota:prev.baseNota||''}:{}),
     efectivo:{pagos:d.efectivo, esperado, contado:L.contado, diferencia:dif, billetes:L.billetes, monedas:L.monedas},
     metodos, salidas:cajaSalidas.slice(), totalSalidas:salidas,
     baseSiguiente:L.baseSiguiente, entrega:L.contado-L.baseSiguiente,
@@ -2856,6 +2957,7 @@ function cajaResumenHTML(c, d){
   let h='<div class="card caja-cerrada">';
   if(d.huella!==c.huella) h+='<div class="caja-nota red"><i class="ti ti-alert-octagon"></i> <b>Los pagos de este día cambiaron después del cierre.</b> Al cerrar había '+fmt((c.pagos||{}).total)+' en '+((c.pagos||{}).n||0)+' pagos; ahora hay '+fmt(d.totalPagos)+' en '+d.pagos.length+'. Revisa el historial de las facturas.</div>';
   h+='<div class="ct"><i class="ti ti-lock"></i> Caja cerrada por '+lvEsc(quien.nombre||'—')+' · '+lvEsc(fechaHoraCorta(c.cerradoTs))+'</div>';
+  if(c.abiertoPor) h+='<div class="caja-ayuda" style="margin:-6px 0 10px">La abrió '+lvEsc(c.abiertoPor.nombre||'')+', '+lvEsc(fechaHoraCorta(c.abiertoTs))+(c.baseNota?'. '+lvEsc(c.baseNota):'')+'</div>';
   h+='<div class="caja-dos"><div>'
     +'<div class="caja-fila"><span>Base</span><b>'+fmt(c.base)+'</b></div>'
     +'<div class="caja-fila"><span>+ Pagos en efectivo</span><b>'+fmt(e.pagos)+'</b></div>'
@@ -2933,16 +3035,21 @@ function cajaWhatsApp(){
 }
 function cajaHistorial(){
   const el=document.getElementById('caja-hist'); if(!el) return;
-  const dias=Object.keys(cierres).sort().reverse().slice(0,30);
+  const dias=Object.keys(cierres).sort().reverse().slice(0,60), mes=hoyISO().slice(0,7);
+  const delMes=Object.keys(cierres).filter(k=>k.startsWith(mes) && cajaEstaCerrada(cierres[k])).map(k=>cierres[k]);
+  const suma=f=>delMes.reduce((t,c)=>t+Math.max(0,f*(Number((c.efectivo||{}).diferencia)||0)),0);
+  const k=(l,v,cls)=>'<div class="met"><div class="ml">'+l+'</div><div class="mv '+cls+'">'+v+'</div></div>';
+  document.getElementById('caja-hkpis').innerHTML=k('Cierres este mes',delMes.length,'pur')+k('Faltó este mes',fmt(suma(-1)),'red')+k('Sobró este mes',fmt(suma(1)),'amb')+k('Por aprobar',cajaPorAprobar().length,'amb');
   el.innerHTML=dias.length ? dias.map(k=>{
-    const c=cierres[k], e=CAJA_EST[c.estado]||{t:c.estado,c:''}, dif=(c.efectivo||{}).diferencia||0;
-    return '<button class="caja-hfila'+(k===cajaDia?' on':'')+'" onclick="cajaIr('+jss(k)+')"><span>'+lvEsc(cajaFechaCorta(k))+'</span><span class="'+e.c+'">'+lvEsc(e.t)+'</span>'
-      +'<span>'+(dif?(dif>0?'<span class="caja-sobra">+'+fmt(dif)+'</span>':'<span class="caja-falta">'+fmt(dif)+'</span>'):'<span class="grn">Cuadró</span>')+'</span><span class="caja-ayuda">'+lvEsc((c.cerradoPor||{}).nombre||'')+'</span></button>';
+    const c=cierres[k], e=CAJA_EST[c.estado]||{t:c.estado,c:''}, dif=(c.efectivo||{}).diferencia||0, cerr=cajaEstaCerrada(c);
+    return '<button class="caja-hfila" onclick="cajaIr('+jss(k)+')"><span>'+lvEsc(cajaFechaCorta(k))+'<small>Base '+fmt(c.base)+'</small></span><span class="'+e.c+'">'+lvEsc(e.t)+'<small>'+lvEsc(((cerr?c.cerradoPor:c.abiertoPor)||{}).nombre||'')+'</small></span>'
+      +'<span>'+(cerr?fmt((c.ventas||{}).total)+'<small>vendido</small>':'')+'</span><span>'+(!cerr?'':dif?(dif>0?'<span class="caja-sobra">Sobraron '+fmt(dif)+'</span>':'<span class="caja-falta">Faltaron '+fmt(-dif)+'</span>'):'<span class="caja-ok">Cuadró</span>')+'</span></button>';
   }).join('') : '<div class="fin-vacio">Aún no hay cierres.</div>';
 }
 function cajaGuardarLocal(){ try{ localStorage.setItem('lp_cierres', JSON.stringify(cierres)); }catch(e){} }
 // Número en el menú: días sin cerrar y (para dueño/admin) cierres por aprobar
 function cajaBadge(){
+  const av=document.getElementById('nf-caja'); if(av && usuarioActual) av.style.display=usuarioPuede('caja') && cajaSinAbrirHoy()?'':'none';
   const b=document.getElementById('nav-caja-n'); if(!b || !usuarioActual) return;
   const n=cajaDiasSinCerrar().length+(usuarioPuede('aprobarCaja')?cajaPorAprobar().filter(k=>cajaPuedeAprobar(cierres[k])).length:0);
   b.textContent=n; b.style.display=n?'':'none';
@@ -2952,7 +3059,7 @@ function nubeEscucharCierres(listo){
   return Nube.ref.collection('cierres').onSnapshot(qs=>{
     const m={}; qs.forEach(d=>{ m[d.id]=d.data(); }); cierres=m; Nube.cierresSinPermiso=false; cajaGuardarLocal(); cajaBadge();
     if(!Nube.cargados.has('cierres')){ Nube.cargados.add('cierres'); listo(); }
-    else if(paginaActual()==='caja' && !document.activeElement.closest('#caja-form')) renderCaja();
+    else if(paginaActual()==='caja' && !document.activeElement.closest('#caja-form,.caja-abrir')) renderCaja();
   }, e=>{
     console.warn('LIVEpos cierres:', e); Nube.cierresSinPermiso=true;
     if(!Nube.cargados.has('cierres')){ Nube.cargados.add('cierres'); listo(); }
@@ -3099,7 +3206,7 @@ function limpiarCliente(){
 
 // ── NUEVA FACTURA ─────────────────────────────────────────────────
 function initF(){
-  pintarVendedores();
+  pintarVendedores(); cajaBadge();
   ic=0;
   document.getElementById('ic').innerHTML='';
   document.getElementById('fobs').value='';
@@ -3325,7 +3432,7 @@ function pagada(id){
 function delF(id){
   if(!usuarioPuede('borrar')){ alert('No tienes permiso para eliminar facturas.'); return; }
   const fx=facturas.find(f=>String(f.id)===String(id)), dc=fx&&facturaConCajaCerrada(fx);
-  if(dc){ alert('Esta factura tiene pagos del '+cajaFechaLarga(dc)+', y la caja de ese día ya está cerrada. Para borrarla, el dueño reabre ese día en Cierre de caja.'); return; }
+  if(dc){ alert('Esta factura tiene pagos del '+cajaFechaLarga(dc)+', y la caja de ese día ya está cerrada. Para borrarla, el dueño reabre ese día en Caja.'); return; }
   if(confirm('¿Eliminar esta factura?')){nubePermitirBorrar('facturas',id);facturas=facturas.filter(f=>String(f.id)!==String(id));save();rFacturas();}
 }
 
@@ -4611,7 +4718,7 @@ function pasarASegunda(fid, idx){
   const it=(f.items||[])[idx]; if(!it || !String(it.alt||'').trim()) return;
   const alt=String(it.alt).trim().replace(/\s+/g,' ');
   const dc=facturaConCajaCerrada(f);
-  if(dc){ alert('Esta factura tiene pagos del '+cajaFechaLarga(dc)+', y la caja de ese día ya está cerrada. El dueño la puede reabrir en Cierre de caja.'); return; }
+  if(dc){ alert('Esta factura tiene pagos del '+cajaFechaLarga(dc)+', y la caja de ese día ya está cerrada. El dueño la puede reabrir en Caja.'); return; }
   const abonado=(Number(f.total)||0)-Math.max(0,Number(f.saldo)||0);
   if((Number(f.total)||0)-(Number(it.sub)||0) < abonado){ alert(f.clienteNombre+' ya abonó '+fmt(abonado)+'. Si se quita esta prenda, el abono quedaría mayor que la factura. Ajusta el abono antes de pasarla.'); return; }
   if(!confirm('¿Pasar "'+nombrePrenda(it)+'" ('+((it.obsequio||!it.pre)?'obsequio':fmt(it.sub))+') de '+f.clienteNombre+' a '+alt+'?')) return;
@@ -5782,7 +5889,7 @@ const PERMISOS = [
     {k:'editar',   n:'Pasar prendas a la 2ª opción', d:'También ve el historial de cambios de cada factura', pide:'facturas'},
     {k:'borrar',   n:'Eliminar facturas y clientas', d:'Queda registrado quién las borró', pide:'facturas'}]},
   {g:'Caja', p:[
-    {k:'caja',        n:'Cierre de caja', d:'Contar el efectivo y cerrar el día', pages:['caja']},
+    {k:'caja',        n:'Caja', d:'Abrirla con su base, contar el efectivo y cerrar el día', pages:['caja']},
     {k:'aprobarCaja', n:'Aprobar cierres', d:'Solo los que hizo otra persona', pide:'caja'}]},
   {g:'Operación', p:[
     {k:'clientes',   n:'Clientes', d:'Ver y editar los datos de las clientas', pages:['clientes']},
@@ -6038,7 +6145,7 @@ function nubeEscucharCol(col, listo, fallo){
     }
     Object.keys(prev).forEach(k=>{ delete prev[k]; });
     Object.assign(prev, mapa);
-    if(col==='facturas'){ nubeRecalcFc(); nubeResolverDuplicados(); setTimeout(()=>{ try{ cajaBadge(); if(paginaActual()==='caja' && !document.activeElement.closest('#caja-form')) renderCaja(); }catch(e){} },0); }
+    if(col==='facturas'){ nubeRecalcFc(); nubeResolverDuplicados(); setTimeout(()=>{ try{ cajaBadge(); if(paginaActual()==='caja' && !document.activeElement.closest('#caja-form,.caja-abrir')) renderCaja(); }catch(e){} },0); }
     // Gastos hechos aquí que no alcanzaron a subir: se suben ahora
     if(col==='gastos' && primera && Object.keys(gPend).some(id=>!(id in mapa))) setTimeout(()=>nubePush('gastos'),0);
     if(primera){ Nube.cargados.add(col); listo(); }

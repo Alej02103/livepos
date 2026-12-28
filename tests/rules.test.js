@@ -126,6 +126,17 @@ async function caso(nombre, fn) {
   await caso('otra tienda no ve los cierres', () => assertFails(cz('otra').get()));
   await caso('bodega lee pero no cierra con nombre ajeno', () => assertFails(cz('bodega', '2026-12-24').set(cierre('vende', { fecha: '2026-12-24' }))));
 
+  // Abrir la caja con su base
+  const abre = (uid, d, extra) => Object.assign({ fecha: d, estado: 'abierto', base: 100000, abiertoPor: { uid, nombre: uid }, abiertoTs: 1, historial: [] }, extra);
+  await caso('la vendedora abre la caja con su base', () => assertSucceeds(cz('vende', '2026-12-26').set(abre('vende', '2026-12-26'))));
+  await caso('nadie abre la caja a nombre de otro', () => assertFails(cz('vende', '2026-12-27').set(abre('dueno', '2026-12-27'))));
+  await caso('la base no puede ser negativa', () => assertFails(cz('vende', '2026-12-27').set(abre('vende', '2026-12-27', { base: -1 }))));
+  await caso('bodega no abre la caja', () => assertFails(cz('bodega', '2026-12-27').set(abre('bodega', '2026-12-27'))));
+  await caso('no se cambia la base sin dejar quién fue', () => assertFails(cz('vende', '2026-12-26').update({ base: 5000 })));
+  await caso('se corrige la base mientras está abierta', () => assertSucceeds(cz('vende', '2026-12-26').update({ base: 80000, baseNota: 'x', baseCorregidaPor: { uid: 'vende' }, historial: [{ accion: 'corrigió' }] })));
+  await caso('al cerrar no se puede cambiar la base con que abrió', () => assertFails(cz('vende', '2026-12-26').set(cierre('vende', { fecha: '2026-12-26', base: 10000, abiertoPor: { uid: 'vende', nombre: 'vende' } }))));
+  await caso('la caja abierta se cierra con su base', () => assertSucceeds(cz('admin', '2026-12-26').set(cierre('admin', { fecha: '2026-12-26', base: 80000, abiertoPor: { uid: 'vende', nombre: 'vende' } }))));
+
   // Permisos personalizados por persona
   const sinReglas = f => env.withSecurityRulesDisabled(c => f(c.firestore()));
   const persona = (uid, rol, permisos) => sinReglas(d => d.doc('usuarios/' + uid).set({ nombre: uid, rol, tienda: 'demo', activo: true, permisos }));
